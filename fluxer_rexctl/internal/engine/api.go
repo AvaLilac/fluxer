@@ -67,6 +67,16 @@ type Project struct {
 	Model  *types.Project
 }
 
+type DownResult struct {
+	Foreign []string
+	dirs    map[string]string
+}
+
+const (
+	ManagedByLabel   = "app.fluxer.managed-by"
+	managedStateFile = ".rexctl/state.json"
+)
+
 type Plan struct {
 	Create    []string
 	Recreate  []string
@@ -150,6 +160,7 @@ type Container struct {
 	Number, ExitCode, RestartCount                   int
 	Labels                                           map[string]string
 	Created                                          time.Time
+	Mounts                                           []Mount
 }
 
 type Volume struct {
