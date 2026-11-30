@@ -64,12 +64,14 @@ type Env struct {
 	Downloads []string
 
 	ForceDataFolder bool
+	NetworkEngine   *engine.Engine
 
 	Start         func(ctx context.Context) error
 	Restart       func(ctx context.Context, parts []string) error
 	Parts         func(services []string) []string
 	ApplySettings func(ctx context.Context, changes map[string]*string) error
 	Resolve       func(ctx context.Context) error
+	OldAuthority  func(ctx context.Context) (was, now string, err error)
 
 	phase         Phase
 	prepared      bool
@@ -95,6 +97,8 @@ type Env struct {
 	pub           map[host.Port]string
 	pubErr        error
 	pubDone       bool
+	ownAddr       string
+	ownAddrDone   bool
 }
 
 type Check struct {
@@ -119,6 +123,7 @@ var order = []string{
 	"memory",
 	"disk",
 	"data-folder",
+	"container-network",
 	"clock",
 	"ports",
 	"low-ports",
@@ -132,14 +137,17 @@ var order = []string{
 	"move-download",
 	"boot-unit",
 	"host-timers",
+	"timer-folder",
 	"origin",
 	"vapid",
 	"attachment-signatures",
 	"services",
 	"stale-containers",
+	"edge-caddyfile",
 	"health",
 	"certificate",
 	"local-certificate",
+	"old-authority",
 	"discovery",
 	"app-proxy-discovery",
 	"media-proxy-spool",

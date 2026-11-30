@@ -363,7 +363,7 @@ rexctl config set registration.mode invite`,
 		}
 		return listConfig(c.Context(), app, listFilter{})
 	}
-	c.AddCommand(newConfigListCmd(app), newConfigGetCmd(app), newConfigSetCmd(app), newConfigUnsetCmd(app), newConfigEditCmd(app), newConfigRenderCmd(app), newConfigRotateCmd(app))
+	c.AddCommand(newConfigListCmd(app), newConfigGetCmd(app), newConfigSetCmd(app), newConfigUnsetCmd(app), newConfigEditCmd(app), newConfigRenderCmd(app), newConfigRotateCmd(app), newConfigHostsCmd(app))
 	return c
 }
 
@@ -395,9 +395,6 @@ func listConfig(ctx context.Context, app *App, f listFilter) error {
 	inst, err := app.InstanceRepairing(nil)
 	if err != nil {
 		return err
-	}
-	if moved := inst.Moved(); moved != nil {
-		return movedConfig(app, moved)
 	}
 	v, err := configViewOf(ctx, app, inst)
 	if err != nil {
@@ -440,18 +437,6 @@ func listConfig(ctx context.Context, app *App, f listFilter) error {
 		app.UI.Info("These are the settings people change most. Run rexctl config list --all to see %d more.", hidden)
 	}
 	explainInstanceKeys(app, v.inst, apiErr)
-	return nil
-}
-
-func movedConfig(app *App, moved *instance.MovedError) error {
-	if app.Flags.JSON {
-		return app.UI.JSON([]configRow{})
-	}
-	if moved.Composed {
-		app.UI.Info("Fluxer runs from compose.yaml in %s now, and its settings are in fluxer.env there.", moved.To)
-		return nil
-	}
-	app.UI.Info("Fluxer runs from %s now, and its settings live with that instance. Run %s to see them.", moved.To, runThere(moved.To, "config", "list"))
 	return nil
 }
 

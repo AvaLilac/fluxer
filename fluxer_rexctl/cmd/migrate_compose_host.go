@@ -3,6 +3,7 @@
 package cmd
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -122,6 +123,7 @@ func (h *composeHost) Apply(ctx context.Context, changes map[string]string) erro
 	if err != nil {
 		return err
 	}
+	p.KeepVolumes = true
 	h.p, h.objects = p, nil
 	return nil
 }
@@ -157,6 +159,7 @@ func (h *composeHost) objectsProject(ctx context.Context) (*engine.Project, erro
 	if err != nil {
 		return nil, err
 	}
+	p.KeepVolumes = true
 	h.objects = p
 	return p, nil
 }
@@ -176,8 +179,15 @@ func (h *composeHost) CheckObjects(ctx context.Context) error {
 		vols = nil
 	}
 	for _, v := range vols {
-		if (v.Labels[composeVolumeLabel] == stack.SeaweedFSVolume || v.Name == h.inst.Project()+"_"+stack.SeaweedFSVolume) && v.Mountpoint != "" {
-			if err := migrate.CheckSpace(v.Mountpoint, v.Mountpoint); err != nil && !errors.Is(err, os.ErrPermission) {
+		if v.Labels[composeVolumeLabel] != stack.SeaweedFSVolume && v.Name != h.inst.Project()+"_"+stack.SeaweedFSVolume {
+			continue
+		}
+		from, to := v.Mountpoint, v.Mountpoint
+		if v.Bind != "" {
+			from, to = v.Bind, engine.Stores(h.inst.Dir, h.e, "").Data
+		}
+		if from != "" {
+			if err := migrate.CheckSpace(from, to); err != nil && !errors.Is(err, os.ErrPermission) {
 				return err
 			}
 		}
@@ -263,6 +273,14 @@ func (h *composeHost) ConvertedBackup(ctx context.Context, opts []migrate.Option
 		return "", err
 	}
 	return info.Path, nil
+}
+
+func (h *composeHost) AwaitObjects(ctx context.Context) error {
+	return migrate.AwaitSeaweedFS(ctx, func(ctx context.Context, service string, command ...string) (string, error) {
+		var out bytes.Buffer
+		err := h.p.Exec(ctx, service, engine.ExecOptions{Stdout: &out}, command...)
+		return out.String(), err
+	}, migrateOutput(h.app))
 }
 
 func (h *composeHost) PrepareObjects(ctx context.Context) error {

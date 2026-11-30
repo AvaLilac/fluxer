@@ -64,7 +64,7 @@ func classify(dir string) (Kind, []string) {
 	if err != nil || len(files) == 0 {
 		return KindNone, nil
 	}
-	services, readErr := composeServices(files)
+	services, readErr := composeServices(files, envMap)
 	if exists(filepath.Join(dir, ComposeEnvFile)) && readErr == nil && releaseService(services) {
 		return KindHandRunNew, nil
 	}
@@ -86,6 +86,9 @@ func classify(dir string) (Kind, []string) {
 	}
 	if len(failed) == 0 {
 		return KindHandRunOld, nil
+	}
+	if main := filepath.Base(files[0]); main != "docker-compose.yml" && !composeFileSet(envMap) && isFile(filepath.Join(dir, "docker-compose.yml")) {
+		failed = append(failed, fmt.Sprintf("%s and docker-compose.yml are both in the folder, and docker compose uses %s. If Fluxer runs from docker-compose.yml, move %s out of the folder.", main, main, main))
 	}
 	return KindUnclear, failed
 }
@@ -113,9 +116,17 @@ type composeService struct {
 	Volumes []any  `yaml:"volumes"`
 }
 
-func composeServices(files []string) (map[string]composeService, error) {
+func composeServices(files []string, env map[string]string) (map[string]composeService, error) {
 	out := map[string]composeService{}
-	for _, f := range files {
+	seen := map[string]bool{}
+	queue := slices.Clone(files)
+	for len(queue) > 0 {
+		f := queue[0]
+		queue = queue[1:]
+		if seen[f] {
+			continue
+		}
+		seen[f] = true
 		data, err := os.ReadFile(f)
 		if err != nil {
 			return nil, fmt.Errorf("rexctl can't read %s.", filepath.Base(f))
@@ -126,6 +137,11 @@ func composeServices(files []string) (map[string]composeService, error) {
 		if err := yaml.Unmarshal(data, &doc); err != nil {
 			return nil, fmt.Errorf("%s isn't a compose file rexctl can read.", filepath.Base(f))
 		}
+		refs, err := readComposeRefs(f, env)
+		if err != nil {
+			return nil, fmt.Errorf("%s isn't a compose file rexctl can read.", filepath.Base(f))
+		}
+		queue = append(queue, refs.includes...)
 		for name, svc := range doc.Services {
 			cur := out[name]
 			if svc.Image != "" {

@@ -54,6 +54,7 @@ type moveBase struct {
 	dryRun    bool
 	data      *string
 	force     bool
+	hosts     []string
 }
 
 func (t *moveBase) Dir() string                 { return t.dir }
@@ -88,7 +89,7 @@ func (t *moveBase) preflight(ctx context.Context, chosen map[string]string) erro
 		}
 	}
 	entries, err := os.ReadDir(t.dir)
-	if err == nil && slices.ContainsFunc(entries, func(e os.DirEntry) bool { return !undoLeft(t.inst, e.Name()) }) {
+	if err == nil && slices.ContainsFunc(entries, func(e os.DirEntry) bool { return !undoLeft(t.inst, e.Name()) && !host.SkipSnapshot(e) }) {
 		return ui.Refused(fmt.Sprintf("The folder for the moved instance, %s, already has files in it.", t.dir), "Pass --new-dir with an empty or new folder.")
 	}
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -108,15 +109,53 @@ func undoLeft(inst *instance.Instance, name string) bool {
 	return inst.State.UndoneVolume != "" && slices.Contains(undoLeftovers, name)
 }
 
+const mediaProxyTmp = "media-proxy-tmp"
+
+func oldVolume(short string) bool {
+	return short == mediaProxyTmp || slices.ContainsFunc(oldDataPlaces, func(d dataPlace) bool { return d.short == short })
+}
+
 func volumePin(short string, def any, project string) bool {
-	if _, ok := stack.DataMounts[short]; !ok {
+	if !oldVolume(short) {
 		return false
 	}
 	fields, ok := def.(map[string]any)
-	if !ok || len(fields) != 2 || fields["external"] != true || fields["name"] != project+"_"+short {
+	if !ok {
 		return false
 	}
-	return true
+	if len(fields) == 2 && fields["external"] == true && fields["name"] == project+"_"+short {
+		return true
+	}
+	return boundVolumeDef(fields, project+"_"+short)
+}
+
+func boundVolumeDef(fields map[string]any, name string) bool {
+	driver, opts := "", map[string]string{}
+	for k, v := range fields {
+		switch k {
+		case "name":
+			if v != name {
+				return false
+			}
+		case "driver":
+			s, ok := v.(string)
+			if !ok {
+				return false
+			}
+			driver = s
+		case "driver_opts":
+			m, ok := v.(map[string]any)
+			if !ok {
+				return false
+			}
+			for key, val := range m {
+				opts[key] = fmt.Sprint(val)
+			}
+		default:
+			return false
+		}
+	}
+	return engine.BoundFolder(driver, opts) != ""
 }
 
 func (t *moveBase) checkOldLayout(ctx context.Context) error {
@@ -148,6 +187,9 @@ func (t *moveBase) checkOldLayout(ctx context.Context) error {
 			}
 			return p.Model, nil
 		}}
+	if set, err := deploy.ReleaseSet(t.inst); err == nil {
+		r.stockCaddy, _ = stack.ReadFile(set, stack.Caddyfile)
+	}
 	if err := r.read(custom); err != nil {
 		return ui.Wrap(err, fmt.Sprintf("rexctl can't read %s.", instance.CustomCompose), "Fix it "+customEditor(t.inst.State.HandRun != nil, t.inst.Dir)+", then try again.")
 	}
@@ -155,6 +197,7 @@ func (t *moveBase) checkOldLayout(ctx context.Context) error {
 	if err := r.refusal(); err != nil {
 		return err
 	}
+	t.hosts = r.hosts
 	if t.mounts, err = checkedMounts(ctx, t.live); err != nil {
 		return err
 	}
@@ -220,7 +263,7 @@ func (t *moveBase) savedUnitPaths() []string {
 			paths = append(paths, p)
 		}
 	}
-	if a, err := autoUpgradeFor(t.inst, nil); err == nil && a.Scheduler != "" {
+	if a, err := checks.AutoUpgradeFor(t.inst, nil); err == nil && a.Scheduler != "" {
 		for _, list := range [][]string{must(a.Paths()), must(a.BackupPaths())} {
 			paths = append(paths, list...)
 		}
@@ -340,6 +383,7 @@ func (t *moveBase) install(ctx context.Context, runtimeFlag string) error {
 		return err
 	}
 	target.State.Settings = merged(target.State.Settings, t.chosen)
+	t.keepHosts(target)
 	if err := saveInstance(target); err != nil {
 		return err
 	}
@@ -446,6 +490,7 @@ func (t *moveBase) open(chosen map[string]string) (*instance.Instance, error) {
 	}
 	t.withGeoIP(chosen)
 	target.State.Settings = merged(target.State.Settings, chosen)
+	t.keepHosts(target)
 	target.State.BackupDir = cmpDir(t.inst.State.BackupDir, t.inst.BackupDir())
 	target.State.KeepBackups = t.inst.State.KeepBackups
 	target.State.AdminImport = t.inst.State.AdminImport
@@ -584,6 +629,9 @@ func (t *nativeTarget) Preflight(ctx context.Context, chosen map[string]string) 
 	if err := t.preflight(ctx, chosen); err != nil {
 		return err
 	}
+	if err := t.hostsRefusal(); err != nil {
+		return err
+	}
 	if t.chosen["FLUXER_POSTGRES_URL"] == "" {
 		if err := postgresFits(postgresRef(t.inst.State), native.ExpectedPostgres(ctx), toOneContainer(t.inst)); err != nil {
 			return err
@@ -712,6 +760,9 @@ func (t *nativeTarget) Restore(ctx context.Context, archive string) error {
 	if err := t.carryGeoIP(target); err != nil {
 		return err
 	}
+	if err := t.keepEdgeFiles(ctx, target); err != nil {
+		return err
+	}
 	return adoptNativeSecrets(target, n)
 }
 
@@ -761,6 +812,7 @@ func (t *containerTarget) Preflight(ctx context.Context, chosen map[string]strin
 		return err
 	}
 	t.readOnlyUnitsNote(ctx)
+	t.hostsNote()
 	if !t.dryRun || !t.checksDatabase() {
 		return nil
 	}
@@ -784,7 +836,7 @@ func (t *containerTarget) readOnlyUnitsNote(ctx context.Context) {
 		}
 	}
 	note := fmt.Sprintf("%s is read-only on this machine, and the move writes no services there. %s", host.SystemUnitDir(), boot)
-	if s := readSchedules(ctx, t.inst); s.auto || s.backups != "" {
+	if s := readSchedules(ctx, t.app, t.inst); s.auto || s.backups != "" {
 		note += " After the move, rexctl shows the timers for automatic upgrades and backups that you need to add yourself."
 	}
 	t.app.UI.Info("%s", note)
@@ -834,7 +886,7 @@ func (t *containerTarget) Prepare(ctx context.Context) error {
 
 func (t *containerTarget) checkDatabase(ctx context.Context, e *engine.Engine) error {
 	return t.app.UI.Check(ctx, "Checking that a new container can connect to your database", func(ctx context.Context, s *ui.Step) error {
-		return t.reportDatabaseCheck(s, rt.CheckPostgresFromContainer(ctx, e, stack.EmbeddedRelease(), t.chosen["FLUXER_POSTGRES_URL"]))
+		return t.reportDatabaseCheck(s, rt.CheckPostgresFromContainer(ctx, e, stack.EmbeddedRelease(), t.chosen["FLUXER_POSTGRES_URL"], t.hosts))
 	})
 }
 
@@ -895,6 +947,9 @@ func (t *containerTarget) Restore(ctx context.Context, archive string) error {
 		return ui.Wrap(err, fmt.Sprintf("Couldn't restore the backup into %s.", t.dir), "Run "+migrateCommand+" --verbose to see why.")
 	}
 	if err := t.carryGeoIP(target); err != nil {
+		return err
+	}
+	if err := t.keepEdgeFiles(ctx, target); err != nil {
 		return err
 	}
 	return adoptSecrets(ctx, target, r)
