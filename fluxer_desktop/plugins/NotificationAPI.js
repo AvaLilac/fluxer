@@ -3,10 +3,17 @@
     if (window.__NOTIFICATION_API__) return;
     window.__NOTIFICATION_API__ = true;
 
-    function show(title, message) {
-        new Notification(title, {
+    function show(title, message, link) {
+        const notification = new Notification(title, {
             body: message
         });
+
+        if (link) {
+            notification.onclick = () => {
+                notification.close();
+                window.open(link, "_blank", "noopener");
+            };
+        }
     }
 
     function resolvePermission() {
@@ -53,12 +60,46 @@
                 return;
             }
 
+            let link = null;
+
+            if (options.link !== undefined && options.link !== null) {
+                if (typeof options.link !== "string" || !options.link.trim()) {
+                    console.error(
+                        "[AviaNotification] send: options.link must be a non-empty string, got",
+                        options.link
+                    );
+                    return;
+                }
+
+                let parsed;
+
+                try {
+                    parsed = new URL(options.link.trim());
+                } catch (error) {
+                    console.error(
+                        "[AviaNotification] send: options.link must be a valid URL, got",
+                        options.link
+                    );
+                    return;
+                }
+
+                if (parsed.protocol !== "https:") {
+                    console.error(
+                        "[AviaNotification] send: only HTTPS links are allowed, got",
+                        parsed.protocol
+                    );
+                    return;
+                }
+
+                link = parsed.href;
+            }
+
             const title = options.title;
             const message = options.message;
 
             resolvePermission().then(state => {
                 if (state === "granted") {
-                    show(title, message);
+                    show(title, message, link);
                 } else if (state === "unsupported") {
                     console.error("[AviaNotification] Notifications are not supported.");
                 }
