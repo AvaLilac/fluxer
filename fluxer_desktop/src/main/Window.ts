@@ -1255,6 +1255,7 @@ export function createWindow(options: CreateWindowOptions = {}): BrowserWindow {
 		if (isVoicePopoutWindowName(details.frameName)) {
 			trackVoicePopoutWindow(details.frameName, window);
 		}
+		if (process.platform !== 'darwin') window.removeMenu();
 		attachChildWindowGuards(window.webContents);
 	});
 	webContents.setWindowOpenHandler(({url, frameName}) => {
