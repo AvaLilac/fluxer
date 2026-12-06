@@ -1,111 +1,61 @@
 (function() {
-    if (typeof window.AviaMenu?.submenuregister == 'function') {
+    if(localStorage.getItem('fluxerbadges-backendurl')=='https://codeberg.org/api/v1/repos/0simp/FluxerBadgesBackend/raw/backend/FluxerBadgesBackend.json?ref=main'){
+        localStorage.setItem('fluxerbadges-backendurl','https://raw.githubusercontent.com/0simp/FluxerBadgesBackend/refs/heads/main/backend/FluxerBadgesBackend.json')
+    }
+
+    if(typeof window.AviaMenu?.submenuregister=='function'){
         let mybackendicon = ''
         let aviabackendicon = ''
         let enabledicon = ``
 
-        function updateIcons() {
-            if (localStorage.getItem('fluxerbadges-backendurl') == 'https://codeberg.org/api/v1/repos/0simp/FluxerBadgesBackend/raw/backend/FluxerBadgesBackend.json?ref=main') {
+        function updateIcons(){
+            if(localStorage.getItem('fluxerbadges-backendurl')=='https://raw.githubusercontent.com/0simp/FluxerBadgesBackend/refs/heads/main/backend/FluxerBadgesBackend.json'){
                 mybackendicon = 'check_circle'
                 aviabackendicon = 'x_circle'
-            } else {
+            }else{
                 mybackendicon = 'x_circle'
                 aviabackendicon = 'check_circle'
             }
 
-            if (localStorage.getItem('fluxerbadges-enabled') == 'false') {
+            if(localStorage.getItem('fluxerbadges-enabled')=='false'){
                 enabledicon = 'x_circle'
-            } else {
+            }else{
                 enabledicon = 'check_circle'
             }
         }
         updateIcons()
 
-        function setBackend0simp() {
-            localStorage.setItem('fluxerbadges-backendurl', 'https://codeberg.org/api/v1/repos/0simp/FluxerBadgesBackend/raw/backend/FluxerBadgesBackend.json?ref=main')
+        function setBackend0simp(){
+            localStorage.setItem('fluxerbadges-backendurl','https://raw.githubusercontent.com/0simp/FluxerBadgesBackend/refs/heads/main/backend/FluxerBadgesBackend.json')
             updateIcons()
-            window.AviaMenu.updatesubmenu({
-                parent: 'fluxerbadges-setbackend',
-                id: 'fluxerbadges-0simpbackend',
-                name: '0simp\'s backend',
-                onClick: setBackend0simp,
-                icon: mybackendicon
-            })
-            window.AviaMenu.updatesubmenu({
-                parent: 'fluxerbadges-setbackend',
-                id: 'fluxerbadges-aviabackend',
-                name: 'Avia Client\'s backend',
-                onClick: setBackendAvia,
-                icon: aviabackendicon
-            })
+            window.AviaMenu.updatesubmenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-0simpbackend',name:'0simp\'s backend',onClick:setBackend0simp,icon:mybackendicon})
+            window.AviaMenu.updatesubmenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-aviabackend',name:'Avia Client\'s backend',onClick:setBackendAvia,icon:aviabackendicon})
         }
 
-        function setBackendAvia() {
-            localStorage.setItem('fluxerbadges-backendurl', 'https://raw.githubusercontent.com/AvaLilac/FluxerBadges/refs/heads/main/badges.json')
+        function setBackendAvia(){
+            localStorage.setItem('fluxerbadges-backendurl','https://raw.githubusercontent.com/AvaLilac/FluxerBadges/refs/heads/main/badges.json')
             updateIcons()
-            window.AviaMenu.updatesubmenu({
-                parent: 'fluxerbadges-setbackend',
-                id: 'fluxerbadges-0simpbackend',
-                name: '0simp\'s backend',
-                onClick: setBackend0simp,
-                icon: mybackendicon
-            })
-            window.AviaMenu.updatesubmenu({
-                parent: 'fluxerbadges-setbackend',
-                id: 'fluxerbadges-aviabackend',
-                name: 'Avia Client\'s backend',
-                onClick: setBackendAvia,
-                icon: aviabackendicon
-            })
+            window.AviaMenu.updatesubmenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-0simpbackend',name:'0simp\'s backend',onClick:setBackend0simp,icon:mybackendicon})
+            window.AviaMenu.updatesubmenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-aviabackend',name:'Avia Client\'s backend',onClick:setBackendAvia,icon:aviabackendicon})
         }
 
-        function setEnabled() {
+        function setEnabled(){
             enabled = !enabled
-            localStorage.setItem(`fluxerbadges-enabled`, `${enabled}`)
+            localStorage.setItem(`fluxerbadges-enabled`,`${enabled}`)
             updateIcons()
-            window.AviaMenu.updatesubmenu({
-                parent: `fluxerbadges`,
-                id: `fluxerbadges-toggle`,
-                name: `Fluxerbadges`,
-                onclick: setEnabled,
-                icon: enabledicon
-            })
+            window.AviaMenu.updatesubmenu({parent:`fluxerbadges`,id:`fluxerbadges-toggle`,name:`Fluxerbadges`,onclick:setEnabled,icon:enabledicon})
         }
 
-        window.AviaMenu.submenuregister({
-            id: 'fluxerbadges-setbackend',
-            name: 'Set fluxer badges backend'
-        })
-        window.AviaMenu.submenu({
-            parent: 'fluxerbadges-setbackend',
-            id: 'fluxerbadges-0simpbackend',
-            name: '0simp\'s backend',
-            onClick: setBackend0simp,
-            icon: mybackendicon
-        })
-        window.AviaMenu.submenu({
-            parent: 'fluxerbadges-setbackend',
-            id: 'fluxerbadges-aviabackend',
-            name: 'Avia Client\'s backend',
-            onClick: setBackendAvia,
-            icon: aviabackendicon
-        })
-        window.AviaMenu.submenuregister({
-            id: `fluxerbadges`,
-            name: `Fluxerbadges`
-        })
-        window.AviaMenu.submenu({
-            parent: 'fluxerbadges',
-            id: `fluxerbadges-toggle`,
-            name: `Fluxerbadges`,
-            onClick: setEnabled,
-            icon: enabledicon
-        })
+        window.AviaMenu.submenuregister({id:'fluxerbadges-setbackend',name:'Set fluxer badges backend'})
+        window.AviaMenu.submenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-0simpbackend',name:'0simp\'s backend',onClick:setBackend0simp,icon:mybackendicon})
+        window.AviaMenu.submenu({parent:'fluxerbadges-setbackend',id:'fluxerbadges-aviabackend',name:'Avia Client\'s backend',onClick:setBackendAvia,icon:aviabackendicon})
+        window.AviaMenu.submenuregister({id:`fluxerbadges`,name:`Fluxerbadges`})
+        window.AviaMenu.submenu({parent:'fluxerbadges',id:`fluxerbadges-toggle`,name:`Fluxerbadges`,onClick:setEnabled,icon:enabledicon})
     }
 
-    let enabled = localStorage.getItem('fluxerbadges-enabled') ?? 'true'
+    let enabled = localStorage.getItem('fluxerbadges-enabled')??'true'
     enabled = enabled == 'true'
-    if (!enabled) {
+    if(!enabled){
         console.log(`Fluxer badges is disabled`)
         return;
     }
@@ -113,7 +63,7 @@
     if (window.__FLUXER_BADGES__) return;
     window.__FLUXER_BADGES__ = true;
 
-    let BACKENDURL = localStorage.getItem('fluxerbadges-backendurl') ?? 'https://raw.githubusercontent.com/AvaLilac/FluxerBadges/refs/heads/main/badges.json';
+    let BACKENDURL = localStorage.getItem('fluxerbadges-backendurl')??'https://raw.githubusercontent.com/AvaLilac/FluxerBadges/refs/heads/main/badges.json';
     const PREVIEW_ENDPOINT = "/api/v1/users/@me/profile-badges/preview";
     const PROFILE_ENDPOINT = /\/api\/v1\/users\/\d+\/profile(?:\?|$)/;
 
@@ -137,11 +87,11 @@
             return response.json();
         })
         .then(data => {
-            if (!data.badges && !data[0]) throw new Error("Badge file has no content");
+            if (!data.badges&&!data[0]) throw new Error("Badge file has no content");
             let badges;
-            if (data.badges) {
+            if(data.badges){
                 badges = data.badges
-            } else {
+            }else{
                 badges = data
             }
 
@@ -176,19 +126,19 @@
         );
 
         for (const badge of userBadges) {
-            if (!badge.name && !badge.text) continue;
+            if (!badge.name&&!badge.text) continue;
 
             const key = `custom_${getBadgeKey(badge.name??badge.text)}`;
-            let text = badge.name ?? badge.text
+            let text = badge.name??badge.text
             let customEmoji;
             let icon;
-            if (/^<:([a-zA-Z0-9_]+):(\d{19})>$/.exec(badge.icon)) {
+            if(/^<:([a-zA-Z0-9_]+):(\d{19})>$/.exec(badge.icon)){
                 customEmoji = /^<:([a-zA-Z0-9_]+):(\d{19})>$/.exec(badge.icon || "");
-            } else {
+            }else{
                 icon = badge.icon
-                if (!icon.startsWith('https')) {
-                    let htmlEntityHex = emojiToHtmlEntityHex(`${icon}`).toLowerCase().replace('&#x', '').replace(';', '')
-                    if (htmlEntityHex.includes('&')) htmlEntityHex = htmlEntityHex.substring(0, htmlEntityHex.indexOf('&'))
+                if(!icon.startsWith('https')){
+                    let htmlEntityHex = emojiToHtmlEntityHex(`${icon}`).toLowerCase().replace('&#x','').replace(';','')
+                    if(htmlEntityHex.includes('&')) htmlEntityHex = htmlEntityHex.substring(0,htmlEntityHex.indexOf('&'))
                     icon = `https://fluxerstatic.com/emoji/${htmlEntityHex}.svg?v=2`
                 }
             }
@@ -201,7 +151,8 @@
                 label: text,
                 asset: null,
                 asset_url: customEmoji ?
-                    `https://fluxerusercontent.com/emojis/${customEmoji[2]}.webp` : icon,
+                    `https://fluxerusercontent.com/emojis/${customEmoji[2]}.webp` :
+                    icon,
                 aspect_ratio: null,
                 caption: null,
                 href: null,
