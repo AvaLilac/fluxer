@@ -155,7 +155,7 @@ The `flags` field is a 64-bit bitfield sent as a decimal string. It has every st
 | 1 &lt;&lt; 50 | ACCOUNT_LIMITED | Account is [limited](/http-api/users/#account-limitation) |
 | 1 &lt;&lt; 51 | HAS_DISMISSED_PREMIUM_ONBOARDING | Account dismissed premium onboarding |
 | 1 &lt;&lt; 53 | APP_STORE_REVIEWER | Account belongs to an app store reviewer |
-| 1 &lt;&lt; 60 | MATURE_CONTENT_UNLOCKED | Account can see mature content in places where a date of birth is not enough. Staff can set it |
+| 1 &lt;&lt; 60 | MATURE_CONTENT_UNLOCKED | Media in 18+ channels shows without blur in places where it is blurred by default. Staff can set it |
 | 1 &lt;&lt; 62 | LIMIT_EXEMPT | Account is never limited |
 
 ## Premium flags
@@ -251,7 +251,7 @@ A link the account holder opens to choose a password. Anyone with the link can s
 
 | Field | Type | Description |
 | --- | --- | --- |
-| url | string | The web app link, ending in `/reset#token=` and the token |
+| url | string | The web app link, ending in `/reset/#token=` and the token |
 | expires_at | ISO8601 timestamp | When the link stops working, one hour after it is made |
 
 ## Sign-in link object
@@ -1674,7 +1674,7 @@ The rate limit is 100 requests per minute, on the `admin:user:modify` bucket.
 
 <RouteHeader method="DELETE" path="/v1/admin/users/{user_id}/mfa" auditReason />
 
-Removes the account's TOTP authenticator, second-factor types and backup codes. You need `user:update:mfa`. Passkeys stay registered and still sign the account in until you remove them with [Delete user WebAuthn credential](#delete-user-webauthn-credential).
+Removes the account's TOTP authenticator, passkey two-factor and backup codes. You need `user:update:mfa`. On an account with a password, passkeys stay registered and still sign the account in until you remove them with [Delete user WebAuthn credential](#delete-user-webauthn-credential). On an account without a password every passkey is deleted too. Otherwise a password reset would ask for a passkey again. The audit log entry records `removed_passkeys`.
 
 ### Response
 

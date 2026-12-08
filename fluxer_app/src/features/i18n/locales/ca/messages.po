@@ -1,11 +1,12 @@
+#
 msgid ""
 msgstr ""
 "POT-Creation-Date: 2026-11-06 22:43+0100\n"
+"Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: @lingui/cli\n"
-"Language: ca\n"
 
 #. Problem shown in the quick CSS editor on var() of a CSS variable that does not exist. {name} is the variable name without its leading dashes.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -21,6 +22,11 @@ msgstr "… activa el mode dens. Molt bé!"
 #: src/features/app/components/setup/SetupBrandingStep.tsx
 msgid "\"{label}\" was saved but could not be loaded back."
 msgstr "«{label}» s'ha desat, però no s'ha pogut tornar a carregar."
+
+#. Warning in the Explore tab in community settings. '18+ community' is the label of the switch in the Moderation tab.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+msgid "\"18+ community\" is turned on in the Moderation tab. 18+ communities aren't shown in Explore."
+msgstr "\"Comunitat 18+\" està activat a la pestanya Moderació. Les comunitats 18+ no apareixen a Explora."
 
 #. Button or menu action label in the channel and chat user message. Keep it concise.
 #. Suffix after the message text in the forward modal preview when the forwarded message was edited.
@@ -1284,6 +1290,11 @@ msgstr "{count, plural, one {# canvi} many {# canvis} other {# canvis}}"
 msgid "{count, plural, one {# channel follows} other {# channels follow}} this channel. Converting it to a text channel removes those follows."
 msgstr "{count, plural, one {# canal segueix} many {# canals segueixen} other {# canals segueixen}} aquest canal. Si el converteixes en un canal de text, es deixarà de seguir."
 
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# channel} other {# channels}}"
+msgstr "{count, plural, one {# canal} many {# canals} other {# canals}}"
+
 #. Shown in the status bar of the quick CSS editor while text is selected.
 #: src/features/theme_settings/components/QuickCssStatusBar.tsx
 msgid "{count, plural, one {# character selected} other {# characters selected}}"
@@ -1307,6 +1318,11 @@ msgstr "{count, plural, one {# comunitat no està disponible temporalment per un
 #: src/features/channel/components/modals/channel_tabs/channel_overview_tab/VoiceSettings.tsx
 msgid "{count, plural, one {# connection} other {# connections}}"
 msgstr "{count, plural, one {# connexió} many {# connexions} other {# connexions}}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# custom emoji} other {# custom emojis}}"
+msgstr "{count, plural, one {# emoji personalitzat} many {# emojis personalitzats} other {# emojis personalitzats}}"
 
 #. Button in the status bar of the quick CSS editor that opens the list of problems.
 #: src/features/theme_settings/components/QuickCssStatusBar.tsx
@@ -1434,6 +1450,11 @@ msgstr "{count, plural, one {# persona ha reaccionat} many {# persones han reacc
 msgid "{count, plural, one {# ready} other {# ready}}"
 msgstr ""
 
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# role} other {# roles}}"
+msgstr "{count, plural, one {# rol} many {# rols} other {# rols}}"
+
 #: src/features/channel/components/channel_header_components/developer_tools/MockingMenu.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# segon} many {# segons} other {# segons}}"
@@ -1442,6 +1463,11 @@ msgstr "{count, plural, one {# segon} many {# segons} other {# segons}}"
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
 msgid "{count, plural, one {# space} other {# spaces}}"
 msgstr "{count, plural, one {# espai} many {# espais} other {# espais}}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# sticker} other {# stickers}}"
+msgstr "{count, plural, one {# adhesiu} many {# adhesius} other {# adhesius}}"
 
 #. Screen reader fragment listing the stickers on a message. count is the number of stickers, stickerNames is a comma separated list of their names.
 #: src/features/messaging/utils/MessageAccessibleName.ts
@@ -2168,6 +2194,11 @@ msgstr "Ara {premiumProductName} costa menys. Passa de {currentPrice} a {newPric
 msgid "{premiumProductName} gift, bought on {date}."
 msgstr "Regal de {premiumProductName}, comprat el {date}."
 
+#. Plutonium page hero text for people without the paid tier on fluxer.com. premiumProductName is the paid tier name and productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return."
+msgstr "{premiumProductName} és la manera principal de donar suport a {productName}. A canvi, tens límits més alts i alguns extres al teu propi compte."
+
 #. Accessible label of the Plutonium page region. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "{premiumProductName} page"
@@ -2532,10 +2563,17 @@ msgstr ""
 msgid "{requestedLabel} could not start. Using {effectiveLabel} instead."
 msgstr "No s'ha pogut iniciar {requestedLabel}. Es fa servir {effectiveLabel}."
 
+#. Badge on the Plutonium page screen share illustration. resolution is a technical token such as 1080p or 4K. fps is the frame rate. FPS is a technical token.
 #. Compact stream info pill label. {resolution} is a technical token such as 1080p or 4K. {fps} is the frame rate. FPS is a technical token.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/voice/components/StreamInfoPill.tsx
 msgid "{resolution} {fps} FPS"
 msgstr "{resolution} {fps} FPS"
+
+#. Video quality value on the Plutonium page, such as "720p at 30 fps". resolution is a video size such as 4K or 720p, fps is a number.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{resolution} at {fps} fps"
+msgstr "{resolution} a {fps} fps"
 
 #. Footer summary under the preset name in the web stream setup modal. {resolution} is a technical token like 1080p. {fps} is a whole number of frames per second, and FPS is a technical token.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -3052,6 +3090,26 @@ msgstr "1440p"
 msgid "15 minutes"
 msgstr "15 minuts"
 
+#. 18+ choice in channel or category settings. The channel is only for adults.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+"
+msgstr "18+"
+
+#. Switch label in the community moderation settings tab that marks the whole community as 18+.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "18+ community"
+msgstr "Comunitat 18+"
+
+#. Description of the "Same as the category" 18+ choice when the category is currently 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+ right now. Changes when the category changes."
+msgstr "18+ ara mateix. Canvia quan canvia la categoria."
+
+#. Description of the "Same as the community" 18+ choice when the community is currently 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+ right now. Changes when the community setting changes."
+msgstr "18+ ara mateix. Canvia quan canvia la configuració de la comunitat."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "2 clicks"
@@ -3322,20 +3380,27 @@ msgstr "Hi ha una versió d'escriptori nova disponible. Baixa l'instal·lador i 
 msgid "A new version of {appName} is required"
 msgstr "Cal una versió nova de {appName}"
 
+#. Description under the content warning heading in channel, category and community settings. A content warning is not an 18+ restriction.
+#. Description under the content warning heading in channel, category and community settings. A content warning is not an 18+ restriction.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "A notice members see once before they open a channel. Anyone can continue, including members under 18."
+msgstr "Un avís que els membres veuen una vegada abans d'obrir un canal. Tothom pot continuar, inclosos els membres menors de 18 anys."
+
 #. Hint under the username field at sign-up on instances where usernames get a number tag. example is the username the person typed followed by a sample tag, such as anna#1234.
 #: src/features/auth/flow/identifier_first/AuthIdentifierProfileStep.tsx
 msgid "A number is added after your username, like {example}. You can change both later."
 msgstr "S'afegeix un número després del teu nom d'usuari, com ara {example}. Pots canviar tots dos més endavant."
 
+#. Short description of the Operator Pass on the Plutonium page.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "A one-time purchase that comes with a numbered certificate."
+msgstr "Una compra única que inclou un certificat numerat."
+
 #. Description for has:poll. Sentence case, no trailing punctuation.
 #: src/features/search/utils/SearchUtils.ts
 msgid "a poll"
 msgstr "una enquesta"
-
-#. Plutonium page perk card title about profile customization.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "A profile that stands out"
-msgstr "Un perfil que destaca"
 
 #. OAuth authorize page error shown when the bot scope requires a redirect_uri that is missing. Technical message; keep "redirect_uri" and "bot" untranslated.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
@@ -3351,7 +3416,7 @@ msgstr "Un component reutilitzable per a estats buits, errors i missatges d'esta
 msgid "a rich embed or link preview (not an uploaded file)"
 msgstr "un contingut incrustat o una previsualització d'enllaç (no un fitxer pujat)"
 
-#. Plutonium page comparison row label for per-community profiles.
+#. Plutonium page list item for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "A separate profile for each community"
 msgstr "Un perfil diferent per a cada comunitat"
@@ -4525,6 +4590,16 @@ msgstr "Administrador"
 msgid "Admins paused invites. You can't join right now."
 msgstr "Els administradors han posat en pausa les invitacions. Ara mateix no t'hi pots unir."
 
+#. Description of the "Not 18+" choice in channel settings when the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Adults open it without the 18+ notice. Members under 18 can't open any channel in an 18+ community."
+msgstr "Els adults l'obren sense l'avís 18+. Els membres menors de 18 anys no poden obrir cap canal d'una comunitat 18+."
+
+#. Description of the "Not 18+" choice in category settings when the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Adults open its channels without the 18+ notice. Members under 18 can't open any channel in an 18+ community."
+msgstr "Els adults n'obren els canals sense l'avís 18+. Els membres menors de 18 anys no poden obrir cap canal d'una comunitat 18+."
+
 #. Collapsed-by-default group at the end of the community overview tab holding less common settings.
 #. Disclosure button label in the voice connection status popout. Reveals technical bandwidth and network stats.
 #. User settings tab for power-user and experimental application preferences.
@@ -4572,17 +4647,11 @@ msgstr "Quan hagis iniciat la sessió, torna a provar l'acció."
 msgid "After your account is deleted, you will not be able to delete the messages you sent"
 msgstr "Un cop se suprimeixi el teu compte, no podràs suprimir els missatges que hagis enviat"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Alabama"
-msgstr "Alabama"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Alaska"
-msgstr "Alaska"
+#. Heading of the 18+ section in channel and category settings, and in the community moderation settings tab. Separate from content warnings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Age restriction"
+msgstr "Restricció d'edat"
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -5155,6 +5224,16 @@ msgstr "Ambre"
 msgid "Amount"
 msgstr "Import"
 
+#. Plutonium page item in the list of what every community gets for free. Means the community icon and banner.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "An animated icon and banner"
+msgstr "Una icona i un bàner animats"
+
+#. Plutonium page list item for the voice channel entrance sound perk.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "An entrance sound that plays when you join a voice channel"
+msgstr "Un so d'entrada que sona quan entres a un canal de veu"
+
 #. Fallback error message shown when the channel search request fails for an unknown reason.
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
 msgid "An error occurred while searching."
@@ -5209,7 +5288,7 @@ msgstr "Anima en interactuar"
 msgid "Animated {avifFormatLabel} not supported"
 msgstr "No s'admet {avifFormatLabel} animat"
 
-#. Plutonium page comparison row label for animated avatars and banners.
+#. Plutonium page list item and illustration caption for animated avatars and banners.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Animated avatar and profile banner"
 msgstr "Avatar i bàner de perfil animats"
@@ -5806,18 +5885,6 @@ msgstr "Segur que vols amagar tots els continguts incrustats dels enllaços d'aq
 msgid "ARIA"
 msgstr "ARIA"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Arizona"
-msgstr "Arizona"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Arkansas"
-msgstr "Arkansas"
-
 #. Screen-reader instructions describing keyboard navigation in the desktop quick switcher result list.
 #. Screen-reader instructions describing keyboard navigation in the quick switcher result list.
 #: src/features/search/components/bottomsheets/QuickSwitcherBottomSheet.tsx
@@ -6339,8 +6406,8 @@ msgid "Automatic, based on the port"
 msgstr "Automàtic, segons el port"
 
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Automatically check images and videos for explicit content in channels not marked for mature content."
-msgstr "Comprova automàticament si hi ha contingut explícit a les imatges i els vídeos dels canals que no estan marcats per a adults."
+msgid "Automatically check images and videos for explicit content in channels that aren't 18+."
+msgstr "Comprova automàticament imatges i vídeos per detectar contingut explícit als canals que no són 18+."
 
 #. Short label in the animation tab. Keep it concise.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
@@ -6401,11 +6468,6 @@ msgstr "AV1"
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedVideoControls.tsx
 msgid "AV1 (requires opt-in)"
 msgstr "AV1 (cal activar-lo)"
-
-#. Screen reader text for a check mark in the Plutonium page comparison table.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Available"
-msgstr "Disponible"
 
 #. Privacy > Active now: helper text under the disabled switch. {time} is a localized duration such as "23 hours and 45 minutes" or "12 minutes".
 #: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
@@ -7206,11 +7268,6 @@ msgstr "Brillantor"
 msgid "Bring all to front"
 msgstr "Porta-ho tot al davant"
 
-#. Plutonium page perk card body about global emojis and stickers.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Bring custom emojis and stickers from any of your communities into every chat and community you're in."
-msgstr "Fes servir els emojis i adhesius personalitzats de qualsevol de les teves comunitats a tots els xats i comunitats on siguis."
-
 #. Title of the modal shown when the browser autoplay policy blocks voice audio until the user interacts.
 #: src/features/voice/components/modals/AudioPlaybackPermissionModal.tsx
 msgid "Browser audio required"
@@ -7477,12 +7534,6 @@ msgstr "Ignora la supressió de mencions"
 msgid "Bypass slowmode"
 msgstr "Ignorar el mode lent"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "California"
-msgstr "Califòrnia"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Call"
@@ -7519,6 +7570,11 @@ msgstr "Permisos de trucada"
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Call privacy"
 msgstr "Privadesa de les trucades"
+
+#. Toast after the user Shift-clicked a DM call button. The call started but nobody was rung. The others can still join it from the DM.
+#: src/features/voice/utils/CallUtils.tsx
+msgid "Call started without ringing"
+msgstr "Trucada iniciada sense fer sonar ningú"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
@@ -7601,7 +7657,9 @@ msgstr "Cal permís per a la càmera"
 msgid "Camera preview"
 msgstr "Previsualització de la càmera"
 
+#. Plutonium page list item for camera video resolution.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Camera quality"
 msgstr "Qualitat de la càmera"
@@ -8639,12 +8697,22 @@ msgstr "Canals"
 msgid "Channels I moderate"
 msgstr "Canals que modero"
 
+#. Line under the 18+ choices in category settings. {channelNames} is a comma-separated list of channel names whose 18+ setting is "Same as the category".
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Channels that follow this category: {channelNames}"
+msgstr "Canals que segueixen aquesta categoria: {channelNames}"
+
+#. Line under the 18+ choices in category settings when many channels follow it. {channelNames} is a comma-separated list of the first few channel names, {count} is how many more follow.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Channels that follow this category: {channelNames} and {count, plural, one {# more} other {# more}}"
+msgstr "Canals que segueixen aquesta categoria: {channelNames} i {count, plural, one {# més} other {# més}}"
+
 #. Character counter status indicating the input exceeds the limit by a number of characters.
 #: src/features/ui/character_counter/CharacterCountMessages.ts
 msgid "Character limit exceeded by {remaining}"
 msgstr "Has superat el límit de caràcters en {remaining}"
 
-#. Plutonium page comparison row label for the message length limit.
+#. Plutonium page list item for the message length limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Characters in a single message"
 msgstr "Caràcters en un sol missatge"
@@ -9808,12 +9876,6 @@ msgstr "Esquema de colors"
 msgid "Color value"
 msgstr "Valor del color"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Colorado"
-msgstr "Colorado"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Colors"
@@ -9910,7 +9972,7 @@ msgstr ""
 msgid "Communities with over 250 people are forced onto the \"mentions only\" setting. Your original setting is preserved and will be restored if the community drops below 250 members."
 msgstr "Les comunitats de més de 250 persones passen obligatòriament a l'opció «Només mencions». La teva opció original es conserva i es restablirà si la comunitat baixa de 250 membres."
 
-#. Plutonium page comparison row label for the community limit.
+#. Plutonium page list item for the community limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Communities you can join"
 msgstr "Comunitats a què et pots unir"
@@ -10165,11 +10227,6 @@ msgstr "Botons compactes només amb una icona, ideals per a barres d'eines i d'a
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Compact mode"
 msgstr "Mode compacte"
-
-#. Heading of the comparison table on the Plutonium page. premiumProductName is the paid tier name.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Compare Free and {premiumProductName}"
-msgstr "Compara la versió gratuïta i {premiumProductName}"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
@@ -10625,12 +10682,6 @@ msgstr "Connectat a la trucada"
 msgid "Connected to voice"
 msgstr "Connectat a la veu"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Connecticut"
-msgstr "Connecticut"
-
 #. Heading on the SSO callback page while connecting single sign-on from account settings.
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
 msgid "Connecting single sign-on…"
@@ -10792,6 +10843,12 @@ msgstr "Indicació de contingut"
 #: src/features/channel/components/channel_header_components/developer_tools/MockingMenu.tsx
 msgid "Content safety gates"
 msgstr "Controls de seguretat del contingut"
+
+#. Heading of the content warning section in channel and category settings, and in the community moderation settings tab. Separate from the 18+ setting.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Content warning"
+msgstr "Avís de contingut"
 
 #. Accessible label for a context menu container.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -12457,6 +12514,11 @@ msgstr "Creat:"
 msgid "Created: {0}"
 msgstr "Creat: {0}"
 
+#. Role shown under the name Hampus Kraft, the founder of Fluxer, below his quote on the Plutonium page. Keep Fluxer unchanged. Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Creator of Fluxer"
+msgstr "Creador de Fluxer"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
@@ -12807,7 +12869,7 @@ msgstr "Estat personalitzat: "
 msgid "Custom tags"
 msgstr "Etiquetes personalitzades"
 
-#. Plutonium page comparison row label for custom themes.
+#. Plutonium page list item for custom themes, in the list of free features.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Custom themes for the app"
 msgstr "Temes personalitzats per a l'aplicació"
@@ -12836,13 +12898,6 @@ msgstr "Valor personalitzat"
 #: src/features/user/components/settings_utils/search_index/VoiceVideoIndex.ts
 msgid "Custom voice processing"
 msgstr "Processament de veu personalitzat"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#. Textarea label in the community moderation settings tab for the custom content warning shown to members.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Custom warning text"
-msgstr "Text de l'avís personalitzat"
 
 #. Last "Custom…" option in dropdown menus that opens a custom-value picker.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -13344,12 +13399,6 @@ msgstr "Al mòbil, per defecte s'anima quan hi interactues per estalviar bateria
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
 msgid "Defaults to off on mobile to preserve battery life and reduce data usage."
 msgstr "Al mòbil, per defecte està desactivat per estalviar bateria i dades."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Delaware"
-msgstr "Delaware"
 
 #. Button or menu action label in the channel and chat embed audio. Keep it concise. Keep the tone plain and specific.
 #. Button or menu action label in the channel and chat media container. Keep it concise. Keep the tone plain and specific.
@@ -14523,12 +14572,6 @@ msgstr "Nom visible (opcional)"
 msgid "Display scaling"
 msgstr "Escala de la pantalla"
 
-#. US federal district name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "District of Columbia"
-msgstr "Districte de Colúmbia"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "DM"
@@ -14747,14 +14790,11 @@ msgstr "No mostris els indicadors d'escriptura a la llista de canals"
 msgid "Don't suggest {deviceName} again"
 msgstr "No tornis a suggerir {deviceName}"
 
+#. Link on the Plutonium page that opens the donation page on the website.
 #. Settings menu entry that opens the donation page on the website, where people can give money to support Fluxer.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Donate"
-msgstr "Fes un donatiu"
-
-#. Link text in the Plutonium page donation hint. Opens the donation page on the website.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Donate instead"
+msgid "Donate"
 msgstr "Fes un donatiu"
 
 #. Button that closes the recovery kit modal once the kit is stored.
@@ -15040,29 +15080,6 @@ msgstr "Deixa anar l'element"
 msgid "Drop to upload background"
 msgstr "Deixa anar per pujar el fons"
 
-#. Shown in place of a mature content channel when local law blocks it. regionName is the country or region the person is in.
-#: src/features/channel/components/MatureContentChannelGate.tsx
-msgid "Due to mature content laws in {regionName}, mature content is not available from here."
-msgstr "A causa de les lleis sobre contingut per a adults de {regionName}, el contingut per a adults no està disponible des d'aquí."
-
-#. Shown in place of a mature content channel when local law blocks it. regionName is the country or region the person is in.
-#: src/features/channel/components/MatureContentChannelGate.tsx
-msgid "Due to mature content laws in {regionName}, mature content is not available from here. <0>Learn more</0>"
-msgstr ""
-
-#. Body in the channel gate modal for regions where local law blocks mature content. {regionName} is a localized place name.
-#: src/features/channel/components/modals/ChannelAccessGateModal.tsx
-msgid "Due to mature content laws in {regionName}, this content is not available from here."
-msgstr "A causa de les lleis sobre contingut per a adults de {regionName}, aquest contingut no està disponible des d'aquí."
-
-#: src/features/moderation/components/modals/MatureMediaGateDetailsModal.tsx
-msgid "Due to mature content laws in {regionName}, this media is not available from your current region."
-msgstr "A causa de les lleis sobre contingut per a adults de {regionName}, aquest contingut multimèdia no està disponible des de la teva regió actual."
-
-#: src/features/moderation/components/modals/MatureMediaGateDetailsModal.tsx
-msgid "Due to mature content laws in {regionName}, this media is not available from your current region. <0>Learn more</0>"
-msgstr ""
-
 #. Menu item in Settings > Themes that makes a copy of a theme.
 #: src/features/theme_settings/components/YourThemesSection.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -15140,11 +15157,6 @@ msgstr "Cada nom d'usuari pertany a una sola persona. Si un nom ja està agafat,
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassWallSettings.tsx
 msgid "Each yearly list of Operators that we publish goes into the notes of a Fluxer release and a file in its source code. Your wall name is only on it if you turn this on. If you ask us to remove it later, we take it out of future lists, the release notes and that file, but earlier versions of the source code and copies others made can't be recalled."
 msgstr "Cada llista anual d'Operators que publiquem s'inclou a les notes d'una versió de Fluxer i en un fitxer del seu codi font. El teu nom del mur només hi apareix si actives aquesta opció. Si més endavant ens demanes que el traiem, el traurem de les llistes futures, de les notes de versió i d'aquest fitxer, però no podem retirar les versions anteriors del codi font ni les còpies que n'hagin fet altres persones."
-
-#. Plutonium page comparison row label for early access.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Early access to new features"
-msgstr "Accés anticipat a funcions noves"
 
 #. Heading of a slide in the Operator Pass checkout dialog about being invited to try new features before they are released. Plain, no hype. No trailing punctuation.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
@@ -16512,6 +16524,16 @@ msgstr "Tots els comptes que afegeixis a aquesta aplicació d'escriptori fan ser
 msgid "Every channel"
 msgstr "Tots els canals"
 
+#. Line under the 18+ choices in category settings when no channel in it follows the category.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Every channel in this category has its own 18+ setting."
+msgstr "Cada canal d'aquesta categoria té la seva configuració 18+."
+
+#. Plutonium page heading over the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Every community"
+msgstr "Cada comunitat"
+
 #. Body of the confirmation shown before publishing a message from an announcement channel to the communities that follow it.
 #: src/features/messaging/components/modals/MessageCrosspostConfirmModal.tsx
 msgid "Every community that follows this channel gets a copy. If you edit or delete it later, the copies change too."
@@ -17296,11 +17318,6 @@ msgstr "Als preferits"
 msgid "Favorites"
 msgstr "Preferits"
 
-#. Column header for perk names in the Plutonium page comparison table.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Feature"
-msgstr "Funció"
-
 #. Short label in the feature temporarily disabled modal.
 #: src/features/app/components/alerts/FeatureTemporarilyDisabledModal.tsx
 msgid "Feature temporarily disabled"
@@ -17606,12 +17623,6 @@ msgstr "Banderes"
 msgid "Float"
 msgstr "Desacobla"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Florida"
-msgstr "Florida"
-
 #. Description of the shared usernames option in the setup wizard. Keep the example alex#4821 as it is.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
 msgid "Fluxer adds a random number to each username, like alex#4821, so many people can use the same name."
@@ -17676,6 +17687,11 @@ msgstr "Fluxer no s'ha pogut connectar a {instanceName} per comprovar si el nave
 #: src/features/auth/utils/PasskeyErrorMessages.ts
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "Fluxer no ha trobat cap clau de seguretat en aquest ordinador. Connecta la clau de seguretat i torna-ho a provar, o obre Fluxer al navegador i fes-hi servir la clau d'accés."
+
+#. Quote from the founder of Fluxer on the Plutonium page, shown above his photo and name. Keep Fluxer Platform AB unchanged. Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it."
+msgstr "Fluxer el fa Fluxer Platform AB, una petita empresa independent de Suècia. No tenim capital de risc i no n'acceptarem. Fluxer el paguen les persones que l'utilitzen i decideixen donar-hi suport."
 
 #. Name of the section in the Operator Pass settings tab about the Fluxer Labs community. Fluxer Labs is the name of a community, keep it as is.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
@@ -18136,10 +18152,15 @@ msgstr "Per a més de 30 FPS cal {premiumProductName}"
 msgid "France"
 msgstr "França"
 
-#. Column header for the free tier in the Plutonium page comparison table.
+#. Label for the free tier value in the Plutonium page list of what the paid tier adds, shown before a number such as 2,000.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Free"
 msgstr "Gratuït"
+
+#. Heading of the Plutonium page section about what every account and every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Free for everyone"
+msgstr "Gratuït per a tothom"
 
 #. Developer premium-state scenario label.
 #: src/features/devtools/components/PremiumScenarioOptions.ts
@@ -18546,17 +18567,6 @@ msgstr "Genera un codi nou"
 msgid "Generating code…"
 msgstr "S'està generant el codi…"
 
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
-msgid "Geo restricted"
-msgstr "Restringit geogràficament"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Georgia"
-msgstr "Geòrgia"
-
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "German"
@@ -18587,25 +18597,10 @@ msgstr "Aconsegueix {premiumProductName} per personalitzar la teva etiqueta o co
 msgid "Get an {operatorPassName}"
 msgstr "Aconsegueix un {operatorPassName}"
 
-#. Plutonium page perk card body about profile perks, shown on instances where people sign in with a username and have no tag.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get an animated avatar and banner, a subscriber badge and a separate profile for each community."
-msgstr "Aconsegueix un avatar i un bàner animats, una insígnia de subscriptor i un perfil diferent per a cada comunitat."
-
-#. Plutonium page perk card body about profile perks. footnote is a clickable asterisk that points to a footnote about tags. Keep it directly after the word for username.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username{footnote}, and a separate profile for each community."
-msgstr "Aconsegueix un avatar i un bàner animats, una insígnia de subscriptor, l'etiqueta de quatre xifres que vulguis després del nom d'usuari{footnote} i un perfil diferent per a cada comunitat."
-
 #. Button next to the list of Operator Passes in the Operator Pass settings. It opens the Operator Pass checkout. Operator Pass is a product name.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Get another pass"
 msgstr "Aconsegueix un altre passi"
-
-#. Secondary Plutonium page button that starts a monthly subscription checkout.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get monthly"
-msgstr "Subscripció mensual"
 
 #. Label in the notifications.
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
@@ -18636,11 +18631,6 @@ msgstr "Baixa l'aplicació d'escriptori per tenir «Prem per parlar» a tot el s
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
 msgid "Get the new {productName} app"
 msgstr "Aconsegueix la nova aplicació {productName}"
-
-#. Primary Plutonium page button that starts a yearly subscription checkout.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get yearly"
-msgstr "Subscripció anual"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -18709,7 +18699,7 @@ msgstr "Regal"
 msgid "Gift {premiumProductName}"
 msgstr "Regala {premiumProductName}"
 
-#. Body of the closing call to action on the Plutonium page for members. premiumProductName is the paid tier name.
+#. Short description of gifts on the Plutonium page. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Gift {premiumProductName} to a friend for a month or a whole year. Gifts never renew."
 msgstr "Regala {premiumProductName} a un amic per un mes o un any sencer. Els regals no es renoven mai."
@@ -18885,6 +18875,11 @@ msgstr ""
 #: src/features/user/components/settings_utils/section_registry/GeneralSettingsSections.ts
 msgid "Gifts ready to send"
 msgstr ""
+
+#. Short description of donations on the Plutonium page.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Give any amount, once, every month or every year."
+msgstr "Dona l'import que vulguis, una vegada, cada mes o cada any."
 
 #. Error shown when the user sends a new forum post without a title.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -19362,12 +19357,6 @@ msgstr "Tens un codi de regal? Bescanvia'l per desbloquejar {premiumProductName}
 msgid "Having fun?"
 msgstr "T'ho passes bé?"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Hawaii"
-msgstr "Hawaii"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
 msgid "HD"
@@ -19778,6 +19767,11 @@ msgstr "Mantén premuda la tecla Maj i prem X per marcar dispositius per tancar-
 msgid "Hold Shift and press X to select apps. Press {selectAllShortcutLabel} to select all."
 msgstr "Mantén premuda la tecla Maj i prem X per seleccionar aplicacions. Prem {selectAllShortcutLabel} per seleccionar-les totes."
 
+#. Second line of the confirm dialog before starting a DM call. Holding Shift while clicking the call button skips this dialog and starts the call without ringing the other people.
+#: src/features/voice/utils/CallUtils.tsx
+msgid "Hold Shift when you click to skip this and call without ringing."
+msgstr "Mantén premuda la tecla Maj quan facis clic per saltar-te això i trucar sense fer sonar ningú."
+
 #. Hint text shown next to the hold-to-record button explaining the gesture.
 #: src/features/channel/components/VoiceMessageRecorder.tsx
 msgid "Hold to record. Drag up to lock, or release to send."
@@ -20036,12 +20030,6 @@ msgstr "El fitxer de la icona és massa gran"
 msgid "Icon file is too large. Choose a file smaller than {imageMaxSizeLabel}."
 msgstr "El fitxer de la icona és massa gran. Tria un fitxer de menys de {imageMaxSizeLabel}."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Idaho"
-msgstr "Idaho"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "Identity"
@@ -20072,6 +20060,11 @@ msgstr "Si hi ha un compte amb aquesta adreça, li hem enviat instruccions per r
 msgid "If macOS asks to quit and reopen {productName}, choose Later."
 msgstr "Si macOS et demana tancar i tornar a obrir {productName}, tria «Més tard»."
 
+#. Text under the Plutonium page heading about other ways to support the app. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}."
+msgstr "Si el codi obert i l'allotjament propi són el que més t'importa, l'Operator Pass i els donatius són bones maneres de donar suport a {productName}."
+
 #. Report flow: safety banner shown on urgent questions and on the summary of an urgent report.
 #: src/features/moderation/components/report_flow/ReportFlowCopy.ts
 msgid "If someone is in immediate danger, contact local emergency services first."
@@ -20091,6 +20084,11 @@ msgstr "Si l'enllaç obre una altra aplicació de Fluxer, selecciona «Inicies l
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "If you believe it is illegal, say which law and why."
 msgstr "Si creus que és il·legal, indica quina llei i per què."
+
+#. Line above the subscribe buttons at the end of the Plutonium page. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "If you choose to support {productName}, thank you."
+msgstr "Si decideixes donar suport a {productName}, gràcies."
 
 #. Confirmation modal body shown before dismissing the desktop-notification nagbar. {notificationSettingsPath} is the localized settings path.
 #: src/features/app/components/layout/app_layout/nagbars/DesktopNotificationNagbar.tsx
@@ -20268,12 +20266,6 @@ msgstr "Ignora el temps d'espera del mode lent d'aquest canal."
 msgid "Ignore virtual"
 msgstr "Ignora els virtuals"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Illinois"
-msgstr "Illinois"
-
 #. Media type chip shown in the media viewer info panel for static images.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the channel and chat embed image. Keep it concise.
@@ -20350,6 +20342,21 @@ msgstr "Imatge pujada"
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Images"
 msgstr "Imatges"
+
+#. Label in the sensitive content settings, shown when the Fluxer app for iPhone, iPad or Android sent the age on the Apple or Google account and it says the person is an adult.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
+msgid "Images and videos in 18+ channels show without the blur"
+msgstr "Les imatges i els vídeos dels canals 18+ es mostren sense desenfocar"
+
+#. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
+msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
+msgstr "Les imatges i els vídeos dels canals 18+ apareixen desenfocats d'entrada. Fes clic en qualsevol per mostrar-lo. Si Apple o Google ja saben que ets adult, pots compartir-ho una vegada a la configuració de l'app de Fluxer per a iPhone, iPad o Android per evitar el desenfocament."
+
+#. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
+msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
+msgstr "Les imatges i els vídeos dels canals 18+ apareixen desenfocats d'entrada. Fes clic en qualsevol per mostrar-lo. Si Apple o Google ja saben que ets adult, pots compartir-ho una vegada a la configuració de l'app de Fluxer per a iPhone, iPad o Android per evitar el desenfocament. <0>Més informació</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20691,12 +20698,6 @@ msgstr "S'està indexant"
 msgid "Indexing channel"
 msgstr "S'està indexant el canal"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Indiana"
-msgstr "Indiana"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Indicator"
@@ -20715,11 +20716,6 @@ msgstr "Indi"
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Indonesian"
 msgstr "Indonesi"
-
-#. Mature-content option that uses the parent or community setting.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Inherit"
-msgstr "Hereta"
 
 #. Reply mention preference option in the community notification settings modal. Means use the account-wide reply mention preference instead of overriding it for this community.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
@@ -21267,12 +21263,6 @@ msgstr "Les invitacions a {communityName} estan desactivades perquè {productNam
 msgid "Invoice"
 msgstr "Factura"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Iowa"
-msgstr "Iowa"
-
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "IP address"
 msgstr "Adreça IP"
@@ -21488,6 +21478,11 @@ msgstr "Vols unir-te a aquest canal de veu?"
 msgid "Join thread"
 msgstr "Uneix-te al fil"
 
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Join up to {count, plural, one {# community} other {# communities}}"
+msgstr "Uneix-te a fins a {count, plural, one {# comunitat} many {# comunitats} other {# comunitats}}"
+
 #. Tooltip on the channel header video call button when an ongoing call exists that the user can join with video.
 #: src/features/channel/components/channel_header_components/CallButtons.tsx
 msgid "Join video call"
@@ -21650,21 +21645,10 @@ msgstr "Vés al missatge no llegit més antic"
 msgid "Just join (keep other connections)"
 msgstr "Només uneix-te (mantén les altres connexions)"
 
-#. Hint under the Plutonium page hero buttons. productName is the app name. donateLink is a link whose text is "Donate instead".
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Just want to support {productName}'s open source development? {donateLink}."
-msgstr "Només vols donar suport al desenvolupament de codi obert de {productName}? {donateLink}."
-
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "keyboard-key-name"
 msgid "Kana"
 msgstr "Kana"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Kansas"
-msgstr "Kansas"
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -21768,17 +21752,6 @@ msgstr "Continua transmetent una estona després de deixar anar la tecla."
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Keep window dimensions and placement between reloads"
 msgstr "Conserva la mida i la posició de la finestra entre recàrregues"
-
-#. Heading of the closing call to action on the Plutonium page for members on gifted time who can subscribe.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Keep your perks going"
-msgstr "Mantén els teus avantatges"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Kentucky"
-msgstr "Kentucky"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -21925,7 +21898,7 @@ msgstr "Idiomes"
 msgid "Large"
 msgstr "Gran"
 
-#. Plutonium page comparison row label for the upload size limit.
+#. Plutonium page list item for the upload size limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Largest file you can upload"
 msgstr "Mida màxima dels fitxers que pots pujar"
@@ -22806,12 +22779,6 @@ msgstr "Contrasenya oblidada"
 msgid "Loudness"
 msgstr "Sonoritat"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Louisiana"
-msgstr "Louisiana"
-
 #. Activity log value naming the low member verification level of a community.
 #. Member verification level option in the community moderation settings tab. Short standalone severity label.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -22862,12 +22829,6 @@ msgstr "Ha fet que el canal hereti la seva opció de contingut per a adults"
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Mail"
 msgstr "Correu"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Maine"
-msgstr "Maine"
 
 #. Maintenance banner message shown after a planned status-page maintenance finishes. Keep the tone plain.
 #: src/features/app/components/layout/app_layout/nagbars/ScheduledMaintenanceNagbar.tsx
@@ -23192,12 +23153,6 @@ msgstr "Paràmetres de màrqueting"
 msgid "Markup & mentions"
 msgstr "Format i mencions"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Maryland"
-msgstr "Maryland"
-
 #. Label for a streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
 msgid "Mask community invite links"
@@ -23222,12 +23177,6 @@ msgstr "Amaga les dades privades abans de compartir la pantalla o fer una transm
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
 msgid "Mask Visionary as subscription"
 msgstr "Mostra Visionary com a subscripció"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Massachusetts"
-msgstr "Massachusetts"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -23259,18 +23208,12 @@ msgstr "Comunitat per a adults"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #. Generic title or label for content marked for mature audiences.
-#. Select label in the community moderation settings tab. Sensitive setting; keep neutral tone.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Mature content"
 msgstr "Contingut per a adults"
-
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Mature content & content warnings"
-msgstr "Contingut per a adults i avisos de contingut"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -23286,16 +23229,6 @@ msgstr "Barrera de contingut per a adults del multimèdia"
 #: src/features/moderation/components/alerts/MatureContentRejectedModal.tsx
 msgid "Mature content not allowed"
 msgstr "No es permet contingut per a adults"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Mature content override"
-msgstr "Substitució de l'opció de contingut per a adults"
-
-#. Label in the sensitive content settings, shown when mature content was unlocked in the Fluxer app for iPhone, iPad or Android, where the Apple or Google account confirmed that the person is an adult.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Mature content unlocked in the Fluxer app"
-msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the mature media gate details modal. Keep it concise.
@@ -23404,7 +23337,7 @@ msgstr "Contingut multimèdia en canals no marcats com a 18+. Els canals marcats
 msgid "Media in group chats and in direct messages from people who aren't your friends."
 msgstr "Contingut multimèdia en xats de grup i en missatges directes de persones que no són amics teus."
 
-#. Plutonium page comparison row label for the saved media limit.
+#. Plutonium page list item for the saved media limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Media items you can save for later"
 msgstr "Elements multimèdia que pots desar per a més tard"
@@ -23592,6 +23525,46 @@ msgstr "Els membres es veuen quan t'hi uneixes."
 #: src/features/gift/components/GiftSendModal.tsx
 msgid "Members of a community"
 msgstr ""
+
+#. Description of the "Not 18+" choice in channel settings when the community is not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members of any age can open it."
+msgstr "Els membres de qualsevol edat el poden obrir."
+
+#. Description of the "Not 18+" choice in category settings when the community is not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members of any age can open its channels."
+msgstr "Els membres de qualsevol edat en poden obrir els canals."
+
+#. Description of the "18+" choice in channel settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members see an 18+ notice before they open it. Members under 18 can't open it."
+msgstr "Els membres veuen un avís 18+ abans d'obrir-lo. Els membres menors de 18 anys no el poden obrir."
+
+#. Description of the "18+" choice in category settings. "Its channels" are the channels in this category.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members see an 18+ notice before they open its channels. Members under 18 can't open them."
+msgstr "Els membres veuen un avís 18+ abans d'obrir-ne els canals. Els membres menors de 18 anys no els poden obrir."
+
+#. Shown in channel settings when the channel has no warning of its own but its category has one. {categoryName} is the category name chosen by the community. The warning text follows below.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Members see the {categoryName} category's warning."
+msgstr "Els membres veuen l'avís de la categoria {categoryName}."
+
+#. Shown in channel or category settings when it has no warning of its own but the community has one. The warning text follows below.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Members see the community's warning."
+msgstr "Els membres veuen l'avís de la comunitat."
+
+#. Description under the "18+ community" switch in the community moderation settings tab. Explore is the public community directory.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Members under 18 can't open any of its channels, and the community isn't shown in Explore. Channels you set to not 18+ open for adults without the 18+ notice."
+msgstr "Els membres menors de 18 anys no poden obrir cap dels seus canals i la comunitat no apareix a Explora. Els canals que configuris com a \"No 18+\" s'obren per als adults sense l'avís 18+."
+
+#. Description under the "18+ community" switch in the community moderation settings tab on a self-hosted instance without Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Members under 18 can't open any of its channels. Channels you set to not 18+ open for adults without the 18+ notice."
+msgstr "Els membres menors de 18 anys no poden obrir cap dels seus canals. Els canals que configuris com a \"No 18+\" s'obren per als adults sense l'avís 18+."
 
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -24026,12 +23999,17 @@ msgstr "Els missatges publicats en aquests canals d'anuncis es copien aquí."
 msgid "Messages published in these announcement channels are copied into your channels."
 msgstr "Els missatges publicats en aquests canals d'anuncis es copien als teus canals."
 
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Messages up to {count, plural, one {# character} other {# characters}} long"
+msgstr "Missatges de fins a {count, plural, one {# caràcter} many {# caràcters} other {# caràcters}}"
+
 #. Screen reader label for the list of messages in a direct message or group. recipientName is the person or group name.
 #: src/features/channel/components/ChannelMessages.tsx
 msgid "Messages with {recipientName}"
 msgstr ""
 
-#. Plutonium page comparison row label for the bookmark limit.
+#. Plutonium page list item for the bookmark limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Messages you can bookmark"
 msgstr "Missatges que pots desar als marcadors"
@@ -24074,12 +24052,6 @@ msgstr "Prova el micròfon primer"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Mic test"
 msgstr "Prova del micro"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Michigan"
-msgstr "Michigan"
 
 #. Name of the macOS Microphone permission. Use the name macOS shows under System Settings, Privacy & Security in this language.
 #. Screen-share audio summary on a video device share whose audio comes from an unnamed microphone.
@@ -24162,12 +24134,6 @@ msgstr "Minimitza a la safata"
 msgid "Minimize window"
 msgstr "Minimitza la finestra"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Minnesota"
-msgstr "Minnesota"
-
 #. Switch label in the camera preview modal for flipping the local camera preview horizontally.
 #. Switch label in the video tab for flipping the local camera preview horizontally.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
@@ -24191,18 +24157,6 @@ msgstr "Falta client_id"
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
 msgid "Missing SSO code. Sign in again."
 msgstr "Falta el codi d'SSO. Torna a iniciar la sessió."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Mississippi"
-msgstr "Mississipí"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Missouri"
-msgstr "Missouri"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
@@ -24322,12 +24276,6 @@ msgstr "Les accions de moderació a {communityName} requereixen l'autenticació 
 msgid "Moderator"
 msgstr "Moderador"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Montana"
-msgstr "Montana"
-
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Month"
@@ -24339,6 +24287,8 @@ msgid "Month first"
 msgstr "Primer el mes"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Title of the monthly plan in the Plutonium page plan panel, shown above the monthly price.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Monthly"
 msgstr "Mensual"
@@ -25138,12 +25088,6 @@ msgstr "Navegació"
 msgid "Navigation keybinds"
 msgstr "Dreceres de teclat de navegació"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Nebraska"
-msgstr "Nebraska"
-
 #. Short prompt shown near links that open account registration.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Need an account?"
@@ -25193,12 +25137,6 @@ msgstr "Xarxa i rendiment"
 #: src/features/app/components/dialogs/shared/PermissionComponents.tsx
 msgid "Neutral (inherit)"
 msgstr "Neutral (hereta)"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Nevada"
-msgstr "Nevada"
 
 #. Generic short option label for "never" in time / frequency dropdowns.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -25293,18 +25231,6 @@ msgstr "Formulari de l'adreça electrònica nova"
 msgid "New group"
 msgstr "Grup nou"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Hampshire"
-msgstr "Nou Hampshire"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Jersey"
-msgstr "Nova Jersey"
-
 #. Menu action on a sent gift in the gift inventory. Makes a new link and the old link stops working at once.
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "New link"
@@ -25330,12 +25256,6 @@ msgstr "Missatge nou"
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "New messages"
 msgstr "Missatges nous"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Mexico"
-msgstr "Nou Mèxic"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/VoiceVideoIndex.ts
@@ -25399,12 +25319,6 @@ msgstr "Els fils nous deixaran de mostrar-se a la llista de canals després d'aq
 msgid "New users can't join right now. You can still create an account or sign in, then try this link again later."
 msgstr "Ara mateix no s'hi poden unir usuaris nous. Encara pots crear un compte o iniciar la sessió i tornar a provar aquest enllaç més tard."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New York"
-msgstr "Nova York"
-
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
 msgid "Newest"
 msgstr "Més recents"
@@ -25431,6 +25345,11 @@ msgstr "Següent"
 #: src/features/messaging/components/modals/media_modal/shared.ts
 msgid "Next attachment"
 msgstr "Fitxer adjunt següent"
+
+#. Security settings: second paragraph of the confirmation modal for turning on passkey-based two-factor authentication. The button below it opens the passkey prompt of the browser or device.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Next, use one of your passkeys to check that it works. Two-factor authentication turns on only after that."
+msgstr "Ara fes servir una de les teves claus d'accés per comprovar que funciona. L'autenticació en dos passos només s'activarà després."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the rename channel modal. Keep it concise.
@@ -26234,22 +26153,30 @@ msgstr "Cap"
 msgid "None (normal behavior)"
 msgstr "Cap (comportament normal)"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "North Carolina"
-msgstr "Carolina del Nord"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "North Dakota"
-msgstr "Dakota del Nord"
-
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Norwegian"
 msgstr "Noruec"
+
+#. 18+ choice in channel or category settings. The channel is not marked 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+"
+msgstr "No 18+"
+
+#. Description of the "Same as the category" 18+ choice when the category is currently not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the category changes."
+msgstr "No és 18+ ara mateix. Canvia quan canvia la categoria."
+
+#. Description of the "Same as the category" 18+ choice when the category is not 18+ but the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the category changes. Members under 18 can't open any channel in an 18+ community."
+msgstr "No és 18+ ara mateix. Canvia quan canvia la categoria. Els membres menors de 18 anys no poden obrir cap canal d'una comunitat 18+."
+
+#. Description of the "Same as the community" 18+ choice when the community is currently not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the community setting changes."
+msgstr "No és 18+ ara mateix. Canvia quan canvia la configuració de la comunitat."
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
@@ -26280,11 +26207,6 @@ msgstr "Encara no s'ha aplicat"
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Not assigned"
 msgstr "Sense assignar"
-
-#. Screen reader text for a cross in the Plutonium page comparison table.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Not available"
-msgstr "No disponible"
 
 #. Status of a gift in the downloaded spreadsheet of gift links. The link works and nobody has claimed it.
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -26571,13 +26493,10 @@ msgstr "Objectes"
 #. Activity log value meaning the explicit content filter of a community is turned off.
 #. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Explicit content filter option in the community moderation settings tab. Short standalone label meaning disabled.
-#. Mature content option in the community moderation settings tab.
-#. Mature-content option that leaves this channel ungated.
 #. Off state suffix appended to the reply bar mention toggle label.
 #. Review value when a feature is turned off.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/channel/components/ChannelReplyBar.tsx
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
 #: src/features/channel/components/modals/channel_tabs/channel_overview_tab/SlowmodeControl.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogSharedMessages.ts
@@ -26616,12 +26535,6 @@ msgstr "Instància oficial"
 msgid "Offline"
 msgstr "Desconnectat"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Ohio"
-msgstr "Ohio"
-
 #. Native desktop dialog button that closes the dialog saying the app is up to date.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "OK"
@@ -26631,12 +26544,6 @@ msgstr "D'acord"
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Okay"
 msgstr "D'acord"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Oklahoma"
-msgstr "Oklahoma"
 
 #. Review row label for automatic attachment expiry.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -26664,14 +26571,10 @@ msgstr "Més antics"
 msgid "Oldest first"
 msgstr "Primer els més antics"
 
-#. Mature content option in the community moderation settings tab.
-#. Mature-content option that marks this channel for mature content.
 #. On state suffix appended to the reply bar mention toggle label.
 #. Review value when a feature is turned on.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/channel/components/ChannelReplyBar.tsx
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 msgid "On"
 msgstr "Activat"
 
@@ -27647,6 +27550,11 @@ msgstr "Sistema operatiu"
 msgid "Operator certificate"
 msgstr "Certificat Operator"
 
+#. Product name of the Operator Pass, shown as a link on the Plutonium page that opens the Operator Pass page on the website.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Operator Pass"
+msgstr "Operator Pass"
+
 #. Heading of the list of Operator Passes other people want to pass on to this account. Operator Pass is a product name.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Operator Pass offers"
@@ -27734,11 +27642,9 @@ msgid "Options for {themeName}"
 msgstr "Opcions per a {themeName}"
 
 #. Between two keyboard shortcuts that do the same thing, in the shortcuts dialog of the quick CSS editor.
-#. Compact conjunction between the monthly and yearly price on the Plutonium page hero. On narrow screens it starts the second line, right before the yearly price.
 #. Small separator between alternative shortcut keycaps in the keyboard mode intro modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "or"
 msgstr "o"
@@ -27783,12 +27689,6 @@ msgstr "Numerada"
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Ordered upload"
 msgstr "Pujada en ordre"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Oregon"
-msgstr "Oregon"
 
 #. Error message in the channel and chat reply preview.
 #: src/features/channel/components/ReplyPreview.tsx
@@ -27864,6 +27764,11 @@ msgstr "Els altres només poden veure la teva diferència horària respecte a l'
 #: src/features/ui/action_menu/MessageContextMenu.tsx
 msgid "Other reaction…"
 msgstr "Una altra reacció…"
+
+#. Heading of the Plutonium page section about the Operator Pass, donations and gifts. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Other ways to support {productName}"
+msgstr "Altres maneres de donar suport a {productName}"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccountSecuritySections.ts
@@ -28320,6 +28225,11 @@ msgstr "Paga amb {pixPaymentMethod} Automático per autoritzar càrrecs recurren
 msgid "Pay with {upiPaymentMethod} to set up an RBI-compliant e-mandate from your Indian bank. Or choose \"Use card\" to enter a credit card on {paymentProviderName}'s next screen."
 msgstr "Paga amb {upiPaymentMethod} per configurar un mandat electrònic conforme amb el RBI des del teu banc indi. O tria «Paga amb targeta» per introduir una targeta de crèdit a la pantalla següent de {paymentProviderName}."
 
+#. Plain line under the prices on the Plutonium page hero. percent is a whole number such as 17. Keep it a calm statement of fact, not a sales prompt.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Paying yearly costs {percent}% less than paying monthly."
+msgstr "Pagar anualment costa un {percent} % menys que pagar mensualment."
+
 #: src/features/premium/components/pages/PremiumCallbackPage.tsx
 msgid "Payment canceled"
 msgstr "S'ha cancel·lat el pagament"
@@ -28381,12 +28291,6 @@ msgstr "Pendent"
 #: src/features/channel/components/friends/views/PendingFriendsView.tsx
 msgid "Pending friend requests show up here."
 msgstr "Les sol·licituds d'amistat pendents apareixen aquí."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Pennsylvania"
-msgstr "Pennsilvània"
 
 #. Community settings sidebar category grouping members, invites, and bans.
 #. Quick switcher section header listing user candidates.
@@ -28678,11 +28582,6 @@ msgstr "Selecciona un element fill mentre selecciones"
 msgid "Pick a friend to pass it on to. They can accept or decline, and you can take it back until it moves."
 msgstr "Tria un amic a qui passar-lo. Pot acceptar-lo o rebutjar-lo, i el pots recuperar fins que es transfereixi."
 
-#. Body of the closing call to action on the Plutonium page for people without the paid tier.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Pick a plan and your perks switch on the moment checkout finishes."
-msgstr "Tria un pla i els avantatges s'activen just quan acabes el pagament."
-
 #. Title of the picker modal when choosing a reverse image search provider.
 #: src/features/search/components/modals/SearchProviderPickerModal.tsx
 msgid "Pick a reverse image search provider"
@@ -28733,7 +28632,7 @@ msgstr "Tria com a mínim una etiqueta per a aquesta publicació."
 msgid "Pick one or more dictionaries. Words from any selected dictionary are accepted, which is useful for multilingual chats."
 msgstr "Tria un o més diccionaris. S'accepten les paraules de qualsevol diccionari seleccionat, cosa útil per als xats multilingües."
 
-#. Plutonium page comparison row label for the custom username tag perk.
+#. Plutonium page list item for the custom username tag perk.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Pick the 4-digit number after your username"
 msgstr "Tria el número de 4 xifres després del teu nom d'usuari"
@@ -30212,11 +30111,6 @@ msgstr "Iniciem el directe?"
 msgid "Ready to send"
 msgstr ""
 
-#. Heading of the closing call to action on the Plutonium page for people without the paid tier.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Ready to upgrade?"
-msgstr "Vols millorar el teu pla?"
-
 #. DSA report page: step indicator label for the step where the reporter picks why they are reporting.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 #: src/features/moderation/components/modals/BanDetailsModal.tsx
@@ -30704,11 +30598,11 @@ msgstr "Recorda la mida i la posició de la finestra"
 #. Action label for removing the selected item from a list or relationship.
 #. Action label for removing the selected item from a list or relationship.
 #. Action label for removing the selected item from a list or relationship.
+#. Button in the sensitive content settings, and in its dialog, that removes the age the Fluxer app sent from the Apple or Google account.
 #. Button label for removing the current webhook avatar image.
 #. Button or menu action label in the channel and chat message reactions sheet. Keep it concise. Keep the tone plain and specific.
 #. Button that clears the default reaction or deletes a tag in forum settings.
 #. Button that removes a branding image in the setup wizard.
-#. Confirm button in the dialog that removes the mature content unlock from the Fluxer app.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the shared app saved message missing card. Keep the tone plain and specific.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -30777,11 +30671,6 @@ msgstr "Vols eliminar totes les reaccions {emojiNameWithColons} d'aquest missatg
 #: src/features/channel/components/MessageActionUtils.tsx
 msgid "Remove all reactions"
 msgstr "Elimina totes les reaccions"
-
-#. Button in the sensitive content settings that opens a confirmation to remove the mature content unlock that came from the Fluxer app for iPhone, iPad or Android.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Remove app unlock"
-msgstr ""
 
 #. Button or menu action label in the channel attachment area. Keep it concise. Keep the tone plain and specific.
 #: src/features/channel/components/ChannelAttachmentArea.tsx
@@ -30957,10 +30846,10 @@ msgstr "Treu l'adhesiu"
 msgid "Remove tag {tag}"
 msgstr "Treu l'etiqueta {tag}"
 
-#. Title of the confirmation shown before removing the mature content unlock that came from the Fluxer app for iPhone, iPad or Android.
+#. Title of the dialog shown before removing the age that the Fluxer app for iPhone, iPad or Android sent from the Apple or Google account.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Remove the app unlock?"
-msgstr ""
+msgid "Remove the age we got from Apple or Google?"
+msgstr "Vols eliminar l'edat que hem rebut d'Apple o Google?"
 
 #. Error under the "Quote on the wall" field when the quote has invisible characters, text direction controls or stacked accent marks.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
@@ -32205,12 +32094,6 @@ msgstr "Retrocedeix {defaultSeekAmount} segons"
 msgid "rexctl printed the token when it finished. Run this on your server to show it again."
 msgstr "rexctl va mostrar el token quan va acabar. Executa això al teu servidor per tornar-lo a veure."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Rhode Island"
-msgstr "Rhode Island"
-
 #. Card alignment option that aligns content to the right.
 #: src/features/ui/card_alignment_controls/CardAlignmentControls.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/OverlaysTab.tsx
@@ -32309,6 +32192,11 @@ msgstr "Icona del rol"
 #: src/features/guild/components/RoleIcon.tsx
 msgid "Role icon, {roleName}"
 msgstr "Icona del rol, {roleName}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Role icons"
+msgstr "Icones de rol"
 
 #. Label of the role name input in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx
@@ -32444,6 +32332,16 @@ msgstr "Seguretat"
 msgid "Same as language"
 msgstr "Igual que l'idioma"
 
+#. 18+ choice in channel settings. The channel follows its category and changes when the category changes. {categoryName} is the category name chosen by the community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Same as the {categoryName} category"
+msgstr "Igual que la categoria {categoryName}"
+
+#. 18+ choice in channel or category settings. The channel follows the community 18+ setting and changes when it changes.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Same as the community"
+msgstr "Igual que la comunitat"
+
 #. Profile timezone difference text. The target user's timezone currently matches the viewer's timezone.
 #: src/features/user/components/popouts/UserProfileShared.tsx
 msgid "Same time as you"
@@ -32495,7 +32393,7 @@ msgstr "Saturació"
 msgid "Save"
 msgstr "Desa"
 
-#. Short caption next to a yearly price, in the gift purchase dialog and under the yearly Plutonium price, saying how much the yearly plan saves over paying monthly. Shown as written, never uppercased, so use normal sentence case. percent is a whole number such as 17.
+#. Short caption next to a yearly price in the gift purchase dialog, saying how much the yearly plan saves over paying monthly. Shown as written, never uppercased, so use normal sentence case. percent is a whole number such as 17.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Save {percent}%"
 msgstr "Estalvia un {percent} %"
@@ -32722,6 +32620,11 @@ msgctxt "screen-share"
 msgid "Screen share ended"
 msgstr "La compartició de pantalla ha acabat"
 
+#. Caption under a Plutonium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Screen share in up to {resolution} at {fps} fps"
+msgstr "Comparteix la pantalla fins a {resolution} a {fps} fps"
+
 #. Warning banner shown when a watched screen share uses a software video decoder instead of hardware-accelerated decoding. {codec} is the codec name such as H.264 or AV1.
 #: src/features/voice/components/SoftwareEncoderNagbar.tsx
 msgid "Screen share is using software decoding ({codec}). Playback may stutter and CPU usage may increase. Your GPU may not support hardware decoding for this codec."
@@ -32762,7 +32665,9 @@ msgstr "Les previsualitzacions de la compartició de pantalla estan activades."
 msgid "Screen share privacy"
 msgstr "Privadesa de la compartició de pantalla"
 
+#. Plutonium page list item for screen share resolution and frame rate.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Screen share quality"
 msgstr "Qualitat de la compartició de pantalla"
@@ -33711,7 +33616,7 @@ msgstr "Envia la denúncia segons la DSA"
 msgid "Send file messages in order"
 msgstr "Envia els missatges amb fitxers en ordre"
 
-#. Plutonium page perk card title about upload size. size is a formatted size such as 500 MB.
+#. Caption on the Plutonium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Send files up to {size}"
 msgstr "Envia fitxers de fins a {size}"
@@ -34517,11 +34422,6 @@ msgstr "Comparteix i fes còpies de seguretat"
 msgid "Share audio"
 msgstr "Comparteix l'àudio"
 
-#. Plutonium page perk card body about upload size. freeSize is a formatted size such as 25 MB.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share full-length videos and big files without shrinking them first. Free accounts can send up to {freeSize}."
-msgstr "Comparteix vídeos sencers i fitxers grans sense haver-los de reduir. Els comptes gratuïts poden enviar fins a {freeSize}."
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/GiftInventoryIndex.ts
 msgid "Share gift"
@@ -34536,11 +34436,6 @@ msgstr "Comparteix la pantalla"
 #: src/features/voice/components/StreamSettingsMenuContent.tsx
 msgid "Share stream audio"
 msgstr "Comparteix l'àudio de la transmissió"
-
-#. Heading of the closing call to action on the Plutonium page for members.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share the perks"
-msgstr "Comparteix els avantatges"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -34567,11 +34462,6 @@ msgstr "Comparteix la pantalla"
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
 msgid "Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS."
 msgstr "Comparteix la pantalla en alta definició (1080p), Quad HD (1440p) o la resolució original de la font, a fins a 60 FPS."
-
-#. Plutonium page perk card body about stream quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30."
-msgstr "Comparteix la pantalla o la càmera en fins a 4K a 60 fotogrames per segon. Els comptes gratuïts transmeten en fins a 720p a 30."
 
 #. Button or menu action label in the share theme modal. Keep it concise.
 #. Row title in the "Share and back up" section in Settings > Themes.
@@ -34627,6 +34517,11 @@ msgstr "Maj"
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Shift expand"
 msgstr "Desplegament amb Maj"
+
+#. Second line of the tooltip on the DM voice and video call buttons when no call is running yet. Holding Shift while clicking starts the call without ringing the other people.
+#: src/features/channel/components/channel_header_components/CallButtons.tsx
+msgid "Shift-click to call without ringing"
+msgstr "Maj + clic per trucar sense fer sonar ningú"
 
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
@@ -34719,15 +34614,12 @@ msgstr "Mostra #operators"
 msgid "Show a {productName} icon in the system tray or menu bar"
 msgstr "Mostra una icona de {productName} a la safata del sistema o a la barra de menús"
 
-#. Switch label in the community moderation settings tab. Toggles a consent prompt before entering any channel.
+#. Switch label in channel, category and community settings that turns on a content warning.
+#. Switch label in channel, category and community settings that turns on a content warning.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 msgid "Show a content warning"
 msgstr "Mostra un avís de contingut"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Show a content warning in this channel"
-msgstr "Mostra un avís de contingut en aquest canal"
 
 #. Settings search entry description. One-line summary of what the setting controls.
 #: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
@@ -36187,18 +36079,6 @@ msgstr "Qualitat original"
 msgid "Sourcemaps"
 msgstr "Mapes de codi font"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "South Carolina"
-msgstr "Carolina del Sud"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "South Dakota"
-msgstr "Dakota del Sud"
-
 #. Keyboard shortcut keycap label for the spacebar. Use a compact key name.
 #: src/features/input/utils/KeybindUtils.ts
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -37157,11 +37037,6 @@ msgstr "La transmissió s'està carregant"
 msgid "Stream ended"
 msgstr "La transmissió ha acabat"
 
-#. Plutonium page perk card title about stream quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Stream in 4K at 60 FPS"
-msgstr "Transmet en 4K a 60 FPS"
-
 #. Aria label for the small thumbnail preview on the screen-share hover card.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -37276,12 +37151,17 @@ msgstr "S'està enviant"
 msgid "Subscribe"
 msgstr "Subscriu-te"
 
-#. Body of the closing call to action on the Plutonium page for members on gifted time who can subscribe.
+#. Plutonium page button that starts a monthly subscription checkout.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Subscribe now. Your remaining gift time is added after your paid period."
-msgstr "Subscriu-te ara. El temps de regal que et queda s'afegeix després del període pagat."
+msgid "Subscribe monthly"
+msgstr "Subscriu-te mensualment"
 
-#. Plutonium page comparison row label for the subscriber badge.
+#. Plutonium page button that starts a yearly subscription checkout.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Subscribe yearly"
+msgstr "Subscriu-te anualment"
+
+#. Plutonium page list item for the subscriber badge.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Subscriber badge on your profile"
 msgstr "Insígnia de subscriptor al teu perfil"
@@ -37940,12 +37820,6 @@ msgstr "Les invitacions temporals necessiten una connexió activa. Comprova la t
 msgid "Temporary membership"
 msgstr "Pertinença temporal"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Tennessee"
-msgstr "Tennessee"
-
 #. Developer control label for the terms-acceptance banner.
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Terms acceptance nagbar"
@@ -37959,12 +37833,6 @@ msgstr "Condicions del servei"
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
 msgid "Test URL unfurls and rendered embeds"
 msgstr "Prova el desplegament d'URL i els continguts incrustats renderitzats"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Texas"
-msgstr "Texas"
 
 #. Channel type chip label for a text channel.
 #. Channel type option in the create channel modal.
@@ -38194,6 +38062,11 @@ msgstr "No s'ha iniciat la sessió a l'aplicació {PRODUCT_NAME}. Pots tancar aq
 msgid "The {productName} safety team will review your report. We won't reveal that it came from you."
 msgstr "L'equip de seguretat de {productName} revisarà la teva denúncia. No revelarem que l'has feta tu."
 
+#. Second part of the Plutonium page footnote about custom username tags. Keep #0000 unchanged. visionaryLink is a link whose text is "Learn more about Visionary". Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "The #0000 tag is reserved for {productName} Visionary members. {visionaryLink}."
+msgstr "L'etiqueta #0000 està reservada als membres Visionary de {productName}. {visionaryLink}."
+
 #. Description text in the FluxerTag change modal.
 #: src/features/user/components/modals/FluxerTagChangeModal.tsx
 msgid "The #0000 tag is reserved for Visionary subscribers. Visionary is no longer available for purchase."
@@ -38311,6 +38184,11 @@ msgstr "El fitxer s'ha mogut o suprimit."
 #: src/features/messaging/components/alerts/FileSizeTooLargeModal.tsx
 msgid "The file you're trying to upload exceeds the maximum size limit of {maxSizeFormatted}."
 msgstr "El fitxer que intentes pujar supera la mida màxima de {maxSizeFormatted}."
+
+#. Helper text under "Images and videos in 18+ channels show without the blur" in the sensitive content settings.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
+msgid "The Fluxer app sent us the age on your Apple or Google account, and it says you're an adult, so you don't have to click each image or video to show it. This doesn't change your date of birth."
+msgstr "L'app de Fluxer ens ha enviat l'edat del teu compte d'Apple o Google, i indica que ets adult, així que no cal que facis clic a cada imatge o vídeo per mostrar-lo. Això no canvia la teva data de naixement."
 
 #. Setup wizard body explaining the push relay.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -38780,6 +38658,11 @@ msgstr "Els temes d'aquesta carpeta se suprimiran de «Els teus temes»."
 msgid "Themes you import from CSS files. The ones you turn on are added on top of the base theme in the order shown."
 msgstr "Temes que importes des de fitxers CSS. Els que activis s'afegeixen sobre el tema base en l'ordre que es mostra."
 
+#. Note under the list of what every community gets for free on the Plutonium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "There are no boosts. {premiumProductName} only changes your own account."
+msgstr "No hi ha millores de pagament. {premiumProductName} només canvia el teu propi compte."
+
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "There are no channels available to create an invite for."
 msgstr "No hi ha cap canal disponible per crear-hi una invitació."
@@ -39040,6 +38923,11 @@ msgstr "Aquesta categoria està marcada com a contingut per a adults i pot conte
 msgid "This category no longer exists. It may have already been deleted."
 msgstr "Aquesta categoria ja no existeix. Potser ja s'ha suprimit."
 
+#. Note in the category create modal when the community is 18+ and the new category follows it.
+#: src/features/channel/components/modals/CategoryCreateModal.tsx
+msgid "This category will be 18+, same as the community. You can change this in the category settings."
+msgstr "Aquesta categoria serà 18+, igual que la comunitat. Pots canviar-ho a la configuració de la categoria."
+
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Generic fallback token used inside a wider delete confirmation string.
 #. Short label in the channel duplicate modal. Keep it concise.
@@ -39108,6 +38996,16 @@ msgstr "Aquest canal està sincronitzat amb la categoria pare <0>{0}</0>."
 msgid "This channel no longer exists. It may have already been deleted."
 msgstr "Aquest canal ja no existeix. Potser ja s'ha suprimit."
 
+#. Note in the channel create modal when the new channel is created in a category that is 18+. {categoryName} is the category name chosen by the community.
+#: src/features/channel/components/modals/ChannelCreateModal.tsx
+msgid "This channel will be 18+, same as the {categoryName} category. You can change this in the channel settings."
+msgstr "Aquest canal serà 18+, igual que la categoria {categoryName}. Pots canviar-ho a la configuració del canal."
+
+#. Note in the channel create modal when the community is 18+ and the new channel follows it.
+#: src/features/channel/components/modals/ChannelCreateModal.tsx
+msgid "This channel will be 18+, same as the community. You can change this in the channel settings."
+msgstr "Aquest canal serà 18+, igual que la comunitat. Pots canviar-ho a la configuració del canal."
+
 #. Problem shown in the quick CSS editor on a generated class name. [data-flx] is CSS code and stays in English.
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "This class name changes with every Fluxer update. Use a [data-flx] selector."
@@ -39165,11 +39063,6 @@ msgstr "Aquesta comunitat encara no té cap enllaç d'invitació. Vés a un cana
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "This community doesn't have any webhooks yet. Go to {channelWebhooksSettingsPath} to create one."
 msgstr "Aquesta comunitat encara no té cap webhook. Vés a {channelWebhooksSettingsPath} per crear-ne un."
-
-#. Warning in the Explore tab in community settings. 'Mature content' is the label of the setting in the Moderation tab.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
-msgid "This community has \"Mature content\" turned on, so it isn't shown in Explore."
-msgstr "Aquesta comunitat té activat «Contingut per a adults», així que no es mostra a Explora."
 
 #. Invite page notice shown when community admins have paused invites.
 #: src/features/invite/utils/InviteMessageDescriptors.ts
@@ -39238,10 +39131,8 @@ msgstr "Aquesta connexió s'ha verificat."
 msgid "This connection has not been verified."
 msgstr "Aquesta connexió no s'ha verificat."
 
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Label in the content warning utils helper. Keep the tone plain and specific.
 #. Placeholder example shown in the custom content warning textarea in the community moderation settings tab.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/messaging/utils/ContentWarningUtils.ts
 msgid "This contains sensitive content."
@@ -40349,6 +40240,16 @@ msgstr "Per crear un webhook, obre <0>{channelWebhooksSettingsPath}</0>. Aquí p
 msgid "To let people in, make an invite link in the admin panel."
 msgstr "Per deixar entrar la gent, crea un enllaç d'invitació al tauler d'administració."
 
+#. Hint under an inherited content warning in channel settings. {categoryName} is the category name.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "To remove it, turn it off in the {categoryName} category."
+msgstr "Per treure'l, desactiva'l a la categoria {categoryName}."
+
+#. Hint under an inherited content warning in channel or category settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "To remove it, turn it off in the community settings."
+msgstr "Per treure'l, desactiva'l a la configuració de la comunitat."
+
 #. Description of the account settings row for single sign-on in the desktop app, which cannot connect it. providerName is the provider name typed by the admin.
 #: src/features/user/components/modals/tabs/account_security_tab/SsoConnectRow.tsx
 msgid "To sign in to this account with {providerName}, connect it in the web app in a browser."
@@ -41009,10 +40910,8 @@ msgstr "Desactiva la icona de color de la safata per triar-ne el color aquí."
 
 #. Button that turns on the Operator Pass that comes with Visionary, in profile settings and at the bottom of its dialog. Nothing is bought.
 #. Nagbar button that applies quick CSS and saved themes again.
-#. Security settings: confirm button for turning on passkey-based two-factor authentication.
 #: src/features/app/components/layout/app_layout/nagbars/CustomCssOffNagbar.tsx
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
-#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 msgid "Turn on"
 msgstr "Activa"
 
@@ -41187,6 +41086,11 @@ msgstr "S'ha desactivat l'autenticació en dos passos"
 #: src/features/auth/components/modals/MfaTotpEnableModal.tsx
 msgid "Two-factor authentication enabled"
 msgstr "S'ha activat l'autenticació en dos passos"
+
+#. Title of the error modal shown when the passkey check before turning on passkey-based two-factor authentication did not finish, so nothing changed.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Two-factor authentication is still off"
+msgstr "L'autenticació en dos passos continua desactivada"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -42065,16 +41969,6 @@ msgstr "Fins a {max} per compra."
 msgid "Up to {maxParticipants, plural, one {# person} other {# people}}."
 msgstr "Fins a {maxParticipants, plural, one {# persona} many {# persones} other {# persones}}."
 
-#. Plutonium page comparison value for paid video quality. Keep 4K and FPS as written.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Up to 4K at 60 FPS"
-msgstr "Fins a 4K a 60 FPS"
-
-#. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Up to 720p at 30 FPS"
-msgstr "Fins a 720p a 30 FPS"
-
 #. Native desktop dialog body under the headline announcing a new version, shown on a Flatpak install. {appName} is the desktop app name (typically Fluxer).
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Update {appName} from your software center."
@@ -42541,7 +42435,7 @@ msgstr "Fes servir un mètode alternatiu"
 msgid "Use an authenticator app to generate codes for two-factor authentication"
 msgstr "Fes servir una aplicació d'autenticació per generar codis per a l'autenticació en dos passos"
 
-#. Plutonium page comparison row label for animated emoji use.
+#. Plutonium page list item for animated emoji use.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Use animated emojis in messages"
 msgstr "Fer servir emojis animats als missatges"
@@ -42583,7 +42477,7 @@ msgstr "Fes servir el tema carbó (superfícies completament negres)"
 msgid "Use colored tray icon"
 msgstr "Fes servir una icona de color a la safata"
 
-#. Plutonium page comparison row label for global emojis and stickers.
+#. Plutonium page list item and illustration caption for global emojis and stickers.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Use custom emojis and stickers in any community"
 msgstr "Fer servir emojis i adhesius personalitzats a qualsevol comunitat"
@@ -42612,6 +42506,16 @@ msgstr "Fes servir el tema fosc a tota l'aplicació"
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperToolsShared.ts
 msgid "Use default"
 msgstr "Fes servir el predeterminat"
+
+#. Switch label in category settings when the community already shows a content warning. Turning it on gives this category its own warning text.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Use different text in this category"
+msgstr "Fes servir un altre text en aquesta categoria"
+
+#. Switch label in channel settings when the category or community already shows a content warning. Turning it on gives this channel its own warning text.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Use different text in this channel"
+msgstr "Fes servir un altre text en aquest canal"
 
 #. Switch label on Linux. When on, the app reads keyboard devices directly for system-wide shortcuts. Not related to the "Direct input" voice processing profile.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -42681,6 +42585,11 @@ msgstr "Fes servir el tema clar"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use native title bar"
 msgstr "Fes servir la barra de títol nativa"
+
+#. Security settings: confirm button for turning on passkey-based two-factor authentication. It opens the passkey prompt, and two-factor turns on once the passkey works.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Use passkey"
+msgstr "Fes servir la clau d'accés"
 
 #. Security settings: confirmation modal title for turning on passkey-based two-factor authentication.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -43047,12 +42956,6 @@ msgstr "S'està fent servir l'estat real"
 msgid "Using actual verification state"
 msgstr "S'està fent servir l'estat real de verificació"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Utah"
-msgstr "Utah"
-
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 msgid "Value"
@@ -43210,12 +43113,6 @@ msgstr "S'estan verificant els fitxers…"
 msgid "Verifying your reset link…"
 msgstr "S'està verificant l'enllaç de restabliment…"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Vermont"
-msgstr "Vermont"
-
 #. Field label in the theme details modal in Settings > Themes.
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 msgid "Version"
@@ -43257,12 +43154,7 @@ msgstr "Vídeo"
 msgid "Video call"
 msgstr "Videotrucada"
 
-#. Plutonium page comparison row label for video quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Video call and screen share quality"
-msgstr "Qualitat de les videotrucades i de la compartició de pantalla"
-
-#. Plutonium page comparison row label for saved video call backgrounds.
+#. Plutonium page list item for saved video call backgrounds.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Video call backgrounds you can save"
 msgstr "Fons de videotrucada que pots desar"
@@ -43596,12 +43488,6 @@ msgstr "Estàs veient aquest escenari"
 msgid "Violet"
 msgstr "Violeta"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Virginia"
-msgstr "Virgínia"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "Visibility"
@@ -43724,6 +43610,11 @@ msgstr "S'ha actualitzat la compartició de l'activitat de veu"
 #: src/features/user/components/modals/tabs/keybinds_tab/DefaultKeybindsList.tsx
 msgid "Voice and video"
 msgstr "Veu i vídeo"
+
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Voice and video calls and screen sharing"
+msgstr "Trucades de veu i vídeo i compartir pantalla"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -43983,11 +43874,12 @@ msgstr "Activa"
 msgid "Warning"
 msgstr "Avís"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Washington"
-msgstr "Washington"
+#. Label of the content warning text field in channel, category and community settings.
+#. Label of the content warning text field in channel, category and community settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Warning text"
+msgstr "Text de l'avís"
 
 #. Compact button label on a participant tile. Joins / opens the remote screen share.
 #: src/features/voice/components/voice_participant_tile/shared.ts
@@ -44148,20 +44040,20 @@ msgstr "No hem pogut llegir aquest fitxer CSS."
 msgid "We couldn't read this theme. It may be corrupted or invalid."
 msgstr "No hem pogut llegir aquest tema. Pot ser que estigui malmès o que no sigui vàlid."
 
-#. Error shown when removing the mature content unlock from the Fluxer app fails.
+#. Error shown when removing the age from the Apple or Google account fails.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "We couldn't remove the app unlock. Please try again."
-msgstr ""
+msgid "We couldn't remove the age we got from Apple or Google. Please try again."
+msgstr "No hem pogut eliminar l'edat que hem rebut d'Apple o Google. Torna-ho a provar."
 
 #. Error message after saving a theme failed in Settings > Themes or the quick CSS editor window.
 #: src/features/theme_settings/utils/ThemeSettingsErrorModal.ts
 msgid "We couldn't save that theme."
 msgstr "No hem pogut desar aquest tema."
 
-#. Body of the confirmation shown before removing the mature content unlock from the Fluxer app for iPhone, iPad or Android. App Attest is an Apple product name and stays in English.
+#. Body of the dialog shown before removing the age that the Fluxer app for iPhone, iPad or Android sent from the Apple or Google account. App Attest is an Apple product name and stays in English.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "We delete what your Apple or Google account shared, the time we got it and the App Attest keys for your Apple devices. If this is how you unlocked mature content, 18+ content in the UK and Brazil stays locked until you unlock it again in the app. The app may unlock it again later if your Apple or Google account still shares this with Fluxer."
-msgstr ""
+msgid "We delete what your Apple or Google account shared, the time we got it and the App Attest keys for your Apple devices. Images and videos in 18+ channels may start blurred again, and you can still click one to show it. The Fluxer app may send the age again later if your Apple or Google account still shares it with Fluxer."
+msgstr "Esborrem el que ha compartit el teu compte d'Apple o Google, el moment en què ho vam rebre i les claus d'App Attest dels teus dispositius Apple. Les imatges i els vídeos dels canals 18+ poden tornar a aparèixer desenfocats, i pots continuar fent clic en qualsevol per mostrar-lo. L'app de Fluxer pot tornar a enviar l'edat més endavant si el teu compte d'Apple o Google encara la comparteix amb Fluxer."
 
 #. Modal body for existing-subscription block. Directs the user to the billing portal and addresses the just-paid race case. Keep plain and reassuring.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
@@ -44566,11 +44458,10 @@ msgstr "Et donem la benvinguda, {username}. Estem contents de tenir-te aquí."
 msgid "Welcome! Let's set up your profile"
 msgstr "Hola! Configurem el teu perfil"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "West Virginia"
-msgstr "Virgínia de l'Oest"
+#. Heading of the Plutonium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "What {premiumProductName} adds"
+msgstr "Què afegeix {premiumProductName}"
 
 #. Accessible name of the slideshow on the left side of the Operator Pass checkout dialog, which shows what comes with the pass one slide at a time. Operator Pass is a product name and stays untranslated. Never use a word that means bonus, perks, gift, included or free.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcase.tsx
@@ -44795,6 +44686,16 @@ msgstr "Qui et pot enviar missatges"
 msgid "Who can message you?"
 msgstr "Qui et pot enviar missatges?"
 
+#. Label above the three 18+ choices in category settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Who can open channels in this category"
+msgstr "Qui pot obrir els canals d'aquesta categoria"
+
+#. Label above the three 18+ choices in channel settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Who can open this channel"
+msgstr "Qui pot obrir aquest canal"
+
 #. Privacy > Profile privacy: section title.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/ProfilePrivacyTab.tsx
 msgid "Who can see your full profile"
@@ -44827,6 +44728,11 @@ msgstr "Paraula sencera"
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "Why"
 msgstr "Per què"
+
+#. Link at the end of the Plutonium page section about the company. Opens a help article on the website.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Why Fluxer has Plutonium"
+msgstr "Per què Fluxer té Plutonium"
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -44914,12 +44820,6 @@ msgstr ""
 #: src/features/guild/components/modals/LeaveConfirmModal.tsx
 msgid "Wipe every message you've sent here on the way out. Can't be undone."
 msgstr "Esborra tots els missatges que hagis enviat aquí en sortir. No es pot desfer."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Wisconsin"
-msgstr "Wisconsin"
 
 #: src/features/user/components/modals/tabs/my_profile_tab/AvatarUploader.tsx
 msgid "With {PREMIUM_PRODUCT_NAME}, you can use animated avatars ({ANIMATED_AVATAR_FORMATS}) and profile banners, and unlock many other {PREMIUM_PRODUCT_NAME} perks."
@@ -45065,18 +44965,14 @@ msgstr "Escriu el teu contingut aquí. Aquesta àrea de text s'amplia mentre esc
 msgid "Write your own CSS to change anything in the app. The editor stays open while you use the app, and your CSS never applies to the editor itself, so you can always fix CSS that breaks the app."
 msgstr "Escriu el teu propi CSS per canviar qualsevol cosa de l'aplicació. L'editor es manté obert mentre fas servir l'aplicació, i el teu CSS no s'aplica mai a l'editor, així que sempre pots corregir el CSS que trenqui l'aplicació."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Wyoming"
-msgstr "Wyoming"
-
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Year"
 msgstr "Any"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Title of the yearly plan in the Plutonium page plan panel, shown above the yearly price.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Yearly"
 msgstr "Anual"
@@ -45326,10 +45222,10 @@ msgstr "Només pots passar un passi a un amic. Primer afegeix la persona com a a
 msgid "You can only pass this on to one of your friends on Fluxer."
 msgstr "Només pots passar-lo a un dels teus amics de Fluxer."
 
-#. Footnote on the Plutonium page about custom username tags. Keep Mina#4821, mina#4821 and #0000 unchanged. visionaryLink is a link whose text is "Learn more about Visionary".
+#. Footnote on the Plutonium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for {productName} Visionary members. {visionaryLink}."
-msgstr "Només pots triar una etiqueta que no tingui ningú altre amb el mateix nom d'usuari. Els noms d'usuari no distingeixen entre majúscules i minúscules, així que Mina#4821 i mina#4821 compten com el mateix. L'etiqueta #0000 està reservada als membres Visionary de {productName}. {visionaryLink}."
+msgid "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same."
+msgstr "Només pots triar una etiqueta que no tingui ningú altre amb el mateix nom d'usuari. Els noms d'usuari no distingeixen entre majúscules i minúscules, així que Mina#4821 i mina#4821 compten com el mateix."
 
 #. Shown in Settings > Look and feel. "Themes" is a link to the Themes settings tab.
 #: src/features/user/components/modals/tabs/appearance_tab/ThemesLinkContent.tsx
@@ -45917,11 +45813,6 @@ msgstr "Inicies la sessió amb aquest nom d'usuari. Tria'n un que recordis."
 msgid "You signed in to a different account. Sign in with the account you're using here."
 msgstr "Has iniciat la sessió en un altre compte. Inicia la sessió amb el compte que fas servir aquí."
 
-#. Helper text under "Mature content unlocked in the Fluxer app" in the sensitive content settings.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "You unlocked mature content in the Fluxer app for iPhone, iPad or Android, where your Apple or Google account confirmed that you're an adult. This lets you see 18+ content in the UK and Brazil. It doesn't change your date of birth."
-msgstr ""
-
 #. Voice chat status tooltip for the current user. A moderator deafened them so they cannot hear voice chat.
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
 msgid "You were deafened by moderators"
@@ -45971,6 +45862,11 @@ msgstr "Les introduiràs just després de crear el compte."
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 msgid "You'll need one of your passkeys to sign in on a new device. If you lose every passkey you can be locked out of your account. Backup codes will be saved for you so you still have a way in."
 msgstr "Necessitaràs una de les teves claus d'accés per iniciar la sessió en un dispositiu nou. Si perds totes les claus d'accés, et pots quedar sense accés al compte. Es desaran codis de seguretat perquè encara tinguis una manera d'entrar."
+
+#. Plutonium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "You're a {premiumProductName} member."
+msgstr "Tens {premiumProductName}."
 
 #. Plutonium page hero subtitle for members. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -46295,8 +46191,10 @@ msgstr "La teva sessió de {productName} ha caducat. Torna a iniciar la sessió 
 msgid "Your {storeName} renewal payment failed but <0/> stay active until <1>{graceDate}</1>. Update your {storeName} payment method before then to keep your subscription."
 msgstr "Ha fallat el pagament de renovació a {storeName}, però <0/> continuen actius fins al <1>{graceDate}</1>. Actualitza el mètode de pagament de {storeName} abans d'aquesta data per conservar la subscripció."
 
+#. Plutonium page heading over the list of what every account gets for free.
 #. Review row label for the administrator account.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 msgid "Your account"
 msgstr "El teu compte"
@@ -46512,11 +46410,6 @@ msgstr ""
 #: src/features/auth/components/pages/VerifyEmailPage.tsx
 msgid "Your email has been verified. You can now sign in to your account."
 msgstr "S'ha verificat la teva adreça electrònica. Ja pots iniciar la sessió al teu compte."
-
-#. Plutonium page perk card title about using custom emojis and stickers in every community.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Your emojis, everywhere"
-msgstr "Els teus emojis, a tot arreu"
 
 #. Description text in the sounds.
 #: src/features/user/components/modals/tabs/notifications_tab/NotificationsTabSounds.tsx
@@ -46813,6 +46706,13 @@ msgstr "Els regals que has comprat"
 msgid "Your quick CSS and themes can load images from these sites."
 msgstr "El teu CSS ràpid i els temes poden carregar imatges d'aquests llocs."
 
+#. Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+#. Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+#: src/features/search/components/bottomsheets/QuickSwitcherBottomSheet.tsx
+#: src/features/search/components/quick_switcher/QuickSwitcherModal.tsx
+msgid "Your recent channels show up here"
+msgstr "Aquí apareixeran els teus canals recents"
+
 #. Title of the modal that shows a newly created account recovery kit.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
 msgid "Your recovery kit"
@@ -46823,10 +46723,10 @@ msgstr "El teu kit de recuperació"
 msgid "Your refund has been issued. It can take a few business days before you see the money."
 msgstr "S'ha emès el reemborsament. Pot trigar uns quants dies laborables a arribar-te els diners."
 
-#. Short label in the region display names. Keep it concise.
-#: src/features/user/utils/UserGeo.ts
-msgid "your region"
-msgstr "la teva regió"
+#. Line above the subscribe buttons at the end of the Plutonium page for members on gifted time.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Your remaining gift time is added after your paid period."
+msgstr "El temps de regal que et queda s'afegeix després del període pagat."
 
 #. Plutonium subscription card text shown while a failed renewal payment is being retried. {graceDate} is a date already formatted and localized by code; never write a date into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx

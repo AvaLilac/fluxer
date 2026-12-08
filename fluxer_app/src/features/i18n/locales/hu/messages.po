@@ -29,6 +29,11 @@ msgstr "… bekapcsold a sűrű módot. Szuper!"
 msgid "\"{label}\" was saved but could not be loaded back."
 msgstr "„{label}” mentése megtörtént, de nem sikerült visszatölteni."
 
+#. Warning in the Explore tab in community settings. '18+ community' is the label of the switch in the Moderation tab.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+msgid "\"18+ community\" is turned on in the Moderation tab. 18+ communities aren't shown in Explore."
+msgstr "A „18+ közösség” be van kapcsolva a Moderálás lapon. A 18+ közösségek nem jelennek meg a Felfedezésben."
+
 #. Button or menu action label in the channel and chat user message. Keep it concise.
 #. Suffix after the message text in the forward modal preview when the forwarded message was edited.
 #: src/features/channel/components/MessageAttachments.tsx
@@ -1291,6 +1296,11 @@ msgstr "{count, plural, one {# módosítás} other {# módosítás}}"
 msgid "{count, plural, one {# channel follows} other {# channels follow}} this channel. Converting it to a text channel removes those follows."
 msgstr "{count, plural, one {# csatorna követi} other {# csatorna követi}} ezt a csatornát. Ha szöveges csatornává alakítod, ezek a követések megszűnnek."
 
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# channel} other {# channels}}"
+msgstr "{count, plural, one {# csatorna} other {# csatorna}}"
+
 #. Shown in the status bar of the quick CSS editor while text is selected.
 #: src/features/theme_settings/components/QuickCssStatusBar.tsx
 msgid "{count, plural, one {# character selected} other {# characters selected}}"
@@ -1314,6 +1324,11 @@ msgstr "{count, plural, one {# közösség átmenetileg nem elérhető egy „fl
 #: src/features/channel/components/modals/channel_tabs/channel_overview_tab/VoiceSettings.tsx
 msgid "{count, plural, one {# connection} other {# connections}}"
 msgstr "{count, plural, one {# kapcsolat} other {# kapcsolat}}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# custom emoji} other {# custom emojis}}"
+msgstr "{count, plural, one {# egyéni emoji} other {# egyéni emoji}}"
 
 #. Button in the status bar of the quick CSS editor that opens the list of problems.
 #: src/features/theme_settings/components/QuickCssStatusBar.tsx
@@ -1441,6 +1456,11 @@ msgstr "{count, plural, one {# reagáló felhasználó} other {# reagáló felha
 msgid "{count, plural, one {# ready} other {# ready}}"
 msgstr ""
 
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# role} other {# roles}}"
+msgstr "{count, plural, one {# szerepkör} other {# szerepkör}}"
+
 #: src/features/channel/components/channel_header_components/developer_tools/MockingMenu.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
 msgstr "{count, plural, one {# másodperc} other {# másodperc}}"
@@ -1449,6 +1469,11 @@ msgstr "{count, plural, one {# másodperc} other {# másodperc}}"
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
 msgid "{count, plural, one {# space} other {# spaces}}"
 msgstr "{count, plural, one {# szóköz} other {# szóköz}}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{count, plural, one {# sticker} other {# stickers}}"
+msgstr "{count, plural, one {# matrica} other {# matrica}}"
 
 #. Screen reader fragment listing the stickers on a message. count is the number of stickers, stickerNames is a comma separated list of their names.
 #: src/features/messaging/utils/MessageAccessibleName.ts
@@ -2175,6 +2200,11 @@ msgstr "A(z) {premiumProductName} most kevesebbe kerül. Az éves díjad {curren
 msgid "{premiumProductName} gift, bought on {date}."
 msgstr "{premiumProductName}-ajándék, vásárlás: {date}."
 
+#. Plutonium page hero text for people without the paid tier on fluxer.com. premiumProductName is the paid tier name and productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{premiumProductName} is the main way people support {productName}. You get higher limits and a few extras on your own account in return."
+msgstr "A(z) {premiumProductName} a fő módja annak, hogy támogasd a(z) {productName} alkalmazást. Cserébe magasabb korlátokat és néhány extrát kapsz a saját fiókodra."
+
 #. Accessible label of the Plutonium page region. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "{premiumProductName} page"
@@ -2539,10 +2569,17 @@ msgstr ""
 msgid "{requestedLabel} could not start. Using {effectiveLabel} instead."
 msgstr "A(z) {requestedLabel} nem indult el. Helyette ezt használjuk: {effectiveLabel}."
 
+#. Badge on the Plutonium page screen share illustration. resolution is a technical token such as 1080p or 4K. fps is the frame rate. FPS is a technical token.
 #. Compact stream info pill label. {resolution} is a technical token such as 1080p or 4K. {fps} is the frame rate. FPS is a technical token.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/voice/components/StreamInfoPill.tsx
 msgid "{resolution} {fps} FPS"
 msgstr "{resolution} {fps} FPS"
+
+#. Video quality value on the Plutonium page, such as "720p at 30 fps". resolution is a video size such as 4K or 720p, fps is a number.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "{resolution} at {fps} fps"
+msgstr "{resolution}, {fps} fps"
 
 #. Footer summary under the preset name in the web stream setup modal. {resolution} is a technical token like 1080p. {fps} is a whole number of frames per second, and FPS is a technical token.
 #: src/features/voice/components/modals/screen_share_picker_modal/WebStreamSetupModal.tsx
@@ -3059,6 +3096,26 @@ msgstr "1440p"
 msgid "15 minutes"
 msgstr "15 perc"
 
+#. 18+ choice in channel or category settings. The channel is only for adults.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+"
+msgstr "18+"
+
+#. Switch label in the community moderation settings tab that marks the whole community as 18+.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "18+ community"
+msgstr "18+ közösség"
+
+#. Description of the "Same as the category" 18+ choice when the category is currently 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+ right now. Changes when the category changes."
+msgstr "Jelenleg 18+. Megváltozik, ha a kategória megváltozik."
+
+#. Description of the "Same as the community" 18+ choice when the community is currently 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "18+ right now. Changes when the community setting changes."
+msgstr "Jelenleg 18+. Megváltozik, ha a közösség beállítása megváltozik."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "2 clicks"
@@ -3329,20 +3386,27 @@ msgstr "Új asztali verzió érhető el. Töltsd le a telepítőt, majd futtasd 
 msgid "A new version of {appName} is required"
 msgstr "A(z) {appName} új verziójára van szükség"
 
+#. Description under the content warning heading in channel, category and community settings. A content warning is not an 18+ restriction.
+#. Description under the content warning heading in channel, category and community settings. A content warning is not an 18+ restriction.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "A notice members see once before they open a channel. Anyone can continue, including members under 18."
+msgstr "Egy figyelmeztetés, amelyet a tagok egyszer látnak, mielőtt megnyitnak egy csatornát. Bárki továbbléphet, a 18 év alatti tagok is."
+
 #. Hint under the username field at sign-up on instances where usernames get a number tag. example is the username the person typed followed by a sample tag, such as anna#1234.
 #: src/features/auth/flow/identifier_first/AuthIdentifierProfileStep.tsx
 msgid "A number is added after your username, like {example}. You can change both later."
 msgstr "A felhasználóneved után egy szám kerül, például {example}. Később mindkettőt módosíthatod."
 
+#. Short description of the Operator Pass on the Plutonium page.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "A one-time purchase that comes with a numbered certificate."
+msgstr "Egyszeri vásárlás, amelyhez számozott tanúsítvány jár."
+
 #. Description for has:poll. Sentence case, no trailing punctuation.
 #: src/features/search/utils/SearchUtils.ts
 msgid "a poll"
 msgstr "szavazás"
-
-#. Plutonium page perk card title about profile customization.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "A profile that stands out"
-msgstr "Feltűnő profil"
 
 #. OAuth authorize page error shown when the bot scope requires a redirect_uri that is missing. Technical message; keep "redirect_uri" and "bot" untranslated.
 #: src/features/auth/components/pages/oauth_authorize_page/state/useAuthorizeFlow.ts
@@ -3358,7 +3422,7 @@ msgstr "Újrahasználható komponens üres állapotokhoz, hibákhoz és állapot
 msgid "a rich embed or link preview (not an uploaded file)"
 msgstr "formázott beágyazott tartalom vagy linkelőnézet (nem feltöltött fájl)"
 
-#. Plutonium page comparison row label for per-community profiles.
+#. Plutonium page list item for per-community profiles.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "A separate profile for each community"
 msgstr "Külön profil minden közösséghez"
@@ -4532,6 +4596,16 @@ msgstr "Adminisztrátor"
 msgid "Admins paused invites. You can't join right now."
 msgstr "Az adminisztrátorok szüneteltették a meghívókat. Most nem tudsz csatlakozni."
 
+#. Description of the "Not 18+" choice in channel settings when the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Adults open it without the 18+ notice. Members under 18 can't open any channel in an 18+ community."
+msgstr "A felnőttek a 18+ figyelmeztetés nélkül nyitják meg. A 18 év alatti tagok egy 18+ közösségben egyetlen csatornát sem nyithatnak meg."
+
+#. Description of the "Not 18+" choice in category settings when the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Adults open its channels without the 18+ notice. Members under 18 can't open any channel in an 18+ community."
+msgstr "A felnőttek a 18+ figyelmeztetés nélkül nyitják meg a csatornáit. A 18 év alatti tagok egy 18+ közösségben egyetlen csatornát sem nyithatnak meg."
+
 #. Collapsed-by-default group at the end of the community overview tab holding less common settings.
 #. Disclosure button label in the voice connection status popout. Reveals technical bandwidth and network stats.
 #. User settings tab for power-user and experimental application preferences.
@@ -4579,17 +4653,11 @@ msgstr "Bejelentkezés után próbáld újra a műveletet."
 msgid "After your account is deleted, you will not be able to delete the messages you sent"
 msgstr "A fiókod törlése után már nem tudod törölni az elküldött üzeneteidet"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Alabama"
-msgstr "Alabama"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Alaska"
-msgstr "Alaszka"
+#. Heading of the 18+ section in channel and category settings, and in the community moderation settings tab. Separate from content warnings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Age restriction"
+msgstr "Korhatár"
 
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
@@ -5162,6 +5230,16 @@ msgstr "Borostyánsárga"
 msgid "Amount"
 msgstr "Összeg"
 
+#. Plutonium page item in the list of what every community gets for free. Means the community icon and banner.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "An animated icon and banner"
+msgstr "Animált ikon és borítókép"
+
+#. Plutonium page list item for the voice channel entrance sound perk.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "An entrance sound that plays when you join a voice channel"
+msgstr "Belépési hang, amely akkor szól, amikor belépsz egy hangcsatornába"
+
 #. Fallback error message shown when the channel search request fails for an unknown reason.
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
 msgid "An error occurred while searching."
@@ -5216,7 +5294,7 @@ msgstr "Animálás interakciókor"
 msgid "Animated {avifFormatLabel} not supported"
 msgstr "Az animált {avifFormatLabel} nem támogatott"
 
-#. Plutonium page comparison row label for animated avatars and banners.
+#. Plutonium page list item and illustration caption for animated avatars and banners.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Animated avatar and profile banner"
 msgstr "Animált profilkép és borítókép"
@@ -5813,18 +5891,6 @@ msgstr "Biztosan elrejted az összes linkelőnézetet ebben az üzenetben? Ez a 
 msgid "ARIA"
 msgstr "ARIA"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Arizona"
-msgstr "Arizona"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Arkansas"
-msgstr "Arkansas"
-
 #. Screen-reader instructions describing keyboard navigation in the desktop quick switcher result list.
 #. Screen-reader instructions describing keyboard navigation in the quick switcher result list.
 #: src/features/search/components/bottomsheets/QuickSwitcherBottomSheet.tsx
@@ -6346,8 +6412,8 @@ msgid "Automatic, based on the port"
 msgstr "Automatikus, a port alapján"
 
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Automatically check images and videos for explicit content in channels not marked for mature content."
-msgstr "Automatikusan ellenőrzi, hogy tartalmaznak-e explicit tartalmat a felnőtt tartalomra nem megjelölt csatornák képei és videói."
+msgid "Automatically check images and videos for explicit content in channels that aren't 18+."
+msgstr "Képek és videók automatikus ellenőrzése szókimondó tartalom után a nem 18+ csatornákban."
 
 #. Short label in the animation tab. Keep it concise.
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
@@ -6408,11 +6474,6 @@ msgstr "AV1"
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedVideoControls.tsx
 msgid "AV1 (requires opt-in)"
 msgstr "AV1 (külön engedélyezést igényel)"
-
-#. Screen reader text for a check mark in the Plutonium page comparison table.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Available"
-msgstr "Elérhető"
 
 #. Privacy > Active now: helper text under the disabled switch. {time} is a localized duration such as "23 hours and 45 minutes" or "12 minutes".
 #: src/features/user/components/modals/tabs/privacy_safety_tab/ActiveNowTab.tsx
@@ -7213,11 +7274,6 @@ msgstr "Fényerő"
 msgid "Bring all to front"
 msgstr "Az összes előtérbe hozása"
 
-#. Plutonium page perk card body about global emojis and stickers.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Bring custom emojis and stickers from any of your communities into every chat and community you're in."
-msgstr "Hozd el a közösségeid egyéni emojijait és matricáit minden csevegésbe és közösségbe, amelyben benne vagy."
-
 #. Title of the modal shown when the browser autoplay policy blocks voice audio until the user interacts.
 #: src/features/voice/components/modals/AudioPlaybackPermissionModal.tsx
 msgid "Browser audio required"
@@ -7484,12 +7540,6 @@ msgstr "Említés letiltásának megkerülése"
 msgid "Bypass slowmode"
 msgstr "Lassú mód megkerülése"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "California"
-msgstr "Kalifornia"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Call"
@@ -7526,6 +7576,11 @@ msgstr "Hívásengedélyek"
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Call privacy"
 msgstr "Hívás adatvédelme"
+
+#. Toast after the user Shift-clicked a DM call button. The call started but nobody was rung. The others can still join it from the DM.
+#: src/features/voice/utils/CallUtils.tsx
+msgid "Call started without ringing"
+msgstr "Hívás csengetés nélkül elindítva"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
@@ -7608,7 +7663,9 @@ msgstr "Kameraengedély szükséges"
 msgid "Camera preview"
 msgstr "Kamera előnézete"
 
+#. Plutonium page list item for camera video resolution.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Camera quality"
 msgstr "Kamera minősége"
@@ -8646,12 +8703,22 @@ msgstr "Csatornák"
 msgid "Channels I moderate"
 msgstr "Csatornák, amiket moderálok"
 
+#. Line under the 18+ choices in category settings. {channelNames} is a comma-separated list of channel names whose 18+ setting is "Same as the category".
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Channels that follow this category: {channelNames}"
+msgstr "A kategóriát követő csatornák: {channelNames}"
+
+#. Line under the 18+ choices in category settings when many channels follow it. {channelNames} is a comma-separated list of the first few channel names, {count} is how many more follow.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Channels that follow this category: {channelNames} and {count, plural, one {# more} other {# more}}"
+msgstr "A kategóriát követő csatornák: {channelNames} és még {count}"
+
 #. Character counter status indicating the input exceeds the limit by a number of characters.
 #: src/features/ui/character_counter/CharacterCountMessages.ts
 msgid "Character limit exceeded by {remaining}"
 msgstr "{remaining} karakterrel túllépted a karakterkorlátot"
 
-#. Plutonium page comparison row label for the message length limit.
+#. Plutonium page list item for the message length limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Characters in a single message"
 msgstr "Karakterek egyetlen üzenetben"
@@ -9815,12 +9882,6 @@ msgstr "Színséma"
 msgid "Color value"
 msgstr "Színérték"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Colorado"
-msgstr "Colorado"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Colors"
@@ -9917,7 +9978,7 @@ msgstr ""
 msgid "Communities with over 250 people are forced onto the \"mentions only\" setting. Your original setting is preserved and will be restored if the community drops below 250 members."
 msgstr "A 250 főnél nagyobb közösségekben kötelező a „Csak említések” beállítás. Az eredeti beállításod megmarad, és visszaáll, ha a közösség létszáma 250 alá csökken."
 
-#. Plutonium page comparison row label for the community limit.
+#. Plutonium page list item for the community limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Communities you can join"
 msgstr "Csatlakozható közösségek"
@@ -10172,11 +10233,6 @@ msgstr "Kompakt gombok csak ikonnal, tökéletesek eszköztárakhoz és művelet
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Compact mode"
 msgstr "Kompakt mód"
-
-#. Heading of the comparison table on the Plutonium page. premiumProductName is the paid tier name.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Compare Free and {premiumProductName}"
-msgstr "Az ingyenes csomag és a(z) {premiumProductName} összehasonlítása"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
@@ -10632,12 +10688,6 @@ msgstr "Híváshoz csatlakoztatva"
 msgid "Connected to voice"
 msgstr "Csatlakozva a hangcsatornához"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Connecticut"
-msgstr "Connecticut"
-
 #. Heading on the SSO callback page while connecting single sign-on from account settings.
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
 msgid "Connecting single sign-on…"
@@ -10799,6 +10849,12 @@ msgstr "Tartalomtípus kódoláshoz"
 #: src/features/channel/components/channel_header_components/developer_tools/MockingMenu.tsx
 msgid "Content safety gates"
 msgstr "Tartalombiztonsági korlátozások"
+
+#. Heading of the content warning section in channel and category settings, and in the community moderation settings tab. Separate from the 18+ setting.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Content warning"
+msgstr "Tartalmi figyelmeztetés"
 
 #. Accessible label for a context menu container.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -12464,6 +12520,11 @@ msgstr "Létrehozva:"
 msgid "Created: {0}"
 msgstr "Létrehozva: {0}"
 
+#. Role shown under the name Hampus Kraft, the founder of Fluxer, below his quote on the Plutonium page. Keep Fluxer unchanged. Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Creator of Fluxer"
+msgstr "A Fluxer megalkotója"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Credentials"
@@ -12814,7 +12875,7 @@ msgstr "Egyéni állapot: "
 msgid "Custom tags"
 msgstr "Egyéni címkék"
 
-#. Plutonium page comparison row label for custom themes.
+#. Plutonium page list item for custom themes, in the list of free features.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Custom themes for the app"
 msgstr "Egyéni témák az alkalmazáshoz"
@@ -12843,13 +12904,6 @@ msgstr "Egyéni érték"
 #: src/features/user/components/settings_utils/search_index/VoiceVideoIndex.ts
 msgid "Custom voice processing"
 msgstr "Egyéni hangfeldolgozás"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#. Textarea label in the community moderation settings tab for the custom content warning shown to members.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Custom warning text"
-msgstr "Egyéni figyelmeztető szöveg"
 
 #. Last "Custom…" option in dropdown menus that opens a custom-value picker.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -13351,12 +13405,6 @@ msgstr "Alapértelmezés szerint mobilon interakcióra animál, az akkumulátor 
 #: src/features/user/components/modals/tabs/accessibility_tab/AnimationTab.tsx
 msgid "Defaults to off on mobile to preserve battery life and reduce data usage."
 msgstr "Mobilon alapértelmezetten ki van kapcsolva az akkumulátor-üzemidő és az adatforgalom kímélése érdekében."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Delaware"
-msgstr "Delaware"
 
 #. Button or menu action label in the channel and chat embed audio. Keep it concise. Keep the tone plain and specific.
 #. Button or menu action label in the channel and chat media container. Keep it concise. Keep the tone plain and specific.
@@ -14530,12 +14578,6 @@ msgstr "Megjelenítendő név (nem kötelező)"
 msgid "Display scaling"
 msgstr "Kijelzőméretezés"
 
-#. US federal district name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "District of Columbia"
-msgstr "Columbia szövetségi kerület"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "DM"
@@ -14754,15 +14796,12 @@ msgstr "Ne jelenjenek meg a gépelési jelzők a csatornalistában"
 msgid "Don't suggest {deviceName} again"
 msgstr "Ne javasold újra ezt az eszközt: {deviceName}"
 
+#. Link on the Plutonium page that opens the donation page on the website.
 #. Settings menu entry that opens the donation page on the website, where people can give money to support Fluxer.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Donate"
 msgstr "Adományozás"
-
-#. Link text in the Plutonium page donation hint. Opens the donation page on the website.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Donate instead"
-msgstr "Inkább adományozás"
 
 #. Button that closes the recovery kit modal once the kit is stored.
 #. Generic action or status label indicating that the current flow is complete.
@@ -15047,29 +15086,6 @@ msgstr "Elem elengedése"
 msgid "Drop to upload background"
 msgstr "Húzd ide a hátteret a feltöltéshez"
 
-#. Shown in place of a mature content channel when local law blocks it. regionName is the country or region the person is in.
-#: src/features/channel/components/MatureContentChannelGate.tsx
-msgid "Due to mature content laws in {regionName}, mature content is not available from here."
-msgstr "A(z) {regionName} régióban érvényes, felnőtt tartalomra vonatkozó törvények miatt innen nem érhető el felnőtt tartalom."
-
-#. Shown in place of a mature content channel when local law blocks it. regionName is the country or region the person is in.
-#: src/features/channel/components/MatureContentChannelGate.tsx
-msgid "Due to mature content laws in {regionName}, mature content is not available from here. <0>Learn more</0>"
-msgstr ""
-
-#. Body in the channel gate modal for regions where local law blocks mature content. {regionName} is a localized place name.
-#: src/features/channel/components/modals/ChannelAccessGateModal.tsx
-msgid "Due to mature content laws in {regionName}, this content is not available from here."
-msgstr "A(z) {regionName} régióban érvényes, felnőtt tartalomra vonatkozó törvények miatt ez a tartalom innen nem érhető el."
-
-#: src/features/moderation/components/modals/MatureMediaGateDetailsModal.tsx
-msgid "Due to mature content laws in {regionName}, this media is not available from your current region."
-msgstr "A(z) {regionName} régióban érvényes, felnőtt tartalomra vonatkozó törvények miatt ez a média nem érhető el a jelenlegi régiódból."
-
-#: src/features/moderation/components/modals/MatureMediaGateDetailsModal.tsx
-msgid "Due to mature content laws in {regionName}, this media is not available from your current region. <0>Learn more</0>"
-msgstr ""
-
 #. Menu item in Settings > Themes that makes a copy of a theme.
 #: src/features/theme_settings/components/YourThemesSection.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -15147,11 +15163,6 @@ msgstr "Minden felhasználónév egyetlen emberé. Ha egy név foglalt, másikat
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassWallSettings.tsx
 msgid "Each yearly list of Operators that we publish goes into the notes of a Fluxer release and a file in its source code. Your wall name is only on it if you turn this on. If you ask us to remove it later, we take it out of future lists, the release notes and that file, but earlier versions of the source code and copies others made can't be recalled."
 msgstr "Minden általunk közzétett éves Operators-lista bekerül egy Fluxer-kiadás jegyzeteibe és a forráskódjának egy fájljába. A falon szereplő neved csak akkor kerül rá, ha ezt bekapcsolod. Ha később kéred az eltávolítását, kivesszük a jövőbeli listákból, a kiadási jegyzetekből és abból a fájlból, de a forráskód korábbi verzióiból és a mások által készített másolatokból nem tudjuk eltávolítani."
-
-#. Plutonium page comparison row label for early access.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Early access to new features"
-msgstr "Korai hozzáférés az új funkciókhoz"
 
 #. Heading of a slide in the Operator Pass checkout dialog about being invited to try new features before they are released. Plain, no hype. No trailing punctuation.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
@@ -16519,6 +16530,16 @@ msgstr "Az ehhez az asztali alkalmazáshoz hozzáadott összes fiók ugyanazt a 
 msgid "Every channel"
 msgstr "Minden csatorna"
 
+#. Line under the 18+ choices in category settings when no channel in it follows the category.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Every channel in this category has its own 18+ setting."
+msgstr "A kategória minden csatornájának saját 18+ beállítása van."
+
+#. Plutonium page heading over the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Every community"
+msgstr "Minden közösség"
+
 #. Body of the confirmation shown before publishing a message from an announcement channel to the communities that follow it.
 #: src/features/messaging/components/modals/MessageCrosspostConfirmModal.tsx
 msgid "Every community that follows this channel gets a copy. If you edit or delete it later, the copies change too."
@@ -17303,11 +17324,6 @@ msgstr "Hozzáadva a kedvencekhez"
 msgid "Favorites"
 msgstr "Kedvencek"
 
-#. Column header for perk names in the Plutonium page comparison table.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Feature"
-msgstr "Funkció"
-
 #. Short label in the feature temporarily disabled modal.
 #: src/features/app/components/alerts/FeatureTemporarilyDisabledModal.tsx
 msgid "Feature temporarily disabled"
@@ -17613,12 +17629,6 @@ msgstr "Zászlók"
 msgid "Float"
 msgstr "Leválasztás"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Florida"
-msgstr "Florida"
-
 #. Description of the shared usernames option in the setup wizard. Keep the example alex#4821 as it is.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
 msgid "Fluxer adds a random number to each username, like alex#4821, so many people can use the same name."
@@ -17683,6 +17693,11 @@ msgstr "A Fluxer nem érte el a(z) {instanceName} példányt, ezért nem tudta e
 #: src/features/auth/utils/PasskeyErrorMessages.ts
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "A Fluxer nem talált biztonsági kulcsot ezen a számítógépen. Csatlakoztasd a biztonsági kulcsodat, és próbáld újra, vagy nyisd meg a Fluxert a böngésződben, és ott használd a jelszókulcsodat."
+
+#. Quote from the founder of Fluxer on the Plutonium page, shown above his photo and name. Keep Fluxer Platform AB unchanged. Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it."
+msgstr "A Fluxert a Fluxer Platform AB készíti, egy kis független svéd cég. Nincs kockázati tőkénk, és nem is fogadunk el. A Fluxert azok fizetik, akik használják és úgy döntenek, hogy támogatják."
 
 #. Name of the section in the Operator Pass settings tab about the Fluxer Labs community. Fluxer Labs is the name of a community, keep it as is.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
@@ -18143,10 +18158,15 @@ msgstr "A 30 FPS feletti képkockasebességhez {premiumProductName} szükséges"
 msgid "France"
 msgstr "Franciaország"
 
-#. Column header for the free tier in the Plutonium page comparison table.
+#. Label for the free tier value in the Plutonium page list of what the paid tier adds, shown before a number such as 2,000.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Free"
 msgstr "Ingyenes"
+
+#. Heading of the Plutonium page section about what every account and every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Free for everyone"
+msgstr "Mindenkinek ingyenes"
 
 #. Developer premium-state scenario label.
 #: src/features/devtools/components/PremiumScenarioOptions.ts
@@ -18553,17 +18573,6 @@ msgstr "Új kód generálása"
 msgid "Generating code…"
 msgstr "Kód generálása…"
 
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
-msgid "Geo restricted"
-msgstr "Földrajzilag korlátozott"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Georgia"
-msgstr "Georgia"
-
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "German"
@@ -18594,25 +18603,10 @@ msgstr "Szerezd be a(z) {premiumProductName} csomagot, hogy testre szabd a címk
 msgid "Get an {operatorPassName}"
 msgstr "{operatorPassName} vásárlása"
 
-#. Plutonium page perk card body about profile perks, shown on instances where people sign in with a username and have no tag.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get an animated avatar and banner, a subscriber badge and a separate profile for each community."
-msgstr "Animált profilkép és borítókép, előfizetői jelvény és külön profil minden közösséghez."
-
-#. Plutonium page perk card body about profile perks. footnote is a clickable asterisk that points to a footnote about tags. Keep it directly after the word for username.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get an animated avatar and banner, a subscriber badge, the four-digit tag you want after your username{footnote}, and a separate profile for each community."
-msgstr "Szerezz animált profilképet és borítóképet, előfizetői jelvényt, a felhasználóneved után általad választott négyjegyű címkét{footnote}, és külön profilt minden közösséghez."
-
 #. Button next to the list of Operator Passes in the Operator Pass settings. It opens the Operator Pass checkout. Operator Pass is a product name.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Get another pass"
 msgstr "Újabb Operator Pass beszerzése"
-
-#. Secondary Plutonium page button that starts a monthly subscription checkout.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get monthly"
-msgstr "Havi előfizetés"
 
 #. Label in the notifications.
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
@@ -18643,11 +18637,6 @@ msgstr "Töltsd le az asztali alkalmazást a rendszerszintű adásgomb és néh�
 #: src/features/app/domain_migration/DomainMovedStepsModal.tsx
 msgid "Get the new {productName} app"
 msgstr "Töltsd le az új {productName} alkalmazást"
-
-#. Primary Plutonium page button that starts a yearly subscription checkout.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Get yearly"
-msgstr "Éves előfizetés"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Type label for GIF media.
@@ -18716,7 +18705,7 @@ msgstr "Ajándék"
 msgid "Gift {premiumProductName}"
 msgstr "{premiumProductName} ajándékozása"
 
-#. Body of the closing call to action on the Plutonium page for members. premiumProductName is the paid tier name.
+#. Short description of gifts on the Plutonium page. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Gift {premiumProductName} to a friend for a month or a whole year. Gifts never renew."
 msgstr "Ajándékozz egy ismerősödnek egy hónapnyi vagy egy egész évnyi {premiumProductName} előfizetést. Az ajándékok soha nem újulnak meg."
@@ -18892,6 +18881,11 @@ msgstr ""
 #: src/features/user/components/settings_utils/section_registry/GeneralSettingsSections.ts
 msgid "Gifts ready to send"
 msgstr ""
+
+#. Short description of donations on the Plutonium page.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Give any amount, once, every month or every year."
+msgstr "Adj bármekkora összeget, egyszer, havonta vagy évente."
 
 #. Error shown when the user sends a new forum post without a title.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -19369,12 +19363,6 @@ msgstr "Van ajándékkódod? Váltsd be, és oldd fel a(z) {premiumProductName} 
 msgid "Having fun?"
 msgstr "Jól szórakozol?"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Hawaii"
-msgstr "Hawaii"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts
 msgid "HD"
@@ -19785,6 +19773,11 @@ msgstr "Tartsd lenyomva a Shift billentyűt, és nyomd meg az X-et az eszközök
 msgid "Hold Shift and press X to select apps. Press {selectAllShortcutLabel} to select all."
 msgstr "Tartsd lenyomva a Shift billentyűt, és nyomd meg az X-et az alkalmazások kijelöléséhez. Az összes kijelöléséhez nyomd meg ezt: {selectAllShortcutLabel}."
 
+#. Second line of the confirm dialog before starting a DM call. Holding Shift while clicking the call button skips this dialog and starts the call without ringing the other people.
+#: src/features/voice/utils/CallUtils.tsx
+msgid "Hold Shift when you click to skip this and call without ringing."
+msgstr "Tartsd lenyomva a Shiftet kattintáskor, hogy ezt kihagyd, és csengetés nélkül hívj."
+
 #. Hint text shown next to the hold-to-record button explaining the gesture.
 #: src/features/channel/components/VoiceMessageRecorder.tsx
 msgid "Hold to record. Drag up to lock, or release to send."
@@ -20043,12 +20036,6 @@ msgstr "Az ikonfájl túl nagy"
 msgid "Icon file is too large. Choose a file smaller than {imageMaxSizeLabel}."
 msgstr "Az ikonfájl túl nagy. Válassz {imageMaxSizeLabel} méretnél kisebb fájlt."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Idaho"
-msgstr "Idaho"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
 msgid "Identity"
@@ -20079,6 +20066,11 @@ msgstr "Ha egy fiók használja ezt a címet, elküldtük a jelszó-visszaállí
 msgid "If macOS asks to quit and reopen {productName}, choose Later."
 msgstr "Ha a macOS azt kéri, hogy lépj ki a(z) {productName} alkalmazásból, és nyisd meg újra, válaszd a Később lehetőséget."
 
+#. Text under the Plutonium page heading about other ways to support the app. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "If open source and self-hosting are the parts you care about most, the Operator Pass and donations are good ways to support {productName}."
+msgstr "Ha a nyílt forráskód és a saját üzemeltetés a legfontosabb neked, az Operator Pass és az adományok jó módjai a(z) {productName} támogatásának."
+
 #. Report flow: safety banner shown on urgent questions and on the summary of an urgent report.
 #: src/features/moderation/components/report_flow/ReportFlowCopy.ts
 msgid "If someone is in immediate danger, contact local emergency services first."
@@ -20098,6 +20090,11 @@ msgstr "Ha a link egy másik Fluxer-alkalmazást nyit meg, válaszd a „Bejelen
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "If you believe it is illegal, say which law and why."
 msgstr "Ha úgy gondolod, hogy jogellenes, írd meg, melyik jogszabályt sérti, és miért."
+
+#. Line above the subscribe buttons at the end of the Plutonium page. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "If you choose to support {productName}, thank you."
+msgstr "Ha úgy döntesz, hogy támogatod a(z) {productName} alkalmazást, köszönjük."
 
 #. Confirmation modal body shown before dismissing the desktop-notification nagbar. {notificationSettingsPath} is the localized settings path.
 #: src/features/app/components/layout/app_layout/nagbars/DesktopNotificationNagbar.tsx
@@ -20275,12 +20272,6 @@ msgstr "A csatorna lassú módjához tartozó várakozási idő figyelmen kívü
 msgid "Ignore virtual"
 msgstr "Virtuális eszközök figyelmen kívül hagyása"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Illinois"
-msgstr "Illinois"
-
 #. Media type chip shown in the media viewer info panel for static images.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the channel and chat embed image. Keep it concise.
@@ -20357,6 +20348,21 @@ msgstr "Képfeltöltés"
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Images"
 msgstr "Képek"
+
+#. Label in the sensitive content settings, shown when the Fluxer app for iPhone, iPad or Android sent the age on the Apple or Google account and it says the person is an adult.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
+msgid "Images and videos in 18+ channels show without the blur"
+msgstr "A 18+ csatornák képei és videói elmosás nélkül jelennek meg"
+
+#. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
+msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
+msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg. Egy kattintással megjelenítheted őket. Ha az Apple vagy a Google már tudja, hogy nagykorú vagy, ezt egyszer megoszthatod az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban, és elmosás nélkül láthatod őket."
+
+#. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
+msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
+msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg. Egy kattintással megjelenítheted őket. Ha az Apple vagy a Google már tudja, hogy nagykorú vagy, ezt egyszer megoszthatod az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban, és elmosás nélkül láthatod őket. <0>További információ</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20698,12 +20704,6 @@ msgstr "Indexelés"
 msgid "Indexing channel"
 msgstr "Csatorna indexelése"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Indiana"
-msgstr "Indiana"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Indicator"
@@ -20722,11 +20722,6 @@ msgstr "Indigo"
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Indonesian"
 msgstr "Indonéz"
-
-#. Mature-content option that uses the parent or community setting.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Inherit"
-msgstr "Öröklés"
 
 #. Reply mention preference option in the community notification settings modal. Means use the account-wide reply mention preference instead of overriding it for this community.
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
@@ -21274,12 +21269,6 @@ msgstr "A(z) {communityName} közösség meghívói jelenleg le vannak tiltva, m
 msgid "Invoice"
 msgstr "Számla"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Iowa"
-msgstr "Iowa"
-
 #: src/features/user/components/modals/tabs/DevicesTab.tsx
 msgid "IP address"
 msgstr "IP-cím"
@@ -21495,6 +21484,11 @@ msgstr "Csatlakozol ehhez a hangcsatornához?"
 msgid "Join thread"
 msgstr "Csatlakozás a szálhoz"
 
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Join up to {count, plural, one {# community} other {# communities}}"
+msgstr "Legfeljebb {count, plural, one {# közösséghez} other {# közösséghez}} csatlakozhatsz"
+
 #. Tooltip on the channel header video call button when an ongoing call exists that the user can join with video.
 #: src/features/channel/components/channel_header_components/CallButtons.tsx
 msgid "Join video call"
@@ -21657,21 +21651,10 @@ msgstr "Ugrás a legrégebbi olvasatlan üzenetre"
 msgid "Just join (keep other connections)"
 msgstr "Csatlakozás (egyéb kapcsolatok megtartása)"
 
-#. Hint under the Plutonium page hero buttons. productName is the app name. donateLink is a link whose text is "Donate instead".
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Just want to support {productName}'s open source development? {donateLink}."
-msgstr "Csak a(z) {productName} nyílt forráskódú fejlesztését szeretnéd támogatni? {donateLink}."
-
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "keyboard-key-name"
 msgid "Kana"
 msgstr "Kana"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Kansas"
-msgstr "Kansas"
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
@@ -21775,17 +21758,6 @@ msgstr "Elengedés után még rövid ideig továbbítja a hangot."
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Keep window dimensions and placement between reloads"
 msgstr "Ablakméret és -pozíció megőrzése újratöltések között"
-
-#. Heading of the closing call to action on the Plutonium page for members on gifted time who can subscribe.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Keep your perks going"
-msgstr "Tartsd meg az előnyeidet"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Kentucky"
-msgstr "Kentucky"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -21932,7 +21904,7 @@ msgstr "Nyelvek"
 msgid "Large"
 msgstr "Nagy"
 
-#. Plutonium page comparison row label for the upload size limit.
+#. Plutonium page list item for the upload size limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Largest file you can upload"
 msgstr "Legnagyobb feltölthető fájl"
@@ -22813,12 +22785,6 @@ msgstr "Elfelejtett jelszó"
 msgid "Loudness"
 msgstr "Hangerő"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Louisiana"
-msgstr "Louisiana"
-
 #. Activity log value naming the low member verification level of a community.
 #. Member verification level option in the community moderation settings tab. Short standalone severity label.
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
@@ -22869,12 +22835,6 @@ msgstr "Beállította, hogy a csatorna örökölje a felnőtt tartalomra vonatko
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Mail"
 msgstr "E-mail"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Maine"
-msgstr "Maine"
 
 #. Maintenance banner message shown after a planned status-page maintenance finishes. Keep the tone plain.
 #: src/features/app/components/layout/app_layout/nagbars/ScheduledMaintenanceNagbar.tsx
@@ -23199,12 +23159,6 @@ msgstr "Marketingparaméterek"
 msgid "Markup & mentions"
 msgstr "Formázás és említések"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Maryland"
-msgstr "Maryland"
-
 #. Label for a streaming privacy settings toggle.
 #: src/features/user/components/modals/tabs/appearance_tab/StreamerModeTab.tsx
 msgid "Mask community invite links"
@@ -23229,12 +23183,6 @@ msgstr "Rejtsd el a személyes adataidat a képernyőd vagy streamed megosztása
 #: src/features/user/components/modals/tabs/my_profile_tab/ProfileBadgeSettings.tsx
 msgid "Mask Visionary as subscription"
 msgstr "A Visionary megjelenítése normál előfizetésként"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Massachusetts"
-msgstr "Massachusetts"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -23266,18 +23214,12 @@ msgstr "Felnőtt tartalmú közösség"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #. Generic title or label for content marked for mature audiences.
-#. Select label in the community moderation settings tab. Sensitive setting; keep neutral tone.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Mature content"
 msgstr "Felnőtt tartalom"
-
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
-msgid "Mature content & content warnings"
-msgstr "Felnőtt tartalom és tartalmi figyelmeztetések"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperOptionLabels.ts
@@ -23293,16 +23235,6 @@ msgstr "Felnőtt médiatartalom hozzáférési korlátozása"
 #: src/features/moderation/components/alerts/MatureContentRejectedModal.tsx
 msgid "Mature content not allowed"
 msgstr "Felnőtt tartalom nem engedélyezett"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Mature content override"
-msgstr "Felnőtt tartalom felülbírálása"
-
-#. Label in the sensitive content settings, shown when mature content was unlocked in the Fluxer app for iPhone, iPad or Android, where the Apple or Google account confirmed that the person is an adult.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Mature content unlocked in the Fluxer app"
-msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the mature media gate details modal. Keep it concise.
@@ -23411,7 +23343,7 @@ msgstr "Média azokban a csatornákban, amelyek nincsenek 18+ jelöléssel ellá
 msgid "Media in group chats and in direct messages from people who aren't your friends."
 msgstr "Média csoportos beszélgetésekben és olyan emberektől érkező közvetlen üzenetekben, akik nem ismerőseid."
 
-#. Plutonium page comparison row label for the saved media limit.
+#. Plutonium page list item for the saved media limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Media items you can save for later"
 msgstr "Médiaelemek, amelyeket elmenthetsz későbbre"
@@ -23599,6 +23531,46 @@ msgstr "A tagok láthatóvá válnak, miután csatlakozol."
 #: src/features/gift/components/GiftSendModal.tsx
 msgid "Members of a community"
 msgstr ""
+
+#. Description of the "Not 18+" choice in channel settings when the community is not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members of any age can open it."
+msgstr "Bármilyen korú tag megnyithatja."
+
+#. Description of the "Not 18+" choice in category settings when the community is not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members of any age can open its channels."
+msgstr "Bármilyen korú tag megnyithatja a csatornáit."
+
+#. Description of the "18+" choice in channel settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members see an 18+ notice before they open it. Members under 18 can't open it."
+msgstr "A tagok a megnyitás előtt 18+ figyelmeztetést látnak. A 18 év alatti tagok nem nyithatják meg."
+
+#. Description of the "18+" choice in category settings. "Its channels" are the channels in this category.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Members see an 18+ notice before they open its channels. Members under 18 can't open them."
+msgstr "A tagok a csatornái megnyitása előtt 18+ figyelmeztetést látnak. A 18 év alatti tagok nem nyithatják meg őket."
+
+#. Shown in channel settings when the channel has no warning of its own but its category has one. {categoryName} is the category name chosen by the community. The warning text follows below.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Members see the {categoryName} category's warning."
+msgstr "A tagok a(z) {categoryName} kategória figyelmeztetését látják."
+
+#. Shown in channel or category settings when it has no warning of its own but the community has one. The warning text follows below.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Members see the community's warning."
+msgstr "A tagok a közösség figyelmeztetését látják."
+
+#. Description under the "18+ community" switch in the community moderation settings tab. Explore is the public community directory.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Members under 18 can't open any of its channels, and the community isn't shown in Explore. Channels you set to not 18+ open for adults without the 18+ notice."
+msgstr "A 18 év alatti tagok egyetlen csatornáját sem nyithatják meg, és a közösség nem jelenik meg a Felfedezésben. A „Nem 18+” beállítású csatornák a felnőtteknek a 18+ figyelmeztetés nélkül nyílnak meg."
+
+#. Description under the "18+ community" switch in the community moderation settings tab on a self-hosted instance without Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Members under 18 can't open any of its channels. Channels you set to not 18+ open for adults without the 18+ notice."
+msgstr "A 18 év alatti tagok egyetlen csatornáját sem nyithatják meg. A „Nem 18+” beállítású csatornák a felnőtteknek a 18+ figyelmeztetés nélkül nyílnak meg."
 
 #. Help text of the moderated switch in the forum tag editor.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -24033,12 +24005,17 @@ msgstr "Az ezekben a közleménycsatornákban közzétett üzenetek ide lesznek 
 msgid "Messages published in these announcement channels are copied into your channels."
 msgstr "Az ezekben a közleménycsatornákban közzétett üzenetek a csatornáidba lesznek másolva."
 
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Messages up to {count, plural, one {# character} other {# characters}} long"
+msgstr "Legfeljebb {count, plural, one {# karakteres} other {# karakteres}} üzenetek"
+
 #. Screen reader label for the list of messages in a direct message or group. recipientName is the person or group name.
 #: src/features/channel/components/ChannelMessages.tsx
 msgid "Messages with {recipientName}"
 msgstr ""
 
-#. Plutonium page comparison row label for the bookmark limit.
+#. Plutonium page list item for the bookmark limit.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Messages you can bookmark"
 msgstr "Elmenthető üzenetek"
@@ -24081,12 +24058,6 @@ msgstr "Előbb mikrofonpróba"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Mic test"
 msgstr "Mikrofonteszt"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Michigan"
-msgstr "Michigan"
 
 #. Name of the macOS Microphone permission. Use the name macOS shows under System Settings, Privacy & Security in this language.
 #. Screen-share audio summary on a video device share whose audio comes from an unnamed microphone.
@@ -24169,12 +24140,6 @@ msgstr "Kis méretre állítás az értesítési területre"
 msgid "Minimize window"
 msgstr "Ablak minimalizálása"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Minnesota"
-msgstr "Minnesota"
-
 #. Switch label in the camera preview modal for flipping the local camera preview horizontally.
 #. Switch label in the video tab for flipping the local camera preview horizontally.
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
@@ -24198,18 +24163,6 @@ msgstr "Hiányzó client_id"
 #: src/features/auth/components/pages/SsoCallbackPage.tsx
 msgid "Missing SSO code. Sign in again."
 msgstr "Hiányzik az SSO-kód. Jelentkezz be újra."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Mississippi"
-msgstr "Mississippi"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Missouri"
-msgstr "Missouri"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
@@ -24329,12 +24282,6 @@ msgstr "A(z) {communityName} közösségben a moderálási műveletekhez kétlé
 msgid "Moderator"
 msgstr "Moderátor"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Montana"
-msgstr "Montana"
-
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Month"
@@ -24346,6 +24293,8 @@ msgid "Month first"
 msgstr "Hónap elöl"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Title of the monthly plan in the Plutonium page plan panel, shown above the monthly price.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Monthly"
 msgstr "Havi"
@@ -25145,12 +25094,6 @@ msgstr "Navigáció"
 msgid "Navigation keybinds"
 msgstr "Navigációs billentyűparancsok"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Nebraska"
-msgstr "Nebraska"
-
 #. Short prompt shown near links that open account registration.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Need an account?"
@@ -25200,12 +25143,6 @@ msgstr "Hálózat és teljesítmény"
 #: src/features/app/components/dialogs/shared/PermissionComponents.tsx
 msgid "Neutral (inherit)"
 msgstr "Semleges (örökölt)"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Nevada"
-msgstr "Nevada"
 
 #. Generic short option label for "never" in time / frequency dropdowns.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -25300,18 +25237,6 @@ msgstr "Űrlap az új e-mail-címhez"
 msgid "New group"
 msgstr "Új csoport"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Hampshire"
-msgstr "New Hampshire"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Jersey"
-msgstr "New Jersey"
-
 #. Menu action on a sent gift in the gift inventory. Makes a new link and the old link stops working at once.
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "New link"
@@ -25337,12 +25262,6 @@ msgstr "Új üzenet"
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "New messages"
 msgstr "Új üzenetek"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New Mexico"
-msgstr "Új-Mexikó"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/VoiceVideoIndex.ts
@@ -25406,12 +25325,6 @@ msgstr "Az új szálak ennyi inaktivitás után már nem jelennek meg a csatorna
 msgid "New users can't join right now. You can still create an account or sign in, then try this link again later."
 msgstr "Új felhasználók jelenleg nem tudnak csatlakozni. Fiókot továbbra is létrehozhatsz, vagy bejelentkezhetsz, majd később újra megnyithatod ezt a linket."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "New York"
-msgstr "New York"
-
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
 msgid "Newest"
 msgstr "Legújabb"
@@ -25438,6 +25351,11 @@ msgstr "Következő"
 #: src/features/messaging/components/modals/media_modal/shared.ts
 msgid "Next attachment"
 msgstr "Következő melléklet"
+
+#. Security settings: second paragraph of the confirmation modal for turning on passkey-based two-factor authentication. The button below it opens the passkey prompt of the browser or device.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Next, use one of your passkeys to check that it works. Two-factor authentication turns on only after that."
+msgstr "Ezután használd az egyik jelszókulcsodat, hogy ellenőrizd, működik-e. A kétlépcsős azonosítás csak ezután kapcsol be."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the rename channel modal. Keep it concise.
@@ -26241,22 +26159,30 @@ msgstr "Nincs"
 msgid "None (normal behavior)"
 msgstr "Nincs (normál viselkedés)"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "North Carolina"
-msgstr "Észak-Karolina"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "North Dakota"
-msgstr "Észak-Dakota"
-
 #. Short label in the language and locale names. Keep it concise.
 #: src/features/user/utils/LocaleUtils.ts
 msgid "Norwegian"
 msgstr "Norvég"
+
+#. 18+ choice in channel or category settings. The channel is not marked 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+"
+msgstr "Nem 18+"
+
+#. Description of the "Same as the category" 18+ choice when the category is currently not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the category changes."
+msgstr "Jelenleg nem 18+. Megváltozik, ha a kategória megváltozik."
+
+#. Description of the "Same as the category" 18+ choice when the category is not 18+ but the whole community is 18+. Members under 18 are kept out of every channel of an 18+ community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the category changes. Members under 18 can't open any channel in an 18+ community."
+msgstr "Jelenleg nem 18+. Megváltozik, ha a kategória megváltozik. A 18 év alatti tagok egy 18+ közösségben egyetlen csatornát sem nyithatnak meg."
+
+#. Description of the "Same as the community" 18+ choice when the community is currently not 18+.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Not 18+ right now. Changes when the community setting changes."
+msgstr "Jelenleg nem 18+. Megváltozik, ha a közösség beállítása megváltozik."
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/OptionPresets.ts
@@ -26287,11 +26213,6 @@ msgstr "Még nincs alkalmazva"
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Not assigned"
 msgstr "Nincs hozzárendelve"
-
-#. Screen reader text for a cross in the Plutonium page comparison table.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Not available"
-msgstr "Nem elérhető"
 
 #. Status of a gift in the downloaded spreadsheet of gift links. The link works and nobody has claimed it.
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -26578,13 +26499,10 @@ msgstr "Tárgyak"
 #. Activity log value meaning the explicit content filter of a community is turned off.
 #. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Explicit content filter option in the community moderation settings tab. Short standalone label meaning disabled.
-#. Mature content option in the community moderation settings tab.
-#. Mature-content option that leaves this channel ungated.
 #. Off state suffix appended to the reply bar mention toggle label.
 #. Review value when a feature is turned off.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/channel/components/ChannelReplyBar.tsx
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
 #: src/features/channel/components/modals/channel_tabs/channel_overview_tab/SlowmodeControl.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogSharedMessages.ts
@@ -26623,12 +26541,6 @@ msgstr "Hivatalos példány"
 msgid "Offline"
 msgstr "Offline"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Ohio"
-msgstr "Ohio"
-
 #. Native desktop dialog button that closes the dialog saying the app is up to date.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "OK"
@@ -26638,12 +26550,6 @@ msgstr "OK"
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Okay"
 msgstr "Rendben"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Oklahoma"
-msgstr "Oklahoma"
 
 #. Review row label for automatic attachment expiry.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
@@ -26671,14 +26577,10 @@ msgstr "Legrégebbi"
 msgid "Oldest first"
 msgstr "Először a legrégebbiek"
 
-#. Mature content option in the community moderation settings tab.
-#. Mature-content option that marks this channel for mature content.
 #. On state suffix appended to the reply bar mention toggle label.
 #. Review value when a feature is turned on.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
 #: src/features/channel/components/ChannelReplyBar.tsx
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 msgid "On"
 msgstr "Be"
 
@@ -27654,6 +27556,11 @@ msgstr "Operációs rendszer"
 msgid "Operator certificate"
 msgstr "Operator-tanúsítvány"
 
+#. Product name of the Operator Pass, shown as a link on the Plutonium page that opens the Operator Pass page on the website.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Operator Pass"
+msgstr "Operator Pass"
+
 #. Heading of the list of Operator Passes other people want to pass on to this account. Operator Pass is a product name.
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Operator Pass offers"
@@ -27741,11 +27648,9 @@ msgid "Options for {themeName}"
 msgstr "Opciók ehhez: {themeName}"
 
 #. Between two keyboard shortcuts that do the same thing, in the shortcuts dialog of the quick CSS editor.
-#. Compact conjunction between the monthly and yearly price on the Plutonium page hero. On narrow screens it starts the second line, right before the yearly price.
 #. Small separator between alternative shortcut keycaps in the keyboard mode intro modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 #: src/features/input/components/modals/KeyboardModeIntroModal.tsx
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
 msgid "or"
 msgstr "vagy"
@@ -27790,12 +27695,6 @@ msgstr "Rendezett"
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Ordered upload"
 msgstr "Rendezett feltöltés"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Oregon"
-msgstr "Oregon"
 
 #. Error message in the channel and chat reply preview.
 #: src/features/channel/components/ReplyPreview.tsx
@@ -27871,6 +27770,11 @@ msgstr "Ha megosztod a helyi időt a profilodon, mások csak az aktuális UTC-el
 #: src/features/ui/action_menu/MessageContextMenu.tsx
 msgid "Other reaction…"
 msgstr "További reakciók…"
+
+#. Heading of the Plutonium page section about the Operator Pass, donations and gifts. productName is the app name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Other ways to support {productName}"
+msgstr "További módok a(z) {productName} támogatására"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccountSecuritySections.ts
@@ -28327,6 +28231,11 @@ msgstr "Fizess a(z) {pixPaymentMethod} Automático használatával, hogy brazil 
 msgid "Pay with {upiPaymentMethod} to set up an RBI-compliant e-mandate from your Indian bank. Or choose \"Use card\" to enter a credit card on {paymentProviderName}'s next screen."
 msgstr "Fizess a(z) {upiPaymentMethod} használatával, hogy az RBI előírásainak megfelelő elektronikus beszedési felhatalmazást adj indiai bankodon keresztül. Vagy válaszd a „Kártya használata” lehetőséget, hogy a(z) {paymentProviderName} következő képernyőjén megadd a hitelkártyád adatait."
 
+#. Plain line under the prices on the Plutonium page hero. percent is a whole number such as 17. Keep it a calm statement of fact, not a sales prompt.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Paying yearly costs {percent}% less than paying monthly."
+msgstr "Az éves fizetés {percent}%-kal kevesebbe kerül, mint a havi."
+
 #: src/features/premium/components/pages/PremiumCallbackPage.tsx
 msgid "Payment canceled"
 msgstr "Fizetés megszakítva"
@@ -28388,12 +28297,6 @@ msgstr "Függőben"
 #: src/features/channel/components/friends/views/PendingFriendsView.tsx
 msgid "Pending friend requests show up here."
 msgstr "A függőben lévő ismerősjelölések itt jelennek meg."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Pennsylvania"
-msgstr "Pennsylvania"
 
 #. Community settings sidebar category grouping members, invites, and bans.
 #. Quick switcher section header listing user candidates.
@@ -28685,11 +28588,6 @@ msgstr "Gyermekelem kiválasztása kijelölés közben"
 msgid "Pick a friend to pass it on to. They can accept or decline, and you can take it back until it moves."
 msgstr "Válassz ki egy ismerőst, akinek továbbadod. Elfogadhatja vagy elutasíthatja, és amíg a pass át nem kerül hozzá, visszavonhatod a felajánlást."
 
-#. Body of the closing call to action on the Plutonium page for people without the paid tier.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Pick a plan and your perks switch on the moment checkout finishes."
-msgstr "Válassz egy csomagot, és az előnyeid a fizetés befejezésekor azonnal bekapcsolnak."
-
 #. Title of the picker modal when choosing a reverse image search provider.
 #: src/features/search/components/modals/SearchProviderPickerModal.tsx
 msgid "Pick a reverse image search provider"
@@ -28740,7 +28638,7 @@ msgstr "Válassz legalább egy címkét ehhez a bejegyzéshez."
 msgid "Pick one or more dictionaries. Words from any selected dictionary are accepted, which is useful for multilingual chats."
 msgstr "Válassz egy vagy több szótárat. A kiválasztott szótárak bármelyikében szereplő szavakat elfogadjuk, ami többnyelvű beszélgetéseknél hasznos."
 
-#. Plutonium page comparison row label for the custom username tag perk.
+#. Plutonium page list item for the custom username tag perk.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Pick the 4-digit number after your username"
 msgstr "Válaszd ki a 4 számjegyű számot a felhasználóneved után"
@@ -30219,11 +30117,6 @@ msgstr "Indulhat az élő adás?"
 msgid "Ready to send"
 msgstr ""
 
-#. Heading of the closing call to action on the Plutonium page for people without the paid tier.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Ready to upgrade?"
-msgstr "Készen állsz a csomagváltásra?"
-
 #. DSA report page: step indicator label for the step where the reporter picks why they are reporting.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 #: src/features/moderation/components/modals/BanDetailsModal.tsx
@@ -30711,11 +30604,11 @@ msgstr "Ablakméret és -pozíció megjegyzése"
 #. Action label for removing the selected item from a list or relationship.
 #. Action label for removing the selected item from a list or relationship.
 #. Action label for removing the selected item from a list or relationship.
+#. Button in the sensitive content settings, and in its dialog, that removes the age the Fluxer app sent from the Apple or Google account.
 #. Button label for removing the current webhook avatar image.
 #. Button or menu action label in the channel and chat message reactions sheet. Keep it concise. Keep the tone plain and specific.
 #. Button that clears the default reaction or deletes a tag in forum settings.
 #. Button that removes a branding image in the setup wizard.
-#. Confirm button in the dialog that removes the mature content unlock from the Fluxer app.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the shared app saved message missing card. Keep the tone plain and specific.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -30784,11 +30677,6 @@ msgstr "Eltávolítod az összes {emojiNameWithColons} reakciót erről az üzen
 #: src/features/channel/components/MessageActionUtils.tsx
 msgid "Remove all reactions"
 msgstr "Összes reakció eltávolítása"
-
-#. Button in the sensitive content settings that opens a confirmation to remove the mature content unlock that came from the Fluxer app for iPhone, iPad or Android.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Remove app unlock"
-msgstr ""
 
 #. Button or menu action label in the channel attachment area. Keep it concise. Keep the tone plain and specific.
 #: src/features/channel/components/ChannelAttachmentArea.tsx
@@ -30964,10 +30852,10 @@ msgstr "Matrica eltávolítása"
 msgid "Remove tag {tag}"
 msgstr "{tag} címke eltávolítása"
 
-#. Title of the confirmation shown before removing the mature content unlock that came from the Fluxer app for iPhone, iPad or Android.
+#. Title of the dialog shown before removing the age that the Fluxer app for iPhone, iPad or Android sent from the Apple or Google account.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "Remove the app unlock?"
-msgstr ""
+msgid "Remove the age we got from Apple or Google?"
+msgstr "Eltávolítod az Apple-től vagy a Google-tól kapott életkort?"
 
 #. Error under the "Quote on the wall" field when the quote has invisible characters, text direction controls or stacked accent marks.
 #: src/features/premium/components/operator_pass/OperatorPassWallQuoteField.tsx
@@ -32212,12 +32100,6 @@ msgstr "Visszatekerés {defaultSeekAmount} másodperccel"
 msgid "rexctl printed the token when it finished. Run this on your server to show it again."
 msgstr "A rexctl a telepítés végén kiírta a tokent. Futtasd ezt a szervereden, hogy újra megjelenjen."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Rhode Island"
-msgstr "Rhode Island"
-
 #. Card alignment option that aligns content to the right.
 #: src/features/ui/card_alignment_controls/CardAlignmentControls.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/OverlaysTab.tsx
@@ -32316,6 +32198,11 @@ msgstr "Szerepkör ikonja"
 #: src/features/guild/components/RoleIcon.tsx
 msgid "Role icon, {roleName}"
 msgstr "Szerepkör ikonja, {roleName}"
+
+#. Plutonium page item in the list of what every community gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Role icons"
+msgstr "Szerepkör-ikonok"
 
 #. Label of the role name input in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx
@@ -32451,6 +32338,16 @@ msgstr "Biztonság"
 msgid "Same as language"
 msgstr "A nyelvvel megegyező"
 
+#. 18+ choice in channel settings. The channel follows its category and changes when the category changes. {categoryName} is the category name chosen by the community.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Same as the {categoryName} category"
+msgstr "Ugyanaz, mint a(z) {categoryName} kategória"
+
+#. 18+ choice in channel or category settings. The channel follows the community 18+ setting and changes when it changes.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Same as the community"
+msgstr "Ugyanaz, mint a közösség"
+
 #. Profile timezone difference text. The target user's timezone currently matches the viewer's timezone.
 #: src/features/user/components/popouts/UserProfileShared.tsx
 msgid "Same time as you"
@@ -32502,7 +32399,7 @@ msgstr "Telítettség"
 msgid "Save"
 msgstr "Mentés"
 
-#. Short caption next to a yearly price, in the gift purchase dialog and under the yearly Plutonium price, saying how much the yearly plan saves over paying monthly. Shown as written, never uppercased, so use normal sentence case. percent is a whole number such as 17.
+#. Short caption next to a yearly price in the gift purchase dialog, saying how much the yearly plan saves over paying monthly. Shown as written, never uppercased, so use normal sentence case. percent is a whole number such as 17.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Save {percent}%"
 msgstr "{percent}% megtakarítás"
@@ -32729,6 +32626,11 @@ msgctxt "screen-share"
 msgid "Screen share ended"
 msgstr "A képernyőmegosztás befejeződött"
 
+#. Caption under a Plutonium page illustration of a screen share. resolution is a video size such as 4K or 1080p, fps is a number such as 120.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Screen share in up to {resolution} at {fps} fps"
+msgstr "Képernyőmegosztás legfeljebb {resolution}, {fps} fps minőségben"
+
 #. Warning banner shown when a watched screen share uses a software video decoder instead of hardware-accelerated decoding. {codec} is the codec name such as H.264 or AV1.
 #: src/features/voice/components/SoftwareEncoderNagbar.tsx
 msgid "Screen share is using software decoding ({codec}). Playback may stutter and CPU usage may increase. Your GPU may not support hardware decoding for this codec."
@@ -32769,7 +32671,9 @@ msgstr "A képernyőmegosztás előnézetei engedélyezve vannak."
 msgid "Screen share privacy"
 msgstr "Képernyőmegosztás adatvédelme"
 
+#. Plutonium page list item for screen share resolution and frame rate.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Screen share quality"
 msgstr "Képernyőmegosztás minősége"
@@ -33718,7 +33622,7 @@ msgstr "DSA-bejelentés küldése"
 msgid "Send file messages in order"
 msgstr "Fájlt tartalmazó üzenetek küldése sorrendben"
 
-#. Plutonium page perk card title about upload size. size is a formatted size such as 500 MB.
+#. Caption on the Plutonium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Send files up to {size}"
 msgstr "Akár {size} méretű fájlok küldése"
@@ -34524,11 +34428,6 @@ msgstr "Megosztás és biztonsági mentés"
 msgid "Share audio"
 msgstr "Hang megosztása"
 
-#. Plutonium page perk card body about upload size. freeSize is a formatted size such as 25 MB.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share full-length videos and big files without shrinking them first. Free accounts can send up to {freeSize}."
-msgstr "Ossz meg teljes hosszúságú videókat és nagy fájlokat anélkül, hogy előtte összezsugorítanád őket. Az ingyenes fiókokkal legfeljebb {freeSize} méretű fájlokat küldhetsz."
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/GiftInventoryIndex.ts
 msgid "Share gift"
@@ -34543,11 +34442,6 @@ msgstr "Képernyő megosztása"
 #: src/features/voice/components/StreamSettingsMenuContent.tsx
 msgid "Share stream audio"
 msgstr "Stream hangjának megosztása"
-
-#. Heading of the closing call to action on the Plutonium page for members.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share the perks"
-msgstr "Oszd meg az előnyöket"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -34574,11 +34468,6 @@ msgstr "Képernyő megosztása"
 #: src/features/user/components/modals/tabs/UserVideoTab.tsx
 msgid "Share your screen in high definition (1080p), quad HD (1440p), or native source resolution, at up to 60 FPS."
 msgstr "Képernyőmegosztás nagy felbontásban (1080p), QHD (1440p) vagy natív forrásfelbontásban, akár 60 FPS-sel."
-
-#. Plutonium page perk card body about stream quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Share your screen or camera in up to 4K at 60 frames per second. Free accounts stream in up to 720p at 30."
-msgstr "Oszd meg a képernyődet vagy a kamerádat akár 4K felbontásban, 60 képkocka/másodperc sebességgel. Az ingyenes fiókok 720p felbontásban, 30 képkocka/másodperc sebességgel streamelnek."
 
 #. Button or menu action label in the share theme modal. Keep it concise.
 #. Row title in the "Share and back up" section in Settings > Themes.
@@ -34634,6 +34523,11 @@ msgstr "Shift"
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Shift expand"
 msgstr "Kibontás a Shift billentyűvel"
+
+#. Second line of the tooltip on the DM voice and video call buttons when no call is running yet. Holding Shift while clicking starts the call without ringing the other people.
+#: src/features/channel/components/channel_header_components/CallButtons.tsx
+msgid "Shift-click to call without ringing"
+msgstr "Shift + kattintás: hívás csengetés nélkül"
 
 #. Short label in the markdown tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
@@ -34726,15 +34620,12 @@ msgstr "#operators megjelenítése"
 msgid "Show a {productName} icon in the system tray or menu bar"
 msgstr "A(z) {productName} ikonjának megjelenítése az értesítési területen vagy a menüsoron"
 
-#. Switch label in the community moderation settings tab. Toggles a consent prompt before entering any channel.
+#. Switch label in channel, category and community settings that turns on a content warning.
+#. Switch label in channel, category and community settings that turns on a content warning.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 msgid "Show a content warning"
 msgstr "Tartalmi figyelmeztetés megjelenítése"
-
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
-msgid "Show a content warning in this channel"
-msgstr "Tartalmi figyelmeztetés megjelenítése ebben a csatornában"
 
 #. Settings search entry description. One-line summary of what the setting controls.
 #: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
@@ -36194,18 +36085,6 @@ msgstr "Forrás minősége"
 msgid "Sourcemaps"
 msgstr "Forrástérképek"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "South Carolina"
-msgstr "Dél-Karolina"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "South Dakota"
-msgstr "Dél-Dakota"
-
 #. Keyboard shortcut keycap label for the spacebar. Use a compact key name.
 #: src/features/input/utils/KeybindUtils.ts
 #: src/features/ui/keybind_hint/KeybindHint.tsx
@@ -37164,11 +37043,6 @@ msgstr "Stream pufferelése"
 msgid "Stream ended"
 msgstr "A stream véget ért"
 
-#. Plutonium page perk card title about stream quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Stream in 4K at 60 FPS"
-msgstr "Streamelj 4K felbontásban, 60 FPS sebességgel"
-
 #. Aria label for the small thumbnail preview on the screen-share hover card.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -37283,12 +37157,17 @@ msgstr "Küldés folyamatban"
 msgid "Subscribe"
 msgstr "Előfizetés"
 
-#. Body of the closing call to action on the Plutonium page for members on gifted time who can subscribe.
+#. Plutonium page button that starts a monthly subscription checkout.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Subscribe now. Your remaining gift time is added after your paid period."
-msgstr "Fizess elő most. A megmaradt ajándékidőd a fizetett időszak után adódik hozzá."
+msgid "Subscribe monthly"
+msgstr "Havi előfizetés"
 
-#. Plutonium page comparison row label for the subscriber badge.
+#. Plutonium page button that starts a yearly subscription checkout.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Subscribe yearly"
+msgstr "Éves előfizetés"
+
+#. Plutonium page list item for the subscriber badge.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Subscriber badge on your profile"
 msgstr "Előfizetői jelvény a profilodon"
@@ -37947,12 +37826,6 @@ msgstr "Az ideiglenes meghívókhoz élő kapcsolatra van szükség. Ellenőrizd
 msgid "Temporary membership"
 msgstr "Ideiglenes tagság"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Tennessee"
-msgstr "Tennessee"
-
 #. Developer control label for the terms-acceptance banner.
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Terms acceptance nagbar"
@@ -37966,12 +37839,6 @@ msgstr "Szolgáltatási feltételek"
 #: src/features/user/components/settings_utils/search_index/EmbedDebuggerIndex.ts
 msgid "Test URL unfurls and rendered embeds"
 msgstr "Linkelőnézetek és megjelenített beágyazott tartalmak tesztelése"
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Texas"
-msgstr "Texas"
 
 #. Channel type chip label for a text channel.
 #. Channel type option in the create channel modal.
@@ -38201,6 +38068,11 @@ msgstr "A(z) {PRODUCT_NAME} alkalmazás nem jelentkezett be. Bezárhatod ezt a l
 msgid "The {productName} safety team will review your report. We won't reveal that it came from you."
 msgstr "A(z) {productName} biztonsági csapata áttekinti a bejelentésedet. Nem fogjuk felfedni, hogy tőled érkezett."
 
+#. Second part of the Plutonium page footnote about custom username tags. Keep #0000 unchanged. visionaryLink is a link whose text is "Learn more about Visionary". Only shown on fluxer.com.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "The #0000 tag is reserved for {productName} Visionary members. {visionaryLink}."
+msgstr "A #0000 címke a(z) {productName} Visionary-tagok számára van fenntartva. {visionaryLink}."
+
 #. Description text in the FluxerTag change modal.
 #: src/features/user/components/modals/FluxerTagChangeModal.tsx
 msgid "The #0000 tag is reserved for Visionary subscribers. Visionary is no longer available for purchase."
@@ -38318,6 +38190,11 @@ msgstr "A fájlt áthelyezték vagy törölték."
 #: src/features/messaging/components/alerts/FileSizeTooLargeModal.tsx
 msgid "The file you're trying to upload exceeds the maximum size limit of {maxSizeFormatted}."
 msgstr "A feltölteni kívánt fájl mérete meghaladja a(z) {maxSizeFormatted} maximális méretkorlátot."
+
+#. Helper text under "Images and videos in 18+ channels show without the blur" in the sensitive content settings.
+#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
+msgid "The Fluxer app sent us the age on your Apple or Google account, and it says you're an adult, so you don't have to click each image or video to show it. This doesn't change your date of birth."
+msgstr "A Fluxer alkalmazás elküldte nekünk az Apple- vagy Google-fiókodban szereplő életkort, és eszerint nagykorú vagy, így nem kell minden képre vagy videóra külön rákattintanod, hogy megjelenjen. Ez nem változtatja meg a születési dátumodat."
 
 #. Setup wizard body explaining the push relay.
 #: src/features/app/components/setup/SetupPolicySteps.tsx
@@ -38787,6 +38664,11 @@ msgstr "Az ebből a mappából származó témák kikerülnek „A témáid” k
 msgid "Themes you import from CSS files. The ones you turn on are added on top of the base theme in the order shown."
 msgstr "A CSS-fájlokból importált témák. A bekapcsoltak a megjelenített sorrendben az alaptémára kerülnek."
 
+#. Note under the list of what every community gets for free on the Plutonium page. Boosts means paying to upgrade a community. premiumProductName is the paid tier name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "There are no boosts. {premiumProductName} only changes your own account."
+msgstr "Nincsenek boostok. A(z) {premiumProductName} csak a saját fiókodat változtatja meg."
+
 #: src/features/invite/components/modals/InviteModal.tsx
 msgid "There are no channels available to create an invite for."
 msgstr "Nincsenek elérhető csatornák, amelyekhez meghívót lehetne létrehozni."
@@ -39047,6 +38929,11 @@ msgstr "Ez a kategória felnőtt tartalommal van megjelölve, és olyan anyagoka
 msgid "This category no longer exists. It may have already been deleted."
 msgstr "Ez a kategória már nem létezik. Lehet, hogy már törölték."
 
+#. Note in the category create modal when the community is 18+ and the new category follows it.
+#: src/features/channel/components/modals/CategoryCreateModal.tsx
+msgid "This category will be 18+, same as the community. You can change this in the category settings."
+msgstr "Ez a kategória 18+ lesz, ugyanúgy, mint a közösség. Ezt a kategória beállításaiban módosíthatod."
+
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Generic fallback token used inside a wider delete confirmation string.
 #. Short label in the channel duplicate modal. Keep it concise.
@@ -39115,6 +39002,16 @@ msgstr "Ez a csatorna szinkronizálva van a(z) <0>{0}</0> szülőkategóriával.
 msgid "This channel no longer exists. It may have already been deleted."
 msgstr "Ez a csatorna már nem létezik. Lehet, hogy már törölték."
 
+#. Note in the channel create modal when the new channel is created in a category that is 18+. {categoryName} is the category name chosen by the community.
+#: src/features/channel/components/modals/ChannelCreateModal.tsx
+msgid "This channel will be 18+, same as the {categoryName} category. You can change this in the channel settings."
+msgstr "Ez a csatorna 18+ lesz, ugyanúgy, mint a(z) {categoryName} kategória. Ezt a csatorna beállításaiban módosíthatod."
+
+#. Note in the channel create modal when the community is 18+ and the new channel follows it.
+#: src/features/channel/components/modals/ChannelCreateModal.tsx
+msgid "This channel will be 18+, same as the community. You can change this in the channel settings."
+msgstr "Ez a csatorna 18+ lesz, ugyanúgy, mint a közösség. Ezt a csatorna beállításaiban módosíthatod."
+
 #. Problem shown in the quick CSS editor on a generated class name. [data-flx] is CSS code and stays in English.
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "This class name changes with every Fluxer update. Use a [data-flx] selector."
@@ -39172,11 +39069,6 @@ msgstr "Ennek a közösségnek még nincsenek meghívólinkjei. Menj egy csatorn
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "This community doesn't have any webhooks yet. Go to {channelWebhooksSettingsPath} to create one."
 msgstr "Ennek a közösségnek még nincsenek webhookjai. Webhookot itt hozhatsz létre: {channelWebhooksSettingsPath}."
-
-#. Warning in the Explore tab in community settings. 'Mature content' is the label of the setting in the Moderation tab.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
-msgid "This community has \"Mature content\" turned on, so it isn't shown in Explore."
-msgstr "Ebben a közösségben be van kapcsolva a „Felnőtt tartalom”, ezért nem jelenik meg a Felfedezésben."
 
 #. Invite page notice shown when community admins have paused invites.
 #: src/features/invite/utils/InviteMessageDescriptors.ts
@@ -39245,10 +39137,8 @@ msgstr "Ez a kapcsolat ellenőrizve lett."
 msgid "This connection has not been verified."
 msgstr "Ez a kapcsolat még nincs ellenőrizve."
 
-#. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Label in the content warning utils helper. Keep the tone plain and specific.
 #. Placeholder example shown in the custom content warning textarea in the community moderation settings tab.
-#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/MatureContentSection.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
 #: src/features/messaging/utils/ContentWarningUtils.ts
 msgid "This contains sensitive content."
@@ -40356,6 +40246,16 @@ msgstr "Webhook létrehozásához nyisd meg ezt: <0>{channelWebhooksSettingsPath
 msgid "To let people in, make an invite link in the admin panel."
 msgstr "Ha embereket szeretnél beengedni, hozz létre egy meghívólinket az adminpanelen."
 
+#. Hint under an inherited content warning in channel settings. {categoryName} is the category name.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "To remove it, turn it off in the {categoryName} category."
+msgstr "Az eltávolításához kapcsold ki a(z) {categoryName} kategóriában."
+
+#. Hint under an inherited content warning in channel or category settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "To remove it, turn it off in the community settings."
+msgstr "Az eltávolításához kapcsold ki a közösség beállításaiban."
+
 #. Description of the account settings row for single sign-on in the desktop app, which cannot connect it. providerName is the provider name typed by the admin.
 #: src/features/user/components/modals/tabs/account_security_tab/SsoConnectRow.tsx
 msgid "To sign in to this account with {providerName}, connect it in the web app in a browser."
@@ -41016,10 +40916,8 @@ msgstr "Ha itt színt szeretnél választani, kapcsold ki a színes ikont az ér
 
 #. Button that turns on the Operator Pass that comes with Visionary, in profile settings and at the bottom of its dialog. Nothing is bought.
 #. Nagbar button that applies quick CSS and saved themes again.
-#. Security settings: confirm button for turning on passkey-based two-factor authentication.
 #: src/features/app/components/layout/app_layout/nagbars/CustomCssOffNagbar.tsx
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
-#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 msgid "Turn on"
 msgstr "Bekapcsolás"
 
@@ -41194,6 +41092,11 @@ msgstr "Kétlépcsős azonosítás kikapcsolva"
 #: src/features/auth/components/modals/MfaTotpEnableModal.tsx
 msgid "Two-factor authentication enabled"
 msgstr "Kétlépcsős azonosítás bekapcsolva"
+
+#. Title of the error modal shown when the passkey check before turning on passkey-based two-factor authentication did not finish, so nothing changed.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Two-factor authentication is still off"
+msgstr "A kétlépcsős azonosítás továbbra is ki van kapcsolva"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccountSecurityIndex.ts
@@ -42072,16 +41975,6 @@ msgstr "Vásárlásonként legfeljebb {max}."
 msgid "Up to {maxParticipants, plural, one {# person} other {# people}}."
 msgstr "Legfeljebb {maxParticipants, plural, one {# személy} other {# személy}}."
 
-#. Plutonium page comparison value for paid video quality. Keep 4K and FPS as written.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Up to 4K at 60 FPS"
-msgstr "Akár 4K felbontás és 60 FPS"
-
-#. Plutonium page comparison value for free video quality. Keep 720p and FPS as written.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Up to 720p at 30 FPS"
-msgstr "Legfeljebb 720p felbontás és 30 FPS"
-
 #. Native desktop dialog body under the headline announcing a new version, shown on a Flatpak install. {appName} is the desktop app name (typically Fluxer).
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Update {appName} from your software center."
@@ -42548,7 +42441,7 @@ msgstr "Másik fizetési mód használata"
 msgid "Use an authenticator app to generate codes for two-factor authentication"
 msgstr "Használj hitelesítő alkalmazást a kétlépcsős azonosításhoz szükséges kódok generálásához"
 
-#. Plutonium page comparison row label for animated emoji use.
+#. Plutonium page list item for animated emoji use.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Use animated emojis in messages"
 msgstr "Animált emojik használata az üzenetekben"
@@ -42590,7 +42483,7 @@ msgstr "Szén téma használata (koromfekete felületek)"
 msgid "Use colored tray icon"
 msgstr "Színes ikon használata az értesítési területen"
 
-#. Plutonium page comparison row label for global emojis and stickers.
+#. Plutonium page list item and illustration caption for global emojis and stickers.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Use custom emojis and stickers in any community"
 msgstr "Egyéni emojik és matricák használata bármelyik közösségben"
@@ -42619,6 +42512,16 @@ msgstr "Sötét téma használata az alkalmazásban"
 #: src/features/channel/components/channel_header_components/developer_tools/DeveloperToolsShared.ts
 msgid "Use default"
 msgstr "Alapértelmezett használata"
+
+#. Switch label in category settings when the community already shows a content warning. Turning it on gives this category its own warning text.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Use different text in this category"
+msgstr "Más szöveg használata ebben a kategóriában"
+
+#. Switch label in channel settings when the category or community already shows a content warning. Turning it on gives this channel its own warning text.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+msgid "Use different text in this channel"
+msgstr "Más szöveg használata ebben a csatornában"
 
 #. Switch label on Linux. When on, the app reads keyboard devices directly for system-wide shortcuts. Not related to the "Direct input" voice processing profile.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
@@ -42688,6 +42591,11 @@ msgstr "Világos téma használata"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use native title bar"
 msgstr "Natív címsor használata"
+
+#. Security settings: confirm button for turning on passkey-based two-factor authentication. It opens the passkey prompt, and two-factor turns on once the passkey works.
+#: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
+msgid "Use passkey"
+msgstr "Jelszókulcs használata"
 
 #. Security settings: confirmation modal title for turning on passkey-based two-factor authentication.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -43054,12 +42962,6 @@ msgstr "Valós állapot használata"
 msgid "Using actual verification state"
 msgstr "Tényleges ellenőrzési állapot használata"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Utah"
-msgstr "Utah"
-
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 msgid "Value"
@@ -43217,12 +43119,6 @@ msgstr "Fájlok ellenőrzése…"
 msgid "Verifying your reset link…"
 msgstr "Visszaállítási link ellenőrzése…"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Vermont"
-msgstr "Vermont"
-
 #. Field label in the theme details modal in Settings > Themes.
 #: src/features/theme_settings/components/ThemeDetailsModal.tsx
 msgid "Version"
@@ -43264,12 +43160,7 @@ msgstr "Videó"
 msgid "Video call"
 msgstr "Videóhívás"
 
-#. Plutonium page comparison row label for video quality.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Video call and screen share quality"
-msgstr "Videóhívás és képernyőmegosztás minősége"
-
-#. Plutonium page comparison row label for saved video call backgrounds.
+#. Plutonium page list item for saved video call backgrounds.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Video call backgrounds you can save"
 msgstr "Elmenthető videóhívás-hátterek"
@@ -43603,12 +43494,6 @@ msgstr "Ezt a színpadot nézed"
 msgid "Violet"
 msgstr "Lila"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Virginia"
-msgstr "Virginia"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "Visibility"
@@ -43731,6 +43616,11 @@ msgstr "Hangtevékenység megosztása frissítve"
 #: src/features/user/components/modals/tabs/keybinds_tab/DefaultKeybindsList.tsx
 msgid "Voice and video"
 msgstr "Hang és videó"
+
+#. Plutonium page item in the list of what every account gets for free.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Voice and video calls and screen sharing"
+msgstr "Hang- és videohívások és képernyőmegosztás"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -43990,11 +43880,12 @@ msgstr "Felébresztés"
 msgid "Warning"
 msgstr "Figyelem"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Washington"
-msgstr "Washington"
+#. Label of the content warning text field in channel, category and community settings.
+#. Label of the content warning text field in channel, category and community settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/ContentWarningSection.tsx
+#: src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx
+msgid "Warning text"
+msgstr "Figyelmeztetés szövege"
 
 #. Compact button label on a participant tile. Joins / opens the remote screen share.
 #: src/features/voice/components/voice_participant_tile/shared.ts
@@ -44155,20 +44046,20 @@ msgstr "Nem sikerült beolvasni a CSS-fájlt."
 msgid "We couldn't read this theme. It may be corrupted or invalid."
 msgstr "Nem tudtuk beolvasni ezt a témát. Lehet, hogy sérült vagy érvénytelen."
 
-#. Error shown when removing the mature content unlock from the Fluxer app fails.
+#. Error shown when removing the age from the Apple or Google account fails.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "We couldn't remove the app unlock. Please try again."
-msgstr ""
+msgid "We couldn't remove the age we got from Apple or Google. Please try again."
+msgstr "Nem sikerült eltávolítani az Apple-től vagy a Google-tól kapott életkort. Próbáld újra."
 
 #. Error message after saving a theme failed in Settings > Themes or the quick CSS editor window.
 #: src/features/theme_settings/utils/ThemeSettingsErrorModal.ts
 msgid "We couldn't save that theme."
 msgstr "Nem tudtuk menteni a témát."
 
-#. Body of the confirmation shown before removing the mature content unlock from the Fluxer app for iPhone, iPad or Android. App Attest is an Apple product name and stays in English.
+#. Body of the dialog shown before removing the age that the Fluxer app for iPhone, iPad or Android sent from the Apple or Google account. App Attest is an Apple product name and stays in English.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "We delete what your Apple or Google account shared, the time we got it and the App Attest keys for your Apple devices. If this is how you unlocked mature content, 18+ content in the UK and Brazil stays locked until you unlock it again in the app. The app may unlock it again later if your Apple or Google account still shares this with Fluxer."
-msgstr ""
+msgid "We delete what your Apple or Google account shared, the time we got it and the App Attest keys for your Apple devices. Images and videos in 18+ channels may start blurred again, and you can still click one to show it. The Fluxer app may send the age again later if your Apple or Google account still shares it with Fluxer."
+msgstr "Töröljük, amit az Apple- vagy Google-fiókod megosztott, azt, hogy mikor kaptuk meg, valamint az Apple-eszközeid App Attest kulcsait. A 18+ csatornák képei és videói újra elmosódva jelenhetnek meg, de egy kattintással továbbra is megjelenítheted őket. A Fluxer alkalmazás később újra elküldheti az életkort, ha az Apple- vagy Google-fiókod továbbra is megosztja azt a Fluxerrel."
 
 #. Modal body for existing-subscription block. Directs the user to the billing portal and addresses the just-paid race case. Keep plain and reassuring.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
@@ -44573,11 +44464,10 @@ msgstr "Üdvözlünk, {username}! Örülünk, hogy itt vagy."
 msgid "Welcome! Let's set up your profile"
 msgstr "Üdv! Állítsuk be a profilodat"
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "West Virginia"
-msgstr "Nyugat-Virginia"
+#. Heading of the Plutonium page list of everything the paid tier changes on your account. premiumProductName is the paid tier name.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "What {premiumProductName} adds"
+msgstr "Amit a(z) {premiumProductName} hozzáad"
 
 #. Accessible name of the slideshow on the left side of the Operator Pass checkout dialog, which shows what comes with the pass one slide at a time. Operator Pass is a product name and stays untranslated. Never use a word that means bonus, perks, gift, included or free.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcase.tsx
@@ -44802,6 +44692,16 @@ msgstr "Ki üzenhet neked"
 msgid "Who can message you?"
 msgstr "Ki üzenhet neked?"
 
+#. Label above the three 18+ choices in category settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Who can open channels in this category"
+msgstr "Ki nyithatja meg a kategória csatornáit"
+
+#. Label above the three 18+ choices in channel settings.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AgeRestrictionSection.tsx
+msgid "Who can open this channel"
+msgstr "Ki nyithatja meg ezt a csatornát"
+
 #. Privacy > Profile privacy: section title.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/ProfilePrivacyTab.tsx
 msgid "Who can see your full profile"
@@ -44834,6 +44734,11 @@ msgstr "Teljes szó"
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "Why"
 msgstr "Miért"
+
+#. Link at the end of the Plutonium page section about the company. Opens a help article on the website.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Why Fluxer has Plutonium"
+msgstr "Miért van a Fluxernek Plutoniuma"
 
 #. Link after the date of birth text that opens the help article about why the app asks for a date of birth.
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
@@ -44921,12 +44826,6 @@ msgstr ""
 #: src/features/guild/components/modals/LeaveConfirmModal.tsx
 msgid "Wipe every message you've sent here on the way out. Can't be undone."
 msgstr "Kilépéskor minden elküldött üzeneted törlődik. Ez nem vonható vissza."
-
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Wisconsin"
-msgstr "Wisconsin"
 
 #: src/features/user/components/modals/tabs/my_profile_tab/AvatarUploader.tsx
 msgid "With {PREMIUM_PRODUCT_NAME}, you can use animated avatars ({ANIMATED_AVATAR_FORMATS}) and profile banners, and unlock many other {PREMIUM_PRODUCT_NAME} perks."
@@ -45072,18 +44971,14 @@ msgstr "Írd ide a tartalmat. Ez a szövegmező gépelés közben kibővül."
 msgid "Write your own CSS to change anything in the app. The editor stays open while you use the app, and your CSS never applies to the editor itself, so you can always fix CSS that breaks the app."
 msgstr "Írj saját CSS-t, és változtass meg bármit az alkalmazásban. A szerkesztő nyitva marad, amíg az alkalmazást használod, a CSS-ed pedig soha nem érvényes magára a szerkesztőre, így az alkalmazást elrontó CSS-t mindig kijavíthatod."
 
-#. US state name, shown next to the country name in the mature content gate.
-#: src/features/user/utils/UserGeo.ts
-msgctxt "us-state"
-msgid "Wyoming"
-msgstr "Wyoming"
-
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Year"
 msgstr "Év"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#. Title of the yearly plan in the Plutonium page plan panel, shown above the yearly price.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Yearly"
 msgstr "Éves"
@@ -45333,10 +45228,10 @@ msgstr "Passt csak ismerősnek adhatsz tovább. Előbb jelöld be az illetőt is
 msgid "You can only pass this on to one of your friends on Fluxer."
 msgstr "Ezt csak a Fluxer ismerőseidnek adhatod tovább."
 
-#. Footnote on the Plutonium page about custom username tags. Keep Mina#4821, mina#4821 and #0000 unchanged. visionaryLink is a link whose text is "Learn more about Visionary".
+#. Footnote on the Plutonium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same. The #0000 tag is reserved for {productName} Visionary members. {visionaryLink}."
-msgstr "Csak olyan címkét választhatsz, amelyet senki más nem használ már ugyanazzal a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít. A #0000 címke a(z) {productName} Visionary-tagok számára van fenntartva. {visionaryLink}."
+msgid "You can only pick a tag that nobody else with the same username already has. Usernames aren't case sensitive, so Mina#4821 and mina#4821 count as the same."
+msgstr "Csak olyan címkét választhatsz, amelyet senki más nem használ már ugyanazzal a felhasználónévvel. A felhasználónevek nem különböztetik meg a kis- és nagybetűket, így a Mina#4821 és a mina#4821 ugyanannak számít."
 
 #. Shown in Settings > Look and feel. "Themes" is a link to the Themes settings tab.
 #: src/features/user/components/modals/tabs/appearance_tab/ThemesLinkContent.tsx
@@ -45924,11 +45819,6 @@ msgstr "Ezzel a felhasználónévvel jelentkezel be. Válassz egyet, amit meg fo
 msgid "You signed in to a different account. Sign in with the account you're using here."
 msgstr "Egy másik fiókba jelentkeztél be. Azzal a fiókkal jelentkezz be, amelyet itt használsz."
 
-#. Helper text under "Mature content unlocked in the Fluxer app" in the sensitive content settings.
-#: src/features/user/components/modals/tabs/privacy_safety_tab/AgeRangeSection.tsx
-msgid "You unlocked mature content in the Fluxer app for iPhone, iPad or Android, where your Apple or Google account confirmed that you're an adult. This lets you see 18+ content in the UK and Brazil. It doesn't change your date of birth."
-msgstr ""
-
 #. Voice chat status tooltip for the current user. A moderator deafened them so they cannot hear voice chat.
 #: src/features/voice/utils/VoiceMessageDescriptors.ts
 msgid "You were deafened by moderators"
@@ -45978,6 +45868,11 @@ msgstr "Ezeket rögtön a fiókod létrehozása után adod meg."
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
 msgid "You'll need one of your passkeys to sign in on a new device. If you lose every passkey you can be locked out of your account. Backup codes will be saved for you so you still have a way in."
 msgstr "Új eszközön való bejelentkezéshez szükséged lesz az egyik jelszókulcsodra. Ha az összes jelszókulcsodat elveszíted, kizárhatod magad a fiókodból. Biztonsági kódokat mentünk el neked, így akkor is be tudsz majd jutni."
+
+#. Plutonium page text for members on a self-hosted instance. premiumProductName is the paid tier name set by the instance.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "You're a {premiumProductName} member."
+msgstr "A(z) {premiumProductName} előfizetője vagy."
 
 #. Plutonium page hero subtitle for members. premiumProductName is the paid tier name.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
@@ -46302,8 +46197,10 @@ msgstr "Lejárt a(z) {productName} munkameneted. Jelentkezz be újra, hogy folyt
 msgid "Your {storeName} renewal payment failed but <0/> stay active until <1>{graceDate}</1>. Update your {storeName} payment method before then to keep your subscription."
 msgstr "A(z) {storeName} megújítási fizetés sikertelen volt, de a(z) <0/> továbbra is aktívak eddig: <1>{graceDate}</1>. Addig frissítsd a fizetési módodat a(z) {storeName} szolgáltatásban, hogy megtartsd az előfizetésedet."
 
+#. Plutonium page heading over the list of what every account gets for free.
 #. Review row label for the administrator account.
 #: src/features/app/components/setup/SetupWizardSteps.tsx
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 msgid "Your account"
 msgstr "A fiókod"
@@ -46519,11 +46416,6 @@ msgstr ""
 #: src/features/auth/components/pages/VerifyEmailPage.tsx
 msgid "Your email has been verified. You can now sign in to your account."
 msgstr "Megerősítettük az e-mail-címedet. Most már bejelentkezhetsz a fiókodba."
-
-#. Plutonium page perk card title about using custom emojis and stickers in every community.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Your emojis, everywhere"
-msgstr "Az emojijaid mindenhol"
 
 #. Description text in the sounds.
 #: src/features/user/components/modals/tabs/notifications_tab/NotificationsTabSounds.tsx
@@ -46820,6 +46712,13 @@ msgstr "Megvásárolt ajándékaid"
 msgid "Your quick CSS and themes can load images from these sites."
 msgstr "A gyors CSS és a témáid képeket tölthetnek be ezekről a webhelyekről."
 
+#. Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+#. Empty state title in the quick switcher before typing, when there are no recent channels to list yet.
+#: src/features/search/components/bottomsheets/QuickSwitcherBottomSheet.tsx
+#: src/features/search/components/quick_switcher/QuickSwitcherModal.tsx
+msgid "Your recent channels show up here"
+msgstr "Itt jelennek meg a legutóbbi csatornáid"
+
 #. Title of the modal that shows a newly created account recovery kit.
 #: src/features/auth/components/modals/RecoveryKitModal.tsx
 msgid "Your recovery kit"
@@ -46830,10 +46729,10 @@ msgstr "A helyreállítási készleted"
 msgid "Your refund has been issued. It can take a few business days before you see the money."
 msgstr "A visszatérítést elindítottuk. Néhány munkanapba telhet, mire megjelenik a pénz."
 
-#. Short label in the region display names. Keep it concise.
-#: src/features/user/utils/UserGeo.ts
-msgid "your region"
-msgstr "saját régiód"
+#. Line above the subscribe buttons at the end of the Plutonium page for members on gifted time.
+#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
+msgid "Your remaining gift time is added after your paid period."
+msgstr "A megmaradt ajándékidőd a fizetett időszak után adódik hozzá."
 
 #. Plutonium subscription card text shown while a failed renewal payment is being retried. {graceDate} is a date already formatted and localized by code; never write a date into the translation.
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionDescription.tsx
