@@ -477,20 +477,25 @@ jobs:
 
       - name: Build Flatpak repository (Linux)
         if: matrix.platform == 'linux'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         shell: bash
         run: |
           set -euo pipefail
-          tarball="$(find upload_staging -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+          staging="$GITHUB_WORKSPACE/upload_staging"
+          desktop_dir="${{ env.WORKDIR }}/fluxer_desktop"
+          tarball="$(find "$staging" -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
           if [ -z "$tarball" ]; then
-            echo "Linux release tarball was not found in upload_staging."
-            find upload_staging -maxdepth 2 -type f -print
+            echo "Linux release tarball was not found in $staging."
+            find "$GITHUB_WORKSPACE" -maxdepth 3 -type f -print
             exit 1
           fi
-          ./packaging/linux/flatpak-release-asset.sh \
-            "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" linux_repos
-          mkdir -p upload_staging/flatpak
-          cp -a linux_repos/. upload_staging/flatpak/
+          mkdir -p "$GITHUB_WORKSPACE/linux_repos"
+          (
+            cd "$desktop_dir"
+            ./packaging/linux/flatpak-release-asset.sh \
+              "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" "$GITHUB_WORKSPACE/linux_repos"
+          )
+          mkdir -p "$staging/flatpak"
+          cp -a "$GITHUB_WORKSPACE/linux_repos/." "$staging/flatpak/"
 
       - name: Prepare Windows portable artifact
         if: matrix.platform == 'windows'
@@ -527,7 +532,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ steps.handoff.outputs.artifact_name }}
-          path: ${{ env.WORKDIR }}/fluxer_desktop/upload_staging
+          path: ${{ github.workspace }}/upload_staging
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
