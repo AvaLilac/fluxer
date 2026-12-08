@@ -4885,11 +4885,6 @@ msgstr "Permet el micròfon"
 msgid "Allow people to preview this community before joining"
 msgstr "Permet que la gent vegi una previsualització d'aquesta comunitat abans d'unir-s'hi"
 
-#. Settings search entry description. One-line summary of what the settings search entry controls.
-#: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
-msgid "Allow pressing Escape to exit keyboard navigation mode"
-msgstr "Permet sortir del mode de navegació amb teclat prement Esc"
-
 #. Toggle label that allows role mentions in notifications.
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Allow role mentions"
@@ -5866,15 +5861,15 @@ msgstr "Pregunteu-me el que vulgueu sobre la propera actualització"
 msgid "Ask to go on stage"
 msgstr "Convida a l'escenari"
 
-#. Permission description in the role/permission editor for the Request to Speak permission at community scope. The quoted names are the community-scope permission names, use the same translations as those permission names.
+#. Permission description in the role/permission editor for the Request to Speak permission at community scope. The quoted names "Moderate stage", "Manage channels", "Mute members" and "Move members" are community-scope permission names. Reuse the translations of those permission names.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Ask to speak in stage channels. Members with the \"Manage channels\", \"Mute members\" and \"Move members\" permissions are stage moderators and decide who becomes a speaker."
-msgstr "Demanar la paraula als canals d'escenari. Els membres amb els permisos «Gestionar els canals», «Silenciar membres» i «Moure membres» són moderadors de l'escenari i decideixen qui puja a l'escenari."
+msgid "Ask to speak in stage channels. Stage moderators decide who becomes a speaker. Members with \"Moderate stage\", or with \"Manage channels\", \"Mute members\" and \"Move members\" together, are stage moderators."
+msgstr "Demanar la paraula als canals d'escenari. Els moderadors de l'escenari decideixen qui puja a l'escenari. Són moderadors de l'escenari els membres amb el permís «Moderar l'escenari», o amb els permisos «Gestionar els canals», «Silenciar membres» i «Moure membres» alhora."
 
-#. Permission description in the channel-scoped permissions editor for the Request to Speak permission. The quoted names are the channel-scope permission names, use the same translations as those permission names.
+#. Permission description in the channel-scoped permissions editor for the Request to Speak permission. The quoted names "Moderate stage", "Manage channel", "Mute members" and "Move members" are channel-scope permission names. Reuse the translations of those permission names.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Ask to speak in this stage. Members with the \"Manage channel\", \"Mute members\" and \"Move members\" permissions are stage moderators and decide who becomes a speaker."
-msgstr "Demanar la paraula en aquest escenari. Els membres amb els permisos «Gestionar el canal», «Silenciar membres» i «Moure membres» són moderadors de l'escenari i decideixen qui puja a l'escenari."
+msgid "Ask to speak in this stage. Stage moderators decide who becomes a speaker. Members with \"Moderate stage\", or with \"Manage channel\", \"Mute members\" and \"Move members\" together, are stage moderators."
+msgstr "Demanar la paraula en aquest escenari. Els moderadors de l'escenari decideixen qui puja a l'escenari. Són moderadors de l'escenari els membres amb el permís «Moderar l'escenari», o amb els permisos «Gestionar el canal», «Silenciar membres» i «Moure membres» alhora."
 
 #. Detail next to an uploaded theme asset in the completion list of the quick CSS editor.
 #: src/features/theme_settings/editor/CssCompletions.ts
@@ -12089,8 +12084,10 @@ msgstr "No s'ha pogut actualitzar l'excepció a la supressió de mencions"
 msgid "Couldn't update passkey two-factor authentication"
 msgstr "No s'ha pogut actualitzar l'autenticació en dos passos amb clau d'accés"
 
+#. Error modal title shown when adding or removing a role on a community member fails.
 #. Error modal title shown when saving role changes fails.
 #: src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx
+#: src/features/member/commands/GuildMemberCommands.ts
 msgid "Couldn't update roles"
 msgstr "No s'han pogut actualitzar els rols"
 
@@ -16473,28 +16470,11 @@ msgstr "No s'ha pogut mostrar el LaTeX: {errorAsErrorMessageI18nMsgUnknownError}
 
 #. Keyboard key label for canceling a mass-mention warning.
 #. Keyboard shortcut keycap label for Escape. Keep the abbreviation compact.
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/MentionEveryonePopout.tsx
 #: src/features/input/utils/KeybindUtils.ts
 #: src/features/ui/keybind_hint/KeybindHint.tsx
-#: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "Esc"
 msgstr "Esc"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Escape"
-msgstr "Esc"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Escape key"
-msgstr "Tecla Esc"
-
-#. Settings search entry label. Names the settings search entry in the settings UI.
-#: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Escape key exits keyboard mode"
-msgstr "La tecla Esc surt del mode de teclat"
 
 #: src/features/channel/components/EditingMessageInput.tsx
 msgid "Escape to <0><1>cancel</1></0>"
@@ -16635,11 +16615,6 @@ msgstr "Surt"
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Exit fullscreen"
 msgstr "Surt de la pantalla completa"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
-msgid "Exit keyboard mode"
-msgstr "Surt del mode de teclat"
 
 #. Tooltip / aria label on the picture-in-picture toggle in the media player (currently in PiP).
 #: src/features/voice/components/media_player/components/MediaPipButton.tsx
@@ -19311,6 +19286,16 @@ msgstr "Agrupació"
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedVideoControls.tsx
 msgid "H.265 (requires opt-in)"
 msgstr "H.265 (cal activar-lo)"
+
+#. Toast shown right after a stage listener raises their hand while a stage moderator is in the stage.
+#: src/features/voice/commands/StageCommands.ts
+msgid "Hand raised. A stage moderator can invite you to speak."
+msgstr "Has aixecat la mà. Un moderador de l'escenari et pot convidar a parlar."
+
+#. Toast shown right after a stage listener raises their hand while nobody who can invite them to speak is in the stage.
+#: src/features/voice/commands/StageCommands.ts
+msgid "Hand raised. No stage moderator is here right now."
+msgstr "Has aixecat la mà. Ara mateix no hi ha cap moderador de l'escenari."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the connection add connection modal.
@@ -22243,6 +22228,16 @@ msgstr "Permet que {productName} llegeixi el teclat directament. El sistema ja h
 msgid "Lets custom CSS reveal transparent window regions after restarting the desktop app."
 msgstr "Permet que el CSS personalitzat mostri zones transparents de la finestra després de reiniciar l'aplicació d'escriptori."
 
+#. Permission description in the role/permission editor for the Moderate stage permission at community scope.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels."
+msgstr "Permet que els membres convidin persones a pujar a l'escenari, tornin els oradors als oients, canviïn el tema i iniciïn o finalitzin l'escenari als canals d'escenari. No els permet editar ni suprimir canals."
+
+#. Permission description in the channel-scoped permissions editor for the Moderate stage permission.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel."
+msgstr "Permet que els membres convidin persones a pujar a aquest escenari, tornin els oradors als oients, canviïn el tema i iniciïn o finalitzin aquest escenari. No els permet editar ni suprimir el canal."
+
 #. Description under the Announcement channel switch in channel settings. Turning it on converts a text channel into an announcement channel. Publishing a message sends a copy of it to every channel in other communities that follows this one.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
 msgid "Lets other communities follow this channel and get copies of what you publish."
@@ -24295,6 +24290,11 @@ msgstr "Fluxos de producte simulats"
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Mod"
 msgstr "Mod"
+
+#. Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Moderate stage"
+msgstr "Moderar l'escenari"
 
 #. Permission category for moderation actions against members or messages.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -45340,6 +45340,11 @@ msgstr "Pots triar un tema fosc o clar i canviar els colors i el CSS ràpid a <0
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "You can pick up to {count} tags."
 msgstr "Pots triar fins a {count} etiquetes."
+
+#. Tooltip and toast for the hand button of a stage listener while nobody has started the stage yet. Hands can only be raised in a live stage.
+#: src/features/voice/utils/StageMessageDescriptors.ts
+msgid "You can raise your hand once the stage is live."
+msgstr "Podràs aixecar la mà quan l'escenari estigui en directe."
 
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "You can refund again after {cooldownEndsOn}. Contact support for billing issues."

@@ -163,6 +163,56 @@
 				}
 			}
 		},
+		"/auth/admin-access/revoke": {
+			"post": {
+				"operationId": "revoke_admin_access",
+				"tags": ["Auth"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"401": {
+						"description": "Unauthorized - Authentication is required or the token is invalid",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"403": {
+						"description": "Forbidden - You do not have permission to perform this action",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"summary": "Revoke admin access",
+				"description": "Signs the current user out of the admin panel and deletes the admin API keys they created, except keys the instance marks as service keys. Admin ACLs stay as they are. Logging out every other session does the same for users with admin ACLs.",
+				"security": [{"sessionToken": []}]
+			}
+		},
 		"/auth/authorize-ip": {
 			"post": {
 				"operationId": "authorize_ip_address",
@@ -7664,6 +7714,51 @@
 				]
 			}
 		},
+		"/donations/cancel": {
+			"post": {
+				"operationId": "cancel_donation_with_link",
+				"tags": ["Donations"],
+				"responses": {
+					"204": {"description": "No Content"},
+					"400": {
+						"description": "Bad Request - The request was malformed or contained invalid data",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					},
+					"429": {
+						"description": "Too Many Requests - You are being rate limited",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ThrottledError"}}},
+						"headers": {
+							"Retry-After": {
+								"description": "Number of seconds to wait before retrying (only on 429)",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Limit": {
+								"description": "The number of requests that can be made in the current window",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Remaining": {
+								"description": "The number of remaining requests that can be made",
+								"schema": {"type": "integer"}
+							},
+							"X-RateLimit-Reset": {
+								"description": "Unix timestamp when the rate limit resets",
+								"schema": {"type": "integer"}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal Server Error - An unexpected error occurred",
+						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+					}
+				},
+				"summary": "Cancel a recurring donation with a receipt link",
+				"description": "Checks the signed cancel link from a recurring donation receipt and sets the donation to end at the close of the current billing period. Opening a link for a donation that already ends changes nothing.",
+				"requestBody": {
+					"required": true,
+					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/DonationCancelRequest"}}}
+				}
+			}
+		},
 		"/donations/checkout": {
 			"post": {
 				"operationId": "create_donation_checkout",
@@ -11883,7 +11978,7 @@
 					}
 				},
 				"summary": "Update current user voice state",
-				"description": "Raise or lower a hand, accept or decline an invite to speak, or move yourself between the audience and the speakers of a stage you are in. With MUTE_MEMBERS, suppress=false puts you on the stage. Without it, suppress=false accepts an open invite. A request_to_speak_timestamp needs REQUEST_TO_SPEAK.",
+				"description": "Raise or lower a hand, accept or decline an invite to speak, or move yourself between the audience and the speakers of a stage you are in. With MUTE_MEMBERS or MODERATE_STAGE, suppress=false puts you on the stage. Without either, suppress=false accepts an open invite. A request_to_speak_timestamp needs REQUEST_TO_SPEAK.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"parameters": [
 					{
@@ -12013,7 +12108,7 @@
 					}
 				},
 				"summary": "Update user voice state",
-				"description": "Invite a member of the audience to speak, make a bot a speaker, or move a speaker to the audience. An invite works with or without a raised hand, and the member becomes a speaker only after they accept it. suppress=true on a raised hand dismisses the request. Needs MUTE_MEMBERS on the stage.",
+				"description": "Invite a member of the audience to speak, make a bot a speaker, or move a speaker to the audience. An invite works with or without a raised hand, and the member becomes a speaker only after they accept it. suppress=true on a raised hand dismisses the request. Needs MUTE_MEMBERS or MODERATE_STAGE on the stage.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"parameters": [
 					{
@@ -17104,7 +17199,7 @@
 					}
 				},
 				"summary": "Start a stage",
-				"description": "Start a stage in a stage channel. Needs MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS on the channel. send_start_notification also needs MENTION_EVERYONE. Fires STAGE_INSTANCE_CREATE and supports X-Audit-Log-Reason.",
+				"description": "Start a stage in a stage channel. Needs MODERATE_STAGE, or MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS together, on the channel. send_start_notification also needs MENTION_EVERYONE. Fires STAGE_INSTANCE_CREATE and supports X-Audit-Log-Reason.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"requestBody": {
 					"required": true,
@@ -17221,7 +17316,7 @@
 					}
 				},
 				"summary": "Update a stage",
-				"description": "Change the topic of a live stage. Needs MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS on the channel. Fires STAGE_INSTANCE_UPDATE and supports X-Audit-Log-Reason.",
+				"description": "Change the topic of a live stage. Needs MODERATE_STAGE, or MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS together, on the channel. Fires STAGE_INSTANCE_UPDATE and supports X-Audit-Log-Reason.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"parameters": [
 					{
@@ -17282,7 +17377,7 @@
 					}
 				},
 				"summary": "End a stage",
-				"description": "End a live stage. Speakers move to the audience and nobody is disconnected. With disconnect_all=true everyone in the stage is disconnected, which also needs MOVE_MEMBERS. Needs MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS on the channel. Fires STAGE_INSTANCE_DELETE and supports X-Audit-Log-Reason.",
+				"description": "End a live stage. Speakers move to the audience and nobody is disconnected. With disconnect_all=true everyone in the stage is disconnected. Needs MODERATE_STAGE, or MANAGE_CHANNELS, MUTE_MEMBERS and MOVE_MEMBERS together, on the channel. Fires STAGE_INSTANCE_DELETE and supports X-Audit-Log-Reason.",
 				"security": [{"botToken": []}, {"sessionToken": []}],
 				"parameters": [
 					{
@@ -17297,11 +17392,11 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"description": "Fluxer extension. Also disconnects everyone in the stage. Needs MOVE_MEMBERS",
+							"description": "Fluxer extension. Also disconnects everyone in the stage",
 							"default": "false",
 							"type": "string"
 						},
-						"description": "Fluxer extension. Also disconnects everyone in the stage. Needs MOVE_MEMBERS"
+						"description": "Fluxer extension. Also disconnects everyone in the stage"
 					}
 				]
 			}
@@ -26831,12 +26926,9 @@
 					}
 				},
 				"summary": "Report peer-to-peer connection outcomes",
-				"description": "Records how peer connections of a peer-to-peer voice call settled, one report for each remote peer. Fluxer adds the request address, its country and the client platform of the session.",
-				"security": [{"sessionToken": []}],
-				"requestBody": {
-					"required": true,
-					"content": {"application/json": {"schema": {"$ref": "#/components/schemas/VoiceP2pConnectionReportsRequest"}}}
-				}
+				"description": "Deprecated. Stores nothing. Returns 204 No Content.",
+				"deprecated": true,
+				"security": [{"sessionToken": []}]
 			}
 		},
 		"/webhooks/{webhook_id}": {
@@ -29219,123 +29311,6 @@
 				},
 				"required": ["id", "guild_id", "channel_id", "name", "type", "user"],
 				"additionalProperties": false
-			},
-			"VoiceP2pConnectionReportsRequest": {
-				"type": "object",
-				"properties": {
-					"reports": {
-						"minItems": 1,
-						"maxItems": 8,
-						"type": "array",
-						"items": {
-							"type": "object",
-							"properties": {
-								"channel_id": {
-									"description": "The voice channel or private channel of the call",
-									"$ref": "#/components/schemas/SnowflakeType"
-								},
-								"guild_id": {
-									"anyOf": [{"$ref": "#/components/schemas/SnowflakeType"}, {"type": "null"}],
-									"description": "The guild of the voice channel, null for a call"
-								},
-								"participant_count": {
-									"type": "integer",
-									"minimum": 2,
-									"maximum": 4,
-									"description": "Participants in the call when the peer connection settled"
-								},
-								"outcome": {
-									"description": "How the peer connection settled",
-									"x-enumNames": ["connected", "failed"],
-									"x-enumDescriptions": ["The peer connection reached connected", "The peer connection failed"],
-									"enum": ["connected", "failed"],
-									"type": "string"
-								},
-								"local_candidate_type": {
-									"anyOf": [
-										{
-											"description": "ICE candidate type of one end of the selected candidate pair",
-											"x-enumNames": ["host", "srflx", "prflx", "relay"],
-											"x-enumDescriptions": [
-												"A local interface address",
-												"A public address a STUN server reflected",
-												"A public address learned from a peer during checks",
-												"A relayed address"
-											],
-											"enum": ["host", "srflx", "prflx", "relay"],
-											"type": "string"
-										},
-										{"type": "null"}
-									],
-									"description": "Local candidate type, null without a selected pair"
-								},
-								"remote_candidate_type": {
-									"anyOf": [
-										{
-											"description": "ICE candidate type of one end of the selected candidate pair",
-											"x-enumNames": ["host", "srflx", "prflx", "relay"],
-											"x-enumDescriptions": [
-												"A local interface address",
-												"A public address a STUN server reflected",
-												"A public address learned from a peer during checks",
-												"A relayed address"
-											],
-											"enum": ["host", "srflx", "prflx", "relay"],
-											"type": "string"
-										},
-										{"type": "null"}
-									],
-									"description": "Remote candidate type, null without a selected pair"
-								},
-								"ip_family": {
-									"anyOf": [
-										{
-											"description": "Address family of the selected pair",
-											"x-enumNames": ["ipv4", "ipv6"],
-											"x-enumDescriptions": ["IPv4", "IPv6"],
-											"enum": ["ipv4", "ipv6"],
-											"type": "string"
-										},
-										{"type": "null"}
-									],
-									"description": "Address family of the selected pair, null without one"
-								},
-								"protocol": {
-									"anyOf": [
-										{
-											"description": "Transport protocol of the selected pair",
-											"x-enumNames": ["udp", "tcp"],
-											"x-enumDescriptions": ["UDP", "TCP"],
-											"enum": ["udp", "tcp"],
-											"type": "string"
-										},
-										{"type": "null"}
-									],
-									"description": "Transport protocol of the selected pair, null without one"
-								},
-								"setup_ms": {
-									"anyOf": [{"$ref": "#/components/schemas/Int32Type"}, {"type": "null"}],
-									"description": "Milliseconds from peer connection creation to first connected"
-								},
-								"ice_restarted": {"type": "boolean", "description": "Whether the peer connection ran an ICE restart"}
-							},
-							"required": [
-								"channel_id",
-								"guild_id",
-								"participant_count",
-								"outcome",
-								"local_candidate_type",
-								"remote_candidate_type",
-								"ip_family",
-								"protocol",
-								"setup_ms",
-								"ice_restarted"
-							]
-						},
-						"description": "One report for each remote peer that settled"
-					}
-				},
-				"required": ["reports"]
 			},
 			"UpdateVoiceNodeRequest": {
 				"type": "object",
@@ -36558,7 +36533,7 @@
 						"$ref": "#/components/schemas/SnowflakeType"
 					},
 					"suppress": {
-						"description": "Whether the user is in the audience. Setting false needs MUTE_MEMBERS",
+						"description": "Whether the user is in the audience. Setting false needs MUTE_MEMBERS or MODERATE_STAGE",
 						"type": "boolean"
 					},
 					"request_to_speak_timestamp": {
@@ -37893,11 +37868,11 @@
 				"type": "object",
 				"properties": {
 					"email": {
+						"description": "Donor email address. Required for a recurring donation. A one-time donation ignores it and Stripe Checkout asks for the email.",
 						"type": "string",
 						"maxLength": 254,
 						"format": "email",
-						"pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
-						"description": "Donor email address"
+						"pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
 					},
 					"amount_cents": {
 						"type": "integer",
@@ -37909,13 +37884,9 @@
 					"interval": {
 						"anyOf": [{"type": "string", "enum": ["month", "year"]}, {"type": "null"}],
 						"description": "Billing interval (null for one-time donation)"
-					},
-					"is_business": {
-						"description": "Whether the donation is from a business. When true, Stripe Checkout requires a billing address for tax invoicing. When false or omitted, billing address collection is left to Stripe.",
-						"type": "boolean"
 					}
 				},
-				"required": ["email", "amount_cents", "currency", "interval"]
+				"required": ["amount_cents", "currency", "interval"]
 			},
 			"DonationCheckoutResponse": {
 				"type": "object",
@@ -37924,6 +37895,18 @@
 				},
 				"required": ["url"],
 				"additionalProperties": false
+			},
+			"DonationCancelRequest": {
+				"type": "object",
+				"properties": {
+					"token": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 512,
+						"description": "Signed cancel link token from a recurring donation receipt"
+					}
+				},
+				"required": ["token"]
 			},
 			"DiscoveryChannelPreviewResponse": {
 				"type": "object",
@@ -44073,6 +44056,11 @@
 						"name": "VIEW_CHANNEL_MEMBERS",
 						"value": "18014398509481984",
 						"description": "Allows viewing the member list in a channel"
+					},
+					{
+						"name": "MODERATE_STAGE",
+						"value": "36028797018963968",
+						"description": "Allows inviting speakers, moving speakers to the audience, and starting, editing and ending stages"
 					}
 				]
 			},

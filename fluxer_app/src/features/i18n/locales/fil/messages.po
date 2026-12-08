@@ -4885,11 +4885,6 @@ msgstr "Payagan ang mikropono"
 msgid "Allow people to preview this community before joining"
 msgstr "Payagan ang mga tao na i-preview ang komunidad na ito bago sumali"
 
-#. Settings search entry description. One-line summary of what the settings search entry controls.
-#: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
-msgid "Allow pressing Escape to exit keyboard navigation mode"
-msgstr "Payagang pindutin ang Escape para lumabas sa keyboard navigation mode"
-
 #. Toggle label that allows role mentions in notifications.
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Allow role mentions"
@@ -5866,15 +5861,15 @@ msgstr "Magtanong kayo ng kahit ano tungkol sa susunod na update"
 msgid "Ask to go on stage"
 msgstr "Imbitahan sa stage"
 
-#. Permission description in the role/permission editor for the Request to Speak permission at community scope. The quoted names are the community-scope permission names, use the same translations as those permission names.
+#. Permission description in the role/permission editor for the Request to Speak permission at community scope. The quoted names "Moderate stage", "Manage channels", "Mute members" and "Move members" are community-scope permission names. Reuse the translations of those permission names.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Ask to speak in stage channels. Members with the \"Manage channels\", \"Mute members\" and \"Move members\" permissions are stage moderators and decide who becomes a speaker."
-msgstr "Humiling na makapagsalita sa mga stage channel. Ang mga miyembrong may pahintulot na \"Pamahalaan ang mga channel\", \"I-mute ang mga miyembro\" at \"Maglipat ng mga miyembro\" ay mga stage moderator, at sila ang nagpapasya kung sino ang aakyat sa stage."
+msgid "Ask to speak in stage channels. Stage moderators decide who becomes a speaker. Members with \"Moderate stage\", or with \"Manage channels\", \"Mute members\" and \"Move members\" together, are stage moderators."
+msgstr "Humiling na makapagsalita sa mga stage channel. Ang mga stage moderator ang nagpapasya kung sino ang aakyat sa stage. Stage moderator ang mga miyembrong may pahintulot na \"I-moderate ang stage\", o may lahat ng pahintulot na \"Pamahalaan ang mga channel\", \"I-mute ang mga miyembro\" at \"Maglipat ng mga miyembro\"."
 
-#. Permission description in the channel-scoped permissions editor for the Request to Speak permission. The quoted names are the channel-scope permission names, use the same translations as those permission names.
+#. Permission description in the channel-scoped permissions editor for the Request to Speak permission. The quoted names "Moderate stage", "Manage channel", "Mute members" and "Move members" are channel-scope permission names. Reuse the translations of those permission names.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "Ask to speak in this stage. Members with the \"Manage channel\", \"Mute members\" and \"Move members\" permissions are stage moderators and decide who becomes a speaker."
-msgstr "Humiling na makapagsalita sa stage na ito. Ang mga miyembrong may pahintulot na \"Pamahalaan ang channel\", \"I-mute ang mga miyembro\" at \"Maglipat ng mga miyembro\" ay mga stage moderator, at sila ang nagpapasya kung sino ang aakyat sa stage."
+msgid "Ask to speak in this stage. Stage moderators decide who becomes a speaker. Members with \"Moderate stage\", or with \"Manage channel\", \"Mute members\" and \"Move members\" together, are stage moderators."
+msgstr "Humiling na makapagsalita sa stage na ito. Ang mga stage moderator ang nagpapasya kung sino ang aakyat sa stage. Stage moderator ang mga miyembrong may pahintulot na \"I-moderate ang stage\", o may lahat ng pahintulot na \"Pamahalaan ang channel\", \"I-mute ang mga miyembro\" at \"Maglipat ng mga miyembro\"."
 
 #. Detail next to an uploaded theme asset in the completion list of the quick CSS editor.
 #: src/features/theme_settings/editor/CssCompletions.ts
@@ -12089,8 +12084,10 @@ msgstr "Hindi ma-update ang bypass sa mention suppression"
 msgid "Couldn't update passkey two-factor authentication"
 msgstr "Hindi ma-update ang two-factor authentication gamit ang passkey"
 
+#. Error modal title shown when adding or removing a role on a community member fails.
 #. Error modal title shown when saving role changes fails.
 #: src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx
+#: src/features/member/commands/GuildMemberCommands.ts
 msgid "Couldn't update roles"
 msgstr "Hindi ma-update ang mga role"
 
@@ -16473,28 +16470,11 @@ msgstr "Hindi ma-render ang LaTeX: {errorAsErrorMessageI18nMsgUnknownError}"
 
 #. Keyboard key label for canceling a mass-mention warning.
 #. Keyboard shortcut keycap label for Escape. Keep the abbreviation compact.
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/MentionEveryonePopout.tsx
 #: src/features/input/utils/KeybindUtils.ts
 #: src/features/ui/keybind_hint/KeybindHint.tsx
-#: src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts
 msgid "Esc"
 msgstr "Esc"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Escape"
-msgstr "Escape"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Escape key"
-msgstr "Escape key"
-
-#. Settings search entry label. Names the settings search entry in the settings UI.
-#: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Escape key exits keyboard mode"
-msgstr "Lumalabas sa keyboard mode ang Escape key"
 
 #: src/features/channel/components/EditingMessageInput.tsx
 msgid "Escape to <0><1>cancel</1></0>"
@@ -16635,11 +16615,6 @@ msgstr "Lumabas"
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Exit fullscreen"
 msgstr "Lumabas sa fullscreen"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
-msgid "Exit keyboard mode"
-msgstr "Lumabas sa keyboard mode"
 
 #. Tooltip / aria label on the picture-in-picture toggle in the media player (currently in PiP).
 #: src/features/voice/components/media_player/components/MediaPipButton.tsx
@@ -19311,6 +19286,16 @@ msgstr "Pagpapangkat"
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedVideoControls.tsx
 msgid "H.265 (requires opt-in)"
 msgstr "H.265 (kailangang i-on)"
+
+#. Toast shown right after a stage listener raises their hand while a stage moderator is in the stage.
+#: src/features/voice/commands/StageCommands.ts
+msgid "Hand raised. A stage moderator can invite you to speak."
+msgstr "Nakataas na ang kamay mo. Puwede kang imbitahan ng isang stage moderator na magsalita."
+
+#. Toast shown right after a stage listener raises their hand while nobody who can invite them to speak is in the stage.
+#: src/features/voice/commands/StageCommands.ts
+msgid "Hand raised. No stage moderator is here right now."
+msgstr "Nakataas na ang kamay mo. Walang stage moderator dito ngayon."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short label in the connection add connection modal.
@@ -22243,6 +22228,16 @@ msgstr "Hinahayaan ang {productName} na direktang basahin ang keyboard mo. Pinap
 msgid "Lets custom CSS reveal transparent window regions after restarting the desktop app."
 msgstr "Hinahayaan ang custom CSS na ipakita ang mga transparent na bahagi ng window pagkatapos i-restart ang desktop app."
 
+#. Permission description in the role/permission editor for the Moderate stage permission at community scope.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Lets members invite speakers, move speakers back to the audience, change the topic and start or end the stage in stage channels. Does not let them edit or delete channels."
+msgstr "Pinapayagan ang mga miyembro na mag-imbita ng mga speaker sa stage, ibalik ang mga speaker sa mga nakikinig, palitan ang paksa, at simulan o tapusin ang stage sa mga stage channel. Hindi sila nito pinapayagang mag-edit o mag-delete ng mga channel."
+
+#. Permission description in the channel-scoped permissions editor for the Moderate stage permission.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Lets members invite speakers, move speakers back to the audience, change the topic and start or end this stage. Does not let them edit or delete the channel."
+msgstr "Pinapayagan ang mga miyembro na mag-imbita ng mga speaker sa stage na ito, ibalik ang mga speaker sa mga nakikinig, palitan ang paksa, at simulan o tapusin ang stage na ito. Hindi sila nito pinapayagang mag-edit o mag-delete ng channel."
+
 #. Description under the Announcement channel switch in channel settings. Turning it on converts a text channel into an announcement channel. Publishing a message sends a copy of it to every channel in other communities that follows this one.
 #: src/features/channel/components/modals/channel_tabs/ChannelOverviewTab.tsx
 msgid "Lets other communities follow this channel and get copies of what you publish."
@@ -24295,6 +24290,11 @@ msgstr "Mga mock na product flow"
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Mod"
 msgstr "Mod"
+
+#. Permission name: makes a member a stage moderator, who decides who speaks in a stage channel and can start or end the stage. A stage channel is a voice channel where a few speakers talk and everyone else listens.
+#: src/features/permissions/utils/PermissionLabelDescriptors.ts
+msgid "Moderate stage"
+msgstr "I-moderate ang stage"
 
 #. Permission category for moderation actions against members or messages.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -45340,6 +45340,11 @@ msgstr "Puwede kang pumili ng madilim o maliwanag na tema at baguhin ang mga kul
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "You can pick up to {count} tags."
 msgstr "Puwede kang pumili ng hanggang {count} tag."
+
+#. Tooltip and toast for the hand button of a stage listener while nobody has started the stage yet. Hands can only be raised in a live stage.
+#: src/features/voice/utils/StageMessageDescriptors.ts
+msgid "You can raise your hand once the stage is live."
+msgstr "Puwede kang magtaas ng kamay kapag live na ang stage."
 
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "You can refund again after {cooldownEndsOn}. Contact support for billing issues."

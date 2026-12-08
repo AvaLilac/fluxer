@@ -25,6 +25,7 @@ import {
 import * as GuildMemberCommands from '@app/features/member/commands/GuildMemberCommands';
 import type {GuildMember} from '@app/features/member/models/GuildMember';
 import GuildMembers from '@app/features/member/state/GuildMembers';
+import MemberPendingEdits from '@app/features/member/state/MemberPendingEdits';
 import {BanMemberModal} from '@app/features/moderation/components/modals/BanMemberModal';
 import {KickMemberModal} from '@app/features/moderation/components/modals/KickMemberModal';
 import {RemoveTimeoutModal} from '@app/features/moderation/components/modals/RemoveTimeoutModal';
@@ -325,6 +326,8 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 	const currentConnectionVoiceState = currentConnectionId
 		? VoiceRuntime.getVoiceStateByConnectionId(currentConnectionId)
 		: null;
+	const deviceMicrophone = VoiceStateCommands.getSelfMicrophoneState(connectionId ?? null);
+	const currentMicrophone = VoiceStateCommands.getSelfMicrophoneState(currentConnectionId);
 	const showMyOwnScreenShare = VoiceSettings.showMyOwnScreenShare;
 	const showNonVideoParticipants = VoiceSettings.showNonVideoParticipants;
 	const pauseOwnScreenSharePreviewOnUnfocus = VoiceSettings.pauseOwnScreenSharePreviewOnUnfocus;
@@ -342,8 +345,8 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 		callId && participantIdentity ? CallMediaPrefs.isVideoDisabled(callId, participantIdentity) : false;
 	const pinnedParticipantIdentity = VoiceCallLayout.pinnedParticipantIdentity;
 	const pinnedParticipantSource = VoiceCallLayout.pinnedParticipantSource;
-	const memberMute = member?.mute ?? false;
-	const memberDeaf = member?.deaf ?? false;
+	const memberMute = MemberPendingEdits.value(guildId ?? '', user.id, 'mute', member?.mute ?? false);
+	const memberDeaf = MemberPendingEdits.value(guildId ?? '', user.id, 'deaf', member?.deaf ?? false);
 	const memberTimedOut = member?.isTimedOut() ?? false;
 	const directMessagesDisabled = RuntimeConfig.directMessagesDisabled;
 	const friendsDisabled = RuntimeConfig.friendsDisabled;
@@ -714,7 +717,6 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 			const useConnectionSpecificControls =
 				connectionId !== undefined && (isGroupedItem || connectionId !== VoiceRuntime.connectionId);
 			if (useConnectionSpecificControls) {
-				const isSelfMuted = VoiceStateCommands.getSelfMuteForConnection(connectionId);
 				const isSelfDeafened = connectionVoiceState?.self_deaf ?? false;
 				const isCameraOn = connectionVoiceState?.self_video ?? false;
 				const isStreaming = connectionVoiceState?.self_stream ?? false;
@@ -723,7 +725,8 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 						<SelfMuteIcon size={16} data-flx="ui.action-menu.items.voice-participant-menu-data.groups.self-mute-icon" />
 					),
 					label: i18n._(MUTE_DEVICE_DESCRIPTOR),
-					checked: isSelfMuted,
+					checked: deviceMicrophone.muted,
+					disabled: deviceMicrophone.locked,
 					onChange: () => {
 						VoiceStateCommands.toggleSelfMuteForConnection(connectionId);
 					},
@@ -773,7 +776,6 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 				}
 				if (isDeviceScopedMenu) advancedActions.push(createCopyDeviceIdAction(connectionId));
 			} else if (currentConnectionId && canUseCurrentConnectionAsRoot) {
-				const isSelfMuted = VoiceStateCommands.getCurrentSelfMute();
 				const isSelfDeafened = currentUserVoiceState?.self_deaf ?? false;
 				const isCameraOn = currentConnectionVoiceState?.self_video ?? false;
 				const isStreaming = currentConnectionVoiceState?.self_stream ?? false;
@@ -785,7 +787,8 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 						/>
 					),
 					label: i18n._(MUTE_MICROPHONE_DESCRIPTOR),
-					checked: isSelfMuted,
+					checked: currentMicrophone.muted,
+					disabled: currentMicrophone.locked,
 					onChange: () => {
 						VoiceStateCommands.toggleSelfMute(null);
 					},
@@ -1300,15 +1303,10 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 						),
 						label: i18n._(VOICE_COMMUNITY_MUTE_DESCRIPTOR),
 						checked: isGuildMuted,
-						onChange: async (checked: boolean) => {
-							try {
-								await GuildMemberCommands.update(guildId, user.id, {mute: checked});
-								if (checked) SoundCommands.playSound(SoundType.Mute);
-								else SoundCommands.playSound(SoundType.Unmute);
-							} catch (error) {
-								logger.error('Failed to update community mute:', error);
-								showVoiceMemberModerationFailedModal(error, VOICE_COMMUNITY_MUTE_DESCRIPTOR);
-							}
+						onChange: (checked: boolean) => {
+							GuildMemberCommands.setVoiceModeration(guildId, user.id, 'mute', checked);
+							if (checked) SoundCommands.playSound(SoundType.Mute);
+							else SoundCommands.playSound(SoundType.Unmute);
 						},
 					});
 				}
@@ -1322,15 +1320,10 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 						),
 						label: i18n._(VOICE_COMMUNITY_DEAFEN_DESCRIPTOR),
 						checked: isGuildDeafened,
-						onChange: async (checked: boolean) => {
-							try {
-								await GuildMemberCommands.update(guildId, user.id, {deaf: checked});
-								if (checked) SoundCommands.playSound(SoundType.Deaf);
-								else SoundCommands.playSound(SoundType.Undeaf);
-							} catch (error) {
-								logger.error('Failed to update community deafen:', error);
-								showVoiceMemberModerationFailedModal(error, VOICE_COMMUNITY_DEAFEN_DESCRIPTOR);
-							}
+						onChange: (checked: boolean) => {
+							GuildMemberCommands.setVoiceModeration(guildId, user.id, 'deaf', checked);
+							if (checked) SoundCommands.playSound(SoundType.Deaf);
+							else SoundCommands.playSound(SoundType.Undeaf);
 						},
 					});
 				}
@@ -1538,6 +1531,10 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 		isTargetInLocalVoiceRoom,
 		currentConnectionId,
 		currentConnectionVoiceState,
+		deviceMicrophone.muted,
+		deviceMicrophone.locked,
+		currentMicrophone.muted,
+		currentMicrophone.locked,
 		showMyOwnScreenShare,
 		showNonVideoParticipants,
 		pauseOwnScreenSharePreviewOnUnfocus,
