@@ -45,7 +45,7 @@ jobs:
       source_sha: ${{ steps.meta.outputs.source_sha }}
     steps:
       - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e9fe4098bad09cb42c3dec7187f15861fc
         with:
           ref: main
 
@@ -83,13 +83,13 @@ jobs:
       SOURCE_SHA: ${{ needs.meta.outputs.source_sha }}
     steps:
       - name: Checkout CI helpers
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e9fe4098bad09cb42c3dec7187f15861fc
         with:
           ref: ${{ needs.meta.outputs.source_sha }}
           path: _ci
 
       - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e9fe4098bad09cb42c3dec7187f15861fc
         with:
           ref: ${{ needs.meta.outputs.source_sha }}
           path: source
@@ -201,7 +201,7 @@ jobs:
       - meta
       - shared_assets
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -232,13 +232,13 @@ jobs:
 
     steps:
       - name: Checkout CI helpers
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e9fe4098bad09cb42c3dec7187f15861fc
         with:
           ref: ${{ needs.meta.outputs.source_sha }}
           path: _ci
 
       - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e9fe4098bad09cb42c3dec7187f15861fc
         with:
           ref: ${{ needs.meta.outputs.source_sha }}
           path: source
@@ -373,19 +373,6 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_electron_main
 
-      - name: Set up .NET SDK (Windows)
-        if: matrix.platform == 'windows'
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
-        with:
-          dotnet-version: "10.0.x"
-
-      - name: Install Velopack CLI
-        if: matrix.platform == 'windows'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step install_velopack_cli
-
       - name: Build Electron app (Windows)
         if: matrix.platform == 'windows'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
@@ -416,23 +403,6 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step create_portable_zip_windows
-
-      - name: Package Windows app with Velopack
-        if: matrix.platform == 'windows'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step package_app_windows_velopack
-
-      - name: Analyze Velopack nupkg for long paths
-        if: matrix.platform == 'windows'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        env:
-          MAX_WINDOWS_PATH_LEN: 260
-          PATH_HEADROOM: 10
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step analyse_velopack_paths
 
       - name: Download patched Electron distribution (Linux)
         if: matrix.platform == 'linux'
@@ -515,6 +485,18 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step stage_handoff
 
+      - name: Build Flatpak (Linux)
+        if: matrix.platform == 'linux'
+        env:
+          FLATPAK_BUILDER_IMAGE: docker.io/library/fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+        shell: bash
+        run: |
+          set -euo pipefail
+          tarball="$(find upload_staging -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+          test -n "$tarball"
+          source/fluxer_desktop/packaging/linux/flatpak-release-asset.sh \
+            "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" upload_staging
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -523,50 +505,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
-
-  linux_flatpak:
-    name: Build Flatpak (x86_64)
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
-    needs:
-      - meta
-      - build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    permissions:
-      actions: read
-      contents: read
-    env:
-      BUILD_VERSION: ${{ needs.meta.outputs.version }}
-      PUB_DATE: ${{ needs.meta.outputs.pub_date }}
-      FLATPAK_BUILDER_IMAGE: docker.io/library/fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
-    steps:
-      - name: Checkout packaging
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ needs.meta.outputs.source_sha }}
-          sparse-checkout: fluxer_desktop/packaging
-
-      - name: Download Linux build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          path: artifacts
-          pattern: fluxer-desktop-${{ needs.meta.outputs.build_channel }}-linux-x64
-
-      - name: Build the Flatpak repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          tarball="$(find "artifacts/fluxer-desktop-${BUILD_CHANNEL}-linux-x64" -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
-          test -n "${tarball}"
-          fluxer_desktop/packaging/linux/flatpak-release-asset.sh \
-            "${BUILD_CHANNEL}" "${BUILD_VERSION}" "${PUB_DATE}" "x86_64" "${tarball}" linux_repos
-
-      - name: Upload Flatpak repository artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: fluxer-flatpak-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-x86_64
-          path: linux_repos
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-
