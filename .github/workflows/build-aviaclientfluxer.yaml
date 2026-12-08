@@ -475,7 +475,7 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step stage_handoff
 
-      - name: Build Flatpak repository (Linux)
+      - name: Build Flatpak bundle (Linux)
         if: matrix.platform == 'linux'
         shell: bash
         run: |
@@ -488,14 +488,41 @@ jobs:
             find "$GITHUB_WORKSPACE" -maxdepth 3 -type f -print
             exit 1
           fi
+          case "$BUILD_CHANNEL" in
+            canary)
+              app_id="app.fluxer.FluxerCanary"
+              product="Fluxer-Canary"
+              ;;
+            stable)
+              app_id="app.fluxer.Fluxer"
+              product="Fluxer"
+              ;;
+            *)
+              echo "Unsupported Flatpak channel: $BUILD_CHANNEL"
+              exit 1
+              ;;
+          esac
           mkdir -p "$GITHUB_WORKSPACE/linux_repos"
           (
             cd "$desktop_dir"
             ./packaging/linux/flatpak-release-asset.sh \
               "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" "$GITHUB_WORKSPACE/linux_repos"
           )
-          mkdir -p "$staging/flatpak"
-          cp -a "$GITHUB_WORKSPACE/linux_repos/." "$staging/flatpak/"
+          repo="$desktop_dir/flatpak_build/repo"
+          if [ ! -d "$repo/objects" ]; then
+            echo "Flatpak OSTree repository was not created at $repo."
+            exit 1
+          fi
+          bundle="$staging/${product}-${BUILD_VERSION}-flatpak-x86_64.flatpak"
+          docker run --rm \
+            --volume "$repo:/repo:ro" \
+            --volume "$staging:/out" \
+            --env "APP_ID=$app_id" \
+            --env "BUNDLE_NAME=$(basename "$bundle")" \
+            "$FLATPAK_BUILDER_IMAGE" \
+            sh -ec 'dnf install -y --setopt=install_weak_deps=False flatpak && flatpak build-bundle --arch=x86_64 /repo "/out/$BUNDLE_NAME" "$APP_ID" stable'
+          test -s "$bundle"
+          echo "Created Flatpak bundle: $bundle"
 
       - name: Prepare Windows portable artifact
         if: matrix.platform == 'windows'
