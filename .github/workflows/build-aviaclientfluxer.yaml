@@ -201,7 +201,7 @@ jobs:
       - meta
       - shared_assets
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -229,6 +229,7 @@ jobs:
       PLATFORM: ${{ matrix.platform }}
       ARCH: ${{ matrix.arch }}
       ELECTRON_ARCH: ${{ matrix.arch }}
+      FLATPAK_BUILDER_IMAGE: docker.io/library/fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
 
     steps:
       - name: Checkout CI helpers
@@ -449,12 +450,6 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step verify_bundled_renderer_linux
 
-      - name: Prepare artifacts (Windows)
-        if: runner.os == 'Windows'
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step prepare_artifacts_windows
-
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: >-
@@ -473,88 +468,75 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step generate_checksums_unix
 
-      - name: Generate SHA256 checksums (Windows)
-        if: runner.os == 'Windows'
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step generate_checksums_windows
-
-      - name: Stage build artifacts
+      - name: Stage Linux build artifacts
+        if: matrix.platform == 'linux'
         id: handoff
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step stage_handoff
 
-      - name: Upload Linux build for Flatpak packaging
+      - name: Build Flatpak repository (Linux)
+        if: matrix.platform == 'linux'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          tarball="$(find upload_staging -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+          if [ -z "$tarball" ]; then
+            echo "Linux release tarball was not found in upload_staging."
+            find upload_staging -maxdepth 2 -type f -print
+            exit 1
+          fi
+          ./packaging/linux/flatpak-release-asset.sh \
+            "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" linux_repos
+          mkdir -p upload_staging/flatpak
+          cp -a linux_repos/. upload_staging/flatpak/
+
+      - name: Prepare Windows portable artifact
+        if: matrix.platform == 'windows'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dist = Join-Path (Get-Location) "dist-electron"
+          $staging = Join-Path (Get-Location) "upload_staging"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+
+          $zip = Get-ChildItem -Path $dist -Filter "*.zip" -File -Recurse |
+            Where-Object { $_.Name -match "portable" } |
+            Select-Object -First 1
+
+          if (-not $zip) {
+            $zip = Get-ChildItem -Path $dist -Filter "*.zip" -File -Recurse |
+              Select-Object -First 1
+          }
+
+          if (-not $zip) {
+            throw "The Windows portable ZIP was not found in dist-electron."
+          }
+
+          $destination = Join-Path $staging $zip.Name
+          Copy-Item -LiteralPath $zip.FullName -Destination $destination -Force
+
+          $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$destination.sha256" -Value "$hash  $($zip.Name)" -NoNewline
+
+      - name: Upload Linux build with Flatpak
         if: matrix.platform == 'linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: linux-build-intermediate-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}
-          path: upload_staging
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-
-      - name: Upload Windows build artifacts
-        if: matrix.platform == 'windows'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
           name: ${{ steps.handoff.outputs.artifact_name }}
-          path: upload_staging
+          path: ${{ env.WORKDIR }}/fluxer_desktop/upload_staging
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
 
-  linux_flatpak:
-    name: Build Flatpak and package Linux artifacts
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
-    needs:
-      - meta
-      - build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    permissions:
-      actions: read
-      contents: read
-    env:
-      BUILD_CHANNEL: ${{ needs.meta.outputs.build_channel }}
-      BUILD_VERSION: ${{ needs.meta.outputs.version }}
-      PUB_DATE: ${{ needs.meta.outputs.pub_date }}
-      FLATPAK_BUILDER_IMAGE: docker.io/library/fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
-    steps:
-      - name: Checkout packaging
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: ${{ needs.meta.outputs.source_sha }}
-          sparse-checkout: fluxer_desktop/packaging
-
-      - name: Download Linux build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: linux-build-intermediate-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}
-          path: linux_artifacts
-
-      - name: Build the Flatpak repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          tarball="$(find linux_artifacts -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
-          test -n "${tarball}"
-          fluxer_desktop/packaging/linux/flatpak-release-asset.sh \
-            "${BUILD_CHANNEL}" "${BUILD_VERSION}" "${PUB_DATE}" "x86_64" "${tarball}" linux_repos
-
-      - name: Add Flatpak repository to Linux artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p linux_artifacts/flatpak
-          cp -a linux_repos/. linux_artifacts/flatpak/
-
-      - name: Upload combined Linux and Flatpak artifact
+      - name: Upload Windows portable build
+        if: matrix.platform == 'windows'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: fluxer-desktop-${{ needs.meta.outputs.build_channel }}-linux-x64
-          path: linux_artifacts
+          name: fluxer-desktop-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-windows-x64
+          path: ${{ env.WORKDIR }}/fluxer_desktop/upload_staging
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
