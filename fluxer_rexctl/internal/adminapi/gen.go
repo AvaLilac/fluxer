@@ -1572,7 +1572,10 @@ type AccountsConfigSchema struct {
 		// WarningLeadDays Days between the warning email and the deletion
 		WarningLeadDays int `json:"warning_lead_days"`
 	} `json:"inactivity_deletion"`
-	InteractionTier         InteractionTierModeSchema `json:"interaction_tier"`
+	InteractionTier InteractionTierModeSchema `json:"interaction_tier"`
+
+	// MinimumAge Lowest age to have an account in any region. Regions with a higher minimum keep theirs
+	MinimumAge              int `json:"minimum_age"`
 	UnclaimedAccountCleanup struct {
 		// InactiveDays Days without use before such an account is deleted
 		InactiveDays int `json:"inactive_days"`
@@ -1610,7 +1613,10 @@ type AccountsConfigUpdateRequest struct {
 		// WarningLeadDays Days between the warning email and the deletion
 		WarningLeadDays *int `json:"warning_lead_days,omitempty"`
 	} `json:"inactivity_deletion,omitempty"`
-	InteractionTier         *InteractionTierModeSchema `json:"interaction_tier,omitempty"`
+	InteractionTier *InteractionTierModeSchema `json:"interaction_tier,omitempty"`
+
+	// MinimumAge Lowest age to have an account in any region. Regions with a higher minimum keep theirs
+	MinimumAge              *int `json:"minimum_age,omitempty"`
 	UnclaimedAccountCleanup *struct {
 		// InactiveDays Days without use before such an account is deleted
 		InactiveDays *int `json:"inactive_days,omitempty"`
@@ -3244,8 +3250,8 @@ type ListUserSessionsResponse struct {
 		// ApproxLastUsedAt ISO timestamp of the session last usage (approximate)
 		ApproxLastUsedAt string `json:"approx_last_used_at"`
 
-		// ClientIp Client IP address
-		ClientIp string `json:"client_ip"`
+		// ClientIp Client IP address, or null once it was cleared after the session went unused
+		ClientIp *string `json:"client_ip"`
 
 		// ClientIpReverse Reverse DNS hostname for the client IP (PTR), if available
 		ClientIpReverse *string `json:"client_ip_reverse"`

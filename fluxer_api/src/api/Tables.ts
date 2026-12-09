@@ -11,6 +11,8 @@ import {
 	type AdminAuditLogRow,
 	BANNED_AVATAR_HASH_COLUMNS,
 	BANNED_EMAIL_COLUMNS,
+	BANNED_EMAIL_HASH_COLUMNS,
+	BANNED_EMAIL_HASH_TTL_SECONDS,
 	BANNED_FILE_SHA_COLUMNS,
 	BANNED_IP_COLUMNS,
 	BANNED_PHRASE_COLUMNS,
@@ -18,6 +20,7 @@ import {
 	BANNED_URL_COLUMNS,
 	BANNED_URL_DOMAIN_COLUMNS,
 	type BannedAvatarHashRow,
+	type BannedEmailHashRow,
 	type BannedEmailRow,
 	type BannedFileShaRow,
 	type BannedIpRow,
@@ -156,9 +159,11 @@ import {
 } from '@app/api/database/types/GuildDiscoveryTypes';
 import {
 	GUILD_AUDIT_LOG_COLUMNS,
-	GUILD_BAN_BY_EMAIL_COLUMNS,
+	GUILD_BAN_BY_EMAIL_HASH_COLUMNS,
 	GUILD_BAN_BY_USER_ID_COLUMNS,
 	GUILD_BAN_COLUMNS,
+	GUILD_BAN_IP_COLUMNS,
+	GUILD_BAN_IP_TTL_SECONDS,
 	GUILD_COLUMNS,
 	GUILD_EMOJI_BY_EMOJI_ID_COLUMNS,
 	GUILD_EMOJI_COLUMNS,
@@ -169,8 +174,9 @@ import {
 	GUILD_STICKER_BY_STICKER_ID_COLUMNS,
 	GUILD_STICKER_COLUMNS,
 	type GuildAuditLogRow,
-	type GuildBanByEmailRow,
+	type GuildBanByEmailHashRow,
 	type GuildBanByUserIdRow,
+	type GuildBanIpRow,
 	type GuildBanRow,
 	type GuildEmojiRow,
 	type GuildMemberByUserIdRow,
@@ -457,6 +463,7 @@ export const UserContactChangeLogs = defineTable<UserContactChangeLogRow, 'user_
 	name: 'user_contact_change_logs',
 	columns: USER_CONTACT_CHANGE_LOG_COLUMNS,
 	primaryKey: ['user_id', 'event_id'],
+	defaultTtlSeconds: seconds('90 days'),
 });
 export const UserConnections = defineTable<UserConnectionStorageRow, 'user_id' | 'connection_type' | 'connection_id'>({
 	name: 'user_connections',
@@ -509,11 +516,18 @@ export const GuildBans = defineTable<GuildBanRow, 'guild_id' | 'user_id'>({
 	columns: GUILD_BAN_COLUMNS,
 	primaryKey: ['guild_id', 'user_id'],
 });
-export const GuildBansByEmail = defineTable<GuildBanByEmailRow, 'guild_id' | 'email'>({
-	name: 'guild_bans_by_email',
-	columns: GUILD_BAN_BY_EMAIL_COLUMNS,
-	primaryKey: ['guild_id', 'email'],
-	partitionKey: ['guild_id', 'email'],
+export const GuildBansByEmailHash = defineTable<GuildBanByEmailHashRow, 'guild_id' | 'email_hash'>({
+	name: 'guild_bans_by_email_hash',
+	columns: GUILD_BAN_BY_EMAIL_HASH_COLUMNS,
+	primaryKey: ['guild_id', 'email_hash'],
+	partitionKey: ['guild_id', 'email_hash'],
+});
+export const GuildBanIps = defineTable<GuildBanIpRow, 'guild_id' | 'user_id', 'guild_id'>({
+	name: 'guild_ban_ips',
+	columns: GUILD_BAN_IP_COLUMNS,
+	primaryKey: ['guild_id', 'user_id'],
+	partitionKey: ['guild_id'],
+	defaultTtlSeconds: GUILD_BAN_IP_TTL_SECONDS,
 });
 export const GuildBansByUserId = defineTable<GuildBanByUserIdRow, 'user_id' | 'guild_id'>({
 	name: 'guild_bans_by_user_id',
@@ -1060,6 +1074,12 @@ export const BannedEmails = defineTable<BannedEmailRow, 'email_lower'>({
 	name: 'banned_emails',
 	columns: BANNED_EMAIL_COLUMNS,
 	primaryKey: ['email_lower'],
+});
+export const BannedEmailHashes = defineTable<BannedEmailHashRow, 'email_hash'>({
+	name: 'banned_email_hashes',
+	columns: BANNED_EMAIL_HASH_COLUMNS,
+	primaryKey: ['email_hash'],
+	defaultTtlSeconds: BANNED_EMAIL_HASH_TTL_SECONDS,
 });
 export const BlocklistEntries = defineTable<BlocklistEntryRow, 'list_type' | 'value' | 'source', 'list_type'>({
 	name: 'blocklist_entries',

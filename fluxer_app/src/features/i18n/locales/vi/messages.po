@@ -13263,6 +13263,12 @@ msgstr "ID quyết định: {decisionId}"
 msgid "Decline"
 msgstr "Từ chối"
 
+#. Button label for declining an incoming direct call. The caller stops ringing you and the call goes on without you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgctxt "incoming-call-action"
+msgid "Decline"
+msgstr "Từ chối"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Decline the incoming call"
@@ -20356,13 +20362,13 @@ msgstr "Ảnh và video trong kênh 18+ hiển thị không làm mờ"
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
-msgstr "Ảnh và video trong kênh 18+ ban đầu sẽ bị làm mờ. Hãy nhấp vào một ảnh hoặc video để hiển thị. Nếu Apple hoặc Google đã biết bạn là người lớn, bạn có thể chia sẻ thông tin này một lần trong phần cài đặt của ứng dụng Fluxer cho iPhone, iPad hoặc Android để xem ảnh và video mà không bị làm mờ."
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older."
+msgstr "Ảnh và video trong kênh 18+ ban đầu sẽ bị làm mờ, và bạn có thể nhấp hoặc chạm vào bất kỳ ảnh hay video nào để hiển thị. Để bỏ qua lớp làm mờ, hãy chia sẻ một lần độ tuổi trong tài khoản Apple hoặc Google của bạn trong phần cài đặt của ứng dụng Fluxer cho iPhone, iPad hoặc Android. Cách này có hiệu lực khi độ tuổi đó từ 18 trở lên."
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
-msgstr "Ảnh và video trong kênh 18+ ban đầu sẽ bị làm mờ. Hãy nhấp vào một ảnh hoặc video để hiển thị. Nếu Apple hoặc Google đã biết bạn là người lớn, bạn có thể chia sẻ thông tin này một lần trong phần cài đặt của ứng dụng Fluxer cho iPhone, iPad hoặc Android để xem ảnh và video mà không bị làm mờ. <0>Tìm hiểu thêm</0>"
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older. <0>Learn more</0>"
+msgstr "Ảnh và video trong kênh 18+ ban đầu sẽ bị làm mờ, và bạn có thể nhấp hoặc chạm vào bất kỳ ảnh hay video nào để hiển thị. Để bỏ qua lớp làm mờ, hãy chia sẻ một lần độ tuổi trong tài khoản Apple hoặc Google của bạn trong phần cài đặt của ứng dụng Fluxer cho iPhone, iPad hoặc Android. Cách này có hiệu lực khi độ tuổi đó từ 18 trở lên. <0>Tìm hiểu thêm</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20628,6 +20634,11 @@ msgstr "Đã gồm thuế, thanh toán một lần."
 msgid "Incoming call"
 msgstr "Cuộc gọi đến"
 
+#. Screen reader announcement and dialog label when a call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming call from {name}"
+msgstr "Cuộc gọi đến từ {name}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -20672,6 +20683,16 @@ msgstr "Lời mời kết bạn đến"
 #: src/features/relationship/components/modals/AddFriendSheet.tsx
 msgid "Incoming friend requests ({requestCount})"
 msgstr "Lời mời kết bạn đến ({requestCount})"
+
+#. Status line under the caller name while a DM or group DM video call is ringing for you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call"
+msgstr "Cuộc gọi video đến"
+
+#. Screen reader announcement and dialog label when a video call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call from {name}"
+msgstr "Cuộc gọi video đến từ {name}"
 
 #. Error under the password field when confirming identity on an instance where people sign in with a username.
 #: src/features/auth/components/modals/SudoVerificationModal.tsx
@@ -30511,11 +30532,6 @@ msgctxt "code-editor"
 msgid "Regular expression"
 msgstr "Biểu thức chính quy"
 
-#. Button label for rejecting an incoming direct call.
-#: src/features/voice/utils/VoiceMessageDescriptors.ts
-msgid "Reject"
-msgstr "Từ chối"
-
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Rejected"
@@ -39331,6 +39347,8 @@ msgid "This image was not saved. Press \"Continue\" to try again."
 msgstr "Ảnh này đã không được lưu. Nhấn \"Tiếp tục\" để thử lại."
 
 #. Desktop updater modal body for managed package builds such as Flatpak. productName is the app name.
+#. Native desktop dialog headline after a manual update check on an install that a package manager such as Flatpak, Snap, deb, rpm or pacman updates. productName is the app name.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/updater/commands/UpdaterModalCommands.tsx
 msgid "This install is managed by your system. Update {productName} from your software center or package manager."
 msgstr "Bản cài đặt này do hệ thống của bạn quản lý. Hãy cập nhật {productName} từ trung tâm phần mềm hoặc trình quản lý gói của bạn."

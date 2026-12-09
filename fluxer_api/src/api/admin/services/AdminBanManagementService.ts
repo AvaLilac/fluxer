@@ -7,6 +7,7 @@ import {
 	type SourceBlocklistType,
 	STAFF_BLOCKLIST_SOURCE,
 } from '@app/api/admin/AdminRepository';
+import {emailBanAuditMetadata} from '@app/api/admin/BannedEmailHash';
 import type {AdminAuditService} from '@app/api/admin/services/AdminAuditService';
 import {createUserID, type UserID} from '@app/api/BrandedTypes';
 import {isIpBanExempt} from '@app/api/ban/IpBanExemptions';
@@ -52,7 +53,12 @@ import {NotFoundError} from '@fluxer/errors/src/domains/core/NotFoundError';
 import {ResourceLockedError} from '@fluxer/errors/src/domains/core/ResourceLockedError';
 import {IpBanLinkedToDecisionError} from '@fluxer/errors/src/domains/moderation/IpBanLinkedToDecisionError';
 import type {AdminBlocklistListType} from '@fluxer/schema/src/domains/admin/AdminBlocklistSchemas';
-import {BanEmailRequest, BanIpRequest, TrustedEmailDomainType} from '@fluxer/schema/src/domains/admin/AdminSchemas';
+import {
+	BanEmailRequest,
+	BanIpRequest,
+	IP_BAN_MAX_HOURS,
+	TrustedEmailDomainType,
+} from '@fluxer/schema/src/domains/admin/AdminSchemas';
 import type {ZodType} from 'zod';
 
 interface AdminBanManagementServiceDeps {
@@ -213,18 +219,16 @@ export class AdminBanManagementService {
 				message: 'This IP address is on the instance exemption list',
 			});
 		}
-		const durationHours = data.duration_hours ?? 0;
-		const metadata = new Map([['ip', data.ip]]);
+		const durationHours = Math.min(data.duration_hours || IP_BAN_MAX_HOURS, IP_BAN_MAX_HOURS);
+		const ttlSeconds = durationHours * 3600;
+		const metadata = new Map([
+			['ip', data.ip],
+			['duration_hours', durationHours.toString()],
+			['expires_at', new Date(Date.now() + ttlSeconds * 1000).toISOString()],
+		]);
 		await this.withBlocklistWriteLock('ip', async () => {
 			await this.assertIpBanNotLinked(data.ip);
-			if (durationHours > 0) {
-				const ttlSeconds = durationHours * 3600;
-				await adminRepository.banIp(data.ip, ttlSeconds);
-				metadata.set('duration_hours', durationHours.toString());
-				metadata.set('expires_at', new Date(Date.now() + ttlSeconds * 1000).toISOString());
-			} else {
-				await adminRepository.banIp(data.ip);
-			}
+			await adminRepository.banIp(data.ip, ttlSeconds);
 		});
 		await this.refreshIpBans();
 		await this.deps.auditService.createAuditLog({
@@ -478,7 +482,7 @@ export class AdminBanManagementService {
 			targetType: 'email',
 			action: 'ban_email',
 			auditLogReason,
-			metadata: new Map([['email', data.email]]),
+			metadata: emailBanAuditMetadata(data.email),
 		});
 	}
 
@@ -497,16 +501,17 @@ export class AdminBanManagementService {
 			targetType: 'email',
 			action: 'unban_email',
 			auditLogReason,
-			metadata: new Map([['email', data.email]]),
+			metadata: emailBanAuditMetadata(data.email),
 		});
 	}
 
-	async checkEmailBan(data: {email: string}): Promise<{
-		banned: boolean;
-	}> {
+	async checkEmailBan(data: {email: string}): Promise<{banned: boolean; expires_at?: string | null}> {
 		const {adminRepository} = this.deps;
-		const banned = await adminRepository.isEmailBanned(data.email);
-		return {banned};
+		const hashed = await adminRepository.findHashedEmailBan(data.email);
+		if (hashed) {
+			return {banned: true, expires_at: toIsoOrNull(hashed.expires_at)};
+		}
+		return {banned: await adminRepository.isEmailBanned(data.email)};
 	}
 
 	async addTrustedEmailDomain(data: {domain: string}, adminUserId: UserID, auditLogReason: string | null) {

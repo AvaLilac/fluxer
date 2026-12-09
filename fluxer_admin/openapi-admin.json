@@ -9513,7 +9513,7 @@
 					}
 				},
 				"summary": "Set user admin permissions",
-				"description": "Replace the admin ACL permissions granted to a user. Controls admin capabilities and panel access. The permissions accepted are the ones listed by GET /admin/acls. Creates audit log entry. Requires ACL_SET_USER permission.",
+				"description": "Replace the admin ACL permissions granted to a user. Controls admin capabilities and panel access. The permissions accepted are the ones listed by GET /admin/acls. Creates audit log entry. Requires ACL_SET_USER permission, every ACL the target account holds and every ACL in the new list.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -10597,7 +10597,7 @@
 					}
 				},
 				"summary": "Change user email",
-				"description": "Change user email address. New email must be valid and unique. Marks email as verified. Creates audit log entry. Requires USER_UPDATE_EMAIL permission.",
+				"description": "Change user email address. New email must be valid and unique. Marks email as verified. Creates audit log entry. Requires USER_UPDATE_EMAIL permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -10663,7 +10663,7 @@
 					}
 				},
 				"summary": "Verify user email",
-				"description": "Manually verify user email address without requiring confirmation link. Bypasses email verification requirement. Creates audit log entry. Requires USER_UPDATE_EMAIL permission.",
+				"description": "Manually verify user email address without requiring confirmation link. Bypasses email verification requirement. Creates audit log entry. Requires USER_UPDATE_EMAIL permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -11227,7 +11227,7 @@
 					}
 				},
 				"summary": "Disable user MFA",
-				"description": "Disable two-factor authentication for user account. Removes the authenticator app, passkey two-factor and backup codes. Passkeys stay for sign-in when the account has a password and are deleted when it has none. Creates audit log entry. Requires USER_UPDATE_MFA permission.",
+				"description": "Disable two-factor authentication for user account. Removes the authenticator app, passkey two-factor and backup codes. Passkeys stay for sign-in when the account has a password and are deleted when it has none. Creates audit log entry. Requires USER_UPDATE_MFA permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -12084,7 +12084,7 @@
 					}
 				},
 				"summary": "Send user password reset",
-				"description": "Send password reset email to user with reset link. User must use link within expiry window. Creates audit log entry. Requires USER_UPDATE_EMAIL permission. Fails with EMAIL_DELIVERY_OFF while the instance does not send email.",
+				"description": "Send password reset email to user with reset link. User must use link within expiry window. Creates audit log entry. Requires USER_UPDATE_EMAIL permission and every ACL the target account holds. Fails with EMAIL_DELIVERY_OFF while the instance does not send email.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -12924,7 +12924,7 @@
 					}
 				},
 				"summary": "Bind an SSO subject to a user",
-				"description": "Bind a provider subject under the provider in use to the account, replacing every subject bound to it before. Use it when the provider started sending another subject for the same person. Refused with SSO_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT when another account that is not deleted holds the subject. Creates audit log entry. Requires USER_UPDATE_EMAIL permission.",
+				"description": "Bind a provider subject under the provider in use to the account, replacing every subject bound to it before. Use it when the provider started sending another subject for the same person. Refused with SSO_IDENTITY_LINKED_TO_ANOTHER_ACCOUNT when another account that is not deleted holds the subject. Creates audit log entry. Requires USER_UPDATE_EMAIL permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -12990,7 +12990,7 @@
 					}
 				},
 				"summary": "Unbind the SSO subjects of a user",
-				"description": "Release every provider subject bound to the account and sign it out on every device. On an instance that stores email addresses, the next single sign-on with the same verified email binds the account again. A released subject of a deleted account can sign in to a new account. Creates audit log entry. Requires USER_UPDATE_EMAIL permission.",
+				"description": "Release every provider subject bound to the account and sign it out on every device. On an instance that stores email addresses, the next single sign-on with the same verified email binds the account again. A released subject of a deleted account can sign in to a new account. Creates audit log entry. Requires USER_UPDATE_EMAIL permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -13558,7 +13558,7 @@
 					}
 				},
 				"summary": "Delete user WebAuthn credential",
-				"description": "Delete a specific WebAuthn credential (passkey/security key) from a user account. Creates audit log entry. Requires USER_UPDATE_MFA permission.",
+				"description": "Delete a specific WebAuthn credential (passkey/security key) from a user account. Creates audit log entry. Requires USER_UPDATE_MFA permission and every ACL the target account holds.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -15418,7 +15418,13 @@
 									"type": "string",
 									"description": "ISO timestamp of the session last usage (approximate)"
 								},
-								"client_ip": {"description": "Client IP address", "type": "string", "minLength": 1, "maxLength": 64},
+								"client_ip": {
+									"nullable": true,
+									"description": "Client IP address, or null once it was cleared after the session went unused",
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 64
+								},
 								"client_ip_reverse": {
 									"nullable": true,
 									"description": "Reverse DNS hostname for the client IP (PTR), if available",
@@ -21743,7 +21749,7 @@
 					"banned": {"type": "boolean"},
 					"expires_at": {
 						"nullable": true,
-						"description": "ISO 8601 timestamp when the matching entry expires. Null when the entry has no expiry, when nothing matches, and on every blocklist other than ip and ip-block-exempt-email.",
+						"description": "ISO 8601 timestamp when the matching entry expires. Null when the entry has no expiry, when nothing matches, and on every blocklist other than ip, email and ip-block-exempt-email.",
 						"type": "string"
 					},
 					"decision_id": {
@@ -22875,7 +22881,7 @@
 						"type": "string"
 					},
 					"duration_hours": {
-						"description": "Hours until the ban expires and its entry is removed. Omit it or use 0 for a permanent ban.",
+						"description": "Hours until the ban expires and its entry is removed, at most 8760 (one year). Omit it or use 0 for the longest ban, one year.",
 						"type": "integer",
 						"minimum": 0,
 						"maximum": 8760
@@ -23118,6 +23124,11 @@
 						"name": "MATURE_CONTENT_UNLOCKED",
 						"value": "1152921504606846976",
 						"description": "User can see mature content in regions where a date of birth is not enough. Staff can set it, and accounts that already had mature content unlocked before keep it"
+					},
+					{
+						"name": "LEGAL_HOLD",
+						"value": "2305843009213693952",
+						"description": "Records about the account are kept past their normal retention periods while a legal hold is in place"
 					},
 					{
 						"name": "LIMIT_EXEMPT",
@@ -25944,6 +25955,12 @@
 				"type": "object",
 				"properties": {
 					"date_of_birth": {"allOf": [{"$ref": "#/components/schemas/DateOfBirthPolicySchema"}]},
+					"minimum_age": {
+						"description": "Lowest age to have an account in any region. Regions with a higher minimum keep theirs",
+						"type": "integer",
+						"minimum": 13,
+						"maximum": 99
+					},
 					"interaction_tier": {"allOf": [{"$ref": "#/components/schemas/InteractionTierModeSchema"}]},
 					"verification_basis": {"allOf": [{"$ref": "#/components/schemas/VerificationBasisSchema"}]},
 					"guild_join_gate": {"allOf": [{"$ref": "#/components/schemas/GuildJoinGateSchema"}]},
@@ -26861,6 +26878,12 @@
 				"type": "object",
 				"properties": {
 					"date_of_birth": {"allOf": [{"$ref": "#/components/schemas/DateOfBirthPolicySchema"}]},
+					"minimum_age": {
+						"type": "integer",
+						"minimum": 13,
+						"maximum": 99,
+						"description": "Lowest age to have an account in any region. Regions with a higher minimum keep theirs"
+					},
 					"interaction_tier": {"allOf": [{"$ref": "#/components/schemas/InteractionTierModeSchema"}]},
 					"verification_basis": {"allOf": [{"$ref": "#/components/schemas/VerificationBasisSchema"}]},
 					"guild_join_gate": {"allOf": [{"$ref": "#/components/schemas/GuildJoinGateSchema"}]},
@@ -26925,6 +26948,7 @@
 				},
 				"required": [
 					"date_of_birth",
+					"minimum_age",
 					"interaction_tier",
 					"verification_basis",
 					"guild_join_gate",

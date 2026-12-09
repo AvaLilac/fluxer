@@ -13261,6 +13261,12 @@ msgstr "ID da decisão: {decisionId}"
 msgid "Decline"
 msgstr "Recusar"
 
+#. Button label for declining an incoming direct call. The caller stops ringing you and the call goes on without you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgctxt "incoming-call-action"
+msgid "Decline"
+msgstr "Recusar"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Decline the incoming call"
@@ -20354,13 +20360,13 @@ msgstr "As imagens e os vídeos nos canais 18+ são mostrados sem desfoque"
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
-msgstr "As imagens e os vídeos nos canais 18+ aparecem inicialmente desfocados. Clica num deles para o veres. Se a Apple ou a Google já souber que és adulto, podes partilhar isso uma vez nas definições da app do Fluxer para iPhone, iPad ou Android para saltares o desfoque."
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older."
+msgstr "As imagens e os vídeos nos canais 18+ aparecem inicialmente desfocados, e podes clicar ou tocar em qualquer um deles para o veres. Para saltares o desfoque, partilha uma vez a idade da tua conta Apple ou Google nas definições da app do Fluxer para iPhone, iPad ou Android. Funciona quando essa idade é de 18 anos ou mais."
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
-msgstr "As imagens e os vídeos nos canais 18+ aparecem inicialmente desfocados. Clica num deles para o veres. Se a Apple ou a Google já souber que és adulto, podes partilhar isso uma vez nas definições da app do Fluxer para iPhone, iPad ou Android para saltares o desfoque. <0>Saber mais</0>"
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older. <0>Learn more</0>"
+msgstr "As imagens e os vídeos nos canais 18+ aparecem inicialmente desfocados, e podes clicar ou tocar em qualquer um deles para o veres. Para saltares o desfoque, partilha uma vez a idade da tua conta Apple ou Google nas definições da app do Fluxer para iPhone, iPad ou Android. Funciona quando essa idade é de 18 anos ou mais. <0>Saber mais</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20626,6 +20632,11 @@ msgstr "Inclui impostos, pago uma única vez."
 msgid "Incoming call"
 msgstr "Chamada recebida"
 
+#. Screen reader announcement and dialog label when a call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming call from {name}"
+msgstr "Chamada recebida de {name}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -20670,6 +20681,16 @@ msgstr "Pedidos de amizade recebidos"
 #: src/features/relationship/components/modals/AddFriendSheet.tsx
 msgid "Incoming friend requests ({requestCount})"
 msgstr "Pedidos de amizade recebidos ({requestCount})"
+
+#. Status line under the caller name while a DM or group DM video call is ringing for you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call"
+msgstr "Videochamada recebida"
+
+#. Screen reader announcement and dialog label when a video call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call from {name}"
+msgstr "Videochamada recebida de {name}"
 
 #. Error under the password field when confirming identity on an instance where people sign in with a username.
 #: src/features/auth/components/modals/SudoVerificationModal.tsx
@@ -30509,11 +30530,6 @@ msgctxt "code-editor"
 msgid "Regular expression"
 msgstr "Expressão regular"
 
-#. Button label for rejecting an incoming direct call.
-#: src/features/voice/utils/VoiceMessageDescriptors.ts
-msgid "Reject"
-msgstr "Recusar"
-
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Rejected"
@@ -39329,6 +39345,8 @@ msgid "This image was not saved. Press \"Continue\" to try again."
 msgstr "Esta imagem não foi guardada. Prime «Continuar» para tentar novamente."
 
 #. Desktop updater modal body for managed package builds such as Flatpak. productName is the app name.
+#. Native desktop dialog headline after a manual update check on an install that a package manager such as Flatpak, Snap, deb, rpm or pacman updates. productName is the app name.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/updater/commands/UpdaterModalCommands.tsx
 msgid "This install is managed by your system. Update {productName} from your software center or package manager."
 msgstr "Esta instalação é gerida pelo teu sistema. Atualiza o {productName} a partir do centro de software ou do gestor de pacotes."

@@ -13263,6 +13263,12 @@ msgstr "Döntésazonosító: {decisionId}"
 msgid "Decline"
 msgstr "Elutasítás"
 
+#. Button label for declining an incoming direct call. The caller stops ringing you and the call goes on without you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgctxt "incoming-call-action"
+msgid "Decline"
+msgstr "Elutasítás"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Decline the incoming call"
@@ -20356,13 +20362,13 @@ msgstr "A 18+ csatornák képei és videói elmosás nélkül jelennek meg"
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
-msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg. Egy kattintással megjelenítheted őket. Ha az Apple vagy a Google már tudja, hogy nagykorú vagy, ezt egyszer megoszthatod az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban, és elmosás nélkül láthatod őket."
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older."
+msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg, és bármelyiket megjelenítheted egy kattintással vagy koppintással. Ha elmosás nélkül szeretnéd látni őket, oszd meg egyszer az Apple- vagy Google-fiókodban szereplő életkort az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban. Ez akkor működik, ha ez az életkor legalább 18 év."
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
-msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg. Egy kattintással megjelenítheted őket. Ha az Apple vagy a Google már tudja, hogy nagykorú vagy, ezt egyszer megoszthatod az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban, és elmosás nélkül láthatod őket. <0>További információ</0>"
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older. <0>Learn more</0>"
+msgstr "A 18+ csatornák képei és videói először elmosódva jelennek meg, és bármelyiket megjelenítheted egy kattintással vagy koppintással. Ha elmosás nélkül szeretnéd látni őket, oszd meg egyszer az Apple- vagy Google-fiókodban szereplő életkort az iPhone-ra, iPadre vagy Androidra készült Fluxer alkalmazás beállításaiban. Ez akkor működik, ha ez az életkor legalább 18 év. <0>További információ</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20628,6 +20634,11 @@ msgstr "Adóval együtt, egyszeri fizetés."
 msgid "Incoming call"
 msgstr "Bejövő hívás"
 
+#. Screen reader announcement and dialog label when a call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming call from {name}"
+msgstr "Bejövő hívás: {name}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -20672,6 +20683,16 @@ msgstr "Bejövő ismerősjelölések"
 #: src/features/relationship/components/modals/AddFriendSheet.tsx
 msgid "Incoming friend requests ({requestCount})"
 msgstr "Bejövő ismerősjelölések ({requestCount})"
+
+#. Status line under the caller name while a DM or group DM video call is ringing for you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call"
+msgstr "Bejövő videóhívás"
+
+#. Screen reader announcement and dialog label when a video call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call from {name}"
+msgstr "Bejövő videóhívás: {name}"
 
 #. Error under the password field when confirming identity on an instance where people sign in with a username.
 #: src/features/auth/components/modals/SudoVerificationModal.tsx
@@ -30511,11 +30532,6 @@ msgctxt "code-editor"
 msgid "Regular expression"
 msgstr "Reguláris kifejezés"
 
-#. Button label for rejecting an incoming direct call.
-#: src/features/voice/utils/VoiceMessageDescriptors.ts
-msgid "Reject"
-msgstr "Elutasítás"
-
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Rejected"
@@ -39331,6 +39347,8 @@ msgid "This image was not saved. Press \"Continue\" to try again."
 msgstr "Ez a kép nem lett elmentve. Próbáld újra a „Folytatás” gombbal."
 
 #. Desktop updater modal body for managed package builds such as Flatpak. productName is the app name.
+#. Native desktop dialog headline after a manual update check on an install that a package manager such as Flatpak, Snap, deb, rpm or pacman updates. productName is the app name.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/updater/commands/UpdaterModalCommands.tsx
 msgid "This install is managed by your system. Update {productName} from your software center or package manager."
 msgstr "Ezt a telepítést a rendszered kezeli. Frissítsd a(z) {productName} alkalmazást a szoftverközpontból vagy a csomagkezelőből."

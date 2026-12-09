@@ -13257,6 +13257,12 @@ msgstr "Lēmuma ID: {decisionId}"
 msgid "Decline"
 msgstr "Noraidīt"
 
+#. Button label for declining an incoming direct call. The caller stops ringing you and the call goes on without you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgctxt "incoming-call-action"
+msgid "Decline"
+msgstr "Noraidīt"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Decline the incoming call"
@@ -20350,13 +20356,13 @@ msgstr "Attēli un video 18+ kanālos tiek rādīti bez izpludināšanas"
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur."
-msgstr "Attēli un video 18+ kanālos sākumā ir izpludināti. Lai attēlu vai video parādītu, noklikšķini uz tā. Ja Apple vai Google jau zina, ka esi pieaugušais, tu vari to vienreiz kopīgot Fluxer lietotnes iestatījumos iPhone, iPad vai Android ierīcē un redzēt tos uzreiz bez izpludināšanas."
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older."
+msgstr "Attēli un video 18+ kanālos sākumā ir izpludināti, un jebkuru no tiem vari parādīt, noklikšķinot vai pieskaroties. Lai tos redzētu bez izpludināšanas, vienreiz kopīgo vecumu no sava Apple vai Google konta Fluxer lietotnes iestatījumos iPhone, iPad vai Android ierīcē. Tas darbojas, ja šis vecums ir 18 gadi vai vairāk."
 
 #. Note in the sensitive content settings for people whose media in 18+ channels is blurred by default. The Fluxer app is the app for iPhone, iPad or Android.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
-msgid "Images and videos in 18+ channels start blurred. Click one to show it. If Apple or Google already knows you're an adult, you can share that once in the settings of the Fluxer app for iPhone, iPad or Android to skip the blur. <0>Learn more</0>"
-msgstr "Attēli un video 18+ kanālos sākumā ir izpludināti. Lai attēlu vai video parādītu, noklikšķini uz tā. Ja Apple vai Google jau zina, ka esi pieaugušais, tu vari to vienreiz kopīgot Fluxer lietotnes iestatījumos iPhone, iPad vai Android ierīcē un redzēt tos uzreiz bez izpludināšanas. <0>Uzzināt vairāk</0>"
+msgid "Images and videos in 18+ channels start blurred, and you can click or tap any of them to show it. To skip the blur, share the age on your Apple or Google account once in the settings of the Fluxer app for iPhone, iPad or Android. This works when that age is 18 or older. <0>Learn more</0>"
+msgstr "Attēli un video 18+ kanālos sākumā ir izpludināti, un jebkuru no tiem vari parādīt, noklikšķinot vai pieskaroties. Lai tos redzētu bez izpludināšanas, vienreiz kopīgo vecumu no sava Apple vai Google konta Fluxer lietotnes iestatījumos iPhone, iPad vai Android ierīcē. Tas darbojas, ja šis vecums ir 18 gadi vai vairāk. <0>Uzzināt vairāk</0>"
 
 #: src/features/messaging/components/alerts/AttachmentPermissionDeniedModal.tsx
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
@@ -20622,6 +20628,11 @@ msgstr "Ieskaitot nodokļus, maksā vienreiz."
 msgid "Incoming call"
 msgstr "Ienākošs zvans"
 
+#. Screen reader announcement and dialog label when a call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming call from {name}"
+msgstr "Ienākošs zvans: {name}"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/CommunicationTab.tsx
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
@@ -20666,6 +20677,16 @@ msgstr "Ienākošie draudzības pieprasījumi"
 #: src/features/relationship/components/modals/AddFriendSheet.tsx
 msgid "Incoming friend requests ({requestCount})"
 msgstr "Ienākošie draudzības pieprasījumi ({requestCount})"
+
+#. Status line under the caller name while a DM or group DM video call is ringing for you.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call"
+msgstr "Ienākošs videozvans"
+
+#. Screen reader announcement and dialog label when a video call starts ringing for you. {name} is the person or group calling.
+#: src/features/voice/utils/VoiceMessageDescriptors.ts
+msgid "Incoming video call from {name}"
+msgstr "Ienākošs videozvans: {name}"
 
 #. Error under the password field when confirming identity on an instance where people sign in with a username.
 #: src/features/auth/components/modals/SudoVerificationModal.tsx
@@ -30505,11 +30526,6 @@ msgctxt "code-editor"
 msgid "Regular expression"
 msgstr "Regulāra izteiksme"
 
-#. Button label for rejecting an incoming direct call.
-#: src/features/voice/utils/VoiceMessageDescriptors.ts
-msgid "Reject"
-msgstr "Noraidīt"
-
 #. Status badge for the application to Explore, shown in the "Explore" tab in community settings. The application was declined by staff.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Rejected"
@@ -39325,6 +39341,8 @@ msgid "This image was not saved. Press \"Continue\" to try again."
 msgstr "Šis attēls netika saglabāts. Nospied „Turpināt“, lai mēģinātu vēlreiz."
 
 #. Desktop updater modal body for managed package builds such as Flatpak. productName is the app name.
+#. Native desktop dialog headline after a manual update check on an install that a package manager such as Flatpak, Snap, deb, rpm or pacman updates. productName is the app name.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/updater/commands/UpdaterModalCommands.tsx
 msgid "This install is managed by your system. Update {productName} from your software center or package manager."
 msgstr "Šo instalāciju pārvalda tava sistēma. Atjaunini lietotni {productName} programmatūras centrā vai pakotņu pārvaldniekā."

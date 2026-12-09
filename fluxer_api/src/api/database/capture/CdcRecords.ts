@@ -163,9 +163,7 @@ export const CDC_TABLES: ReadonlySet<string> = new Set([
 	'thread_state',
 	'thread_stats',
 	'user_connections',
-	'user_contact_change_logs',
 	'user_dm_history',
-	'user_email_owners',
 	'user_entrance_sound',
 	'user_entrance_sound_selection',
 	'user_guild_settings',
@@ -179,6 +177,8 @@ export const CDC_TABLES: ReadonlySet<string> = new Set([
 	'voice_regions',
 	'voice_servers',
 ]);
+
+export const CDC_PURGED: ReadonlySet<string> = new Set(['authorized_ips_v2', 'authorized_ip_trust_keys_v1']);
 
 export const CDC_SKIPPED: ReadonlySet<string> = new Set([
 	'active_threads_by_guild',
@@ -194,8 +194,11 @@ export const CDC_SKIPPED: ReadonlySet<string> = new Set([
 	'attachment_upload_traces_by_attachment',
 	'attachment_upload_traces_by_key',
 	'auth_sessions_by_app_channel',
+	'authorized_ip_trust_keys_v1',
+	'authorized_ips_v2',
 	'authorized_networks_v1',
 	'auth_sessions_by_user_id',
+	'banned_email_hashes',
 	'billing_customers_by_user_id',
 	'billing_documents_by_month',
 	'billing_documents_by_source',
@@ -235,7 +238,9 @@ export const CDC_SKIPPED: ReadonlySet<string> = new Set([
 	'guild_audit_logs_v2_by_action',
 	'guild_audit_logs_v2_by_user',
 	'guild_audit_logs_v2_by_user_action',
+	'guild_ban_ips',
 	'guild_bans_by_email',
+	'guild_bans_by_email_hash',
 	'guild_bans_by_user_id',
 	'guild_discovery_by_status',
 	'guild_emojis_by_emoji_id',
@@ -290,6 +295,8 @@ export const CDC_SKIPPED: ReadonlySet<string> = new Set([
 	'thread_members_by_user',
 	'thread_only_channels_by_guild',
 	'threads_by_parent',
+	'user_contact_change_logs',
+	'user_email_owners',
 	'user_report_submissions_by_reporter',
 	'user_sso_identities_by_user',
 	'users_by_acl',
@@ -312,6 +319,7 @@ export const CDC_DROPPED_COLUMNS: Readonly<Record<string, ReadonlyArray<string>>
 	applications: ['bot_token_hash', 'bot_token_preview', 'client_secret_hash'],
 	dsa_report_email_verifications: ['code_hash'],
 	gift_codes: ['link_code'],
+	guild_bans: ['email', 'email_hash', 'ip'],
 	operator_pass_waitlist: ['verify_token_hash'],
 	store_purchases: ['account_token'],
 	user_connections: ['credential_payload', 'verification_token'],
@@ -368,7 +376,6 @@ export const CDC_KEPT_SENSITIVE: Readonly<Record<string, Readonly<Record<string,
 	dsa_report_email_verifications: {email_lower: MODERATION_EMAIL},
 	dsa_report_tickets: {email_lower: MODERATION_EMAIL},
 	favorite_memes: {content_hash: IMAGE_HASH},
-	guild_bans: {email: MODERATION_EMAIL, ip: MODERATION_IP},
 	guild_members: {avatar_hash: IMAGE_HASH, banner_hash: IMAGE_HASH},
 	guild_roles: {icon_hash: IMAGE_HASH},
 	guilds: {
@@ -397,7 +404,6 @@ export const CDC_KEPT_SENSITIVE: Readonly<Record<string, Readonly<Record<string,
 	operator_pass_wall_tombstones: {token_: 'the partition key, a wall entry id, not a credential'},
 	operator_passes: {waiver_consent_ip: 'evidence of the withdrawal waiver consent'},
 	private_channels: {channel_icon_hash: IMAGE_HASH},
-	user_email_owners: {email_lower: MODERATION_EMAIL},
 	user_entrance_sound: {hash: IMAGE_HASH},
 	users: {
 		avatar_hash: IMAGE_HASH,
@@ -410,3 +416,7 @@ export const CDC_KEPT_SENSITIVE: Readonly<Record<string, Readonly<Record<string,
 		used_by_ip: MODERATION_IP,
 	},
 };
+
+export const CDC_IP_TABLES: ReadonlyArray<string> = Object.entries(CDC_KEPT_SENSITIVE)
+	.filter(([, columns]) => Object.keys(columns).some((column) => column === 'ip' || column.endsWith('_ip')))
+	.map(([table]) => table);
