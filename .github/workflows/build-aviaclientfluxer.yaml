@@ -509,13 +509,15 @@ jobs:
               "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" "$GITHUB_WORKSPACE/linux_repos"
           )
           repo="$desktop_dir/flatpak_build/repo"
-          if [ ! -d "$repo/objects" ]; then
-            echo "Flatpak OSTree repository was not created at $repo."
+          if [ ! -d "$repo/objects" ] || [ ! -f "$repo/config" ]; then
+            echo "Flatpak OSTree repository was not created correctly at $repo."
+            find "$repo" -maxdepth 2 -print 2>/dev/null || true
             exit 1
           fi
+          mkdir -p "$repo/tmp"
           bundle="$staging/${product}-${BUILD_VERSION}-flatpak-x86_64.flatpak"
           docker run --rm \
-            --volume "$repo:/repo:ro" \
+            --volume "$repo:/repo" \
             --volume "$staging:/out" \
             --env "APP_ID=$app_id" \
             --env "BUNDLE_NAME=$(basename "$bundle")" \
