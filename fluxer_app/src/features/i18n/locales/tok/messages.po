@@ -7528,11 +7528,6 @@ msgstr ""
 msgid "Bypass loading skeleton"
 msgstr ""
 
-#. Setting label that bypasses mention suppression for the current user.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Bypass mention suppression"
-msgstr ""
-
 #. Permission name: allows ignoring per-channel message rate limits.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Bypass slowmode"
@@ -10090,11 +10085,6 @@ msgstr ""
 msgid "Community members"
 msgstr ""
 
-#. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the community-membership CTA banner.
-#: src/features/devtools/components/NagbarControls.ts
-msgid "Community membership CTA nagbar"
-msgstr ""
-
 #. Notification sound setting label. Controls sounds for incoming messages in communities/servers.
 #: src/features/notification/utils/SoundLabels.ts
 msgid "Community message notifications"
@@ -12133,11 +12123,6 @@ msgstr ""
 #. Title of the error shown when changing a gift link or who can claim a gift fails.
 #: src/features/gift/utils/GiftMessageDescriptors.ts
 msgid "Couldn't update gift"
-msgstr ""
-
-#. Title of the error modal shown when toggling mention suppression bypass fails.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Couldn't update mention suppression bypass"
 msgstr ""
 
 #. Title of the error modal shown when the passkey two-factor setting could not be saved.
@@ -21404,15 +21389,8 @@ msgid "Join {channel}"
 msgstr ""
 
 #. Accessible label of a button that joins a community. {communityName} is the community name.
-#. Nagbar button label that opens the official product community invite. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
 #: src/features/expressions/components/ExpressionInfoCard.tsx
 msgid "Join {communityName}"
-msgstr ""
-
-#. Nagbar body inviting users to join the official product community. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
-msgid "Join {communityName} to chat with the team and stay up to date."
 msgstr ""
 
 #. Button in the Fluxer Labs section of the Operator Pass settings when the account is not a member of the community. It adds the account to the community and opens #operators. {labsName} is the name of the community, such as Fluxer Labs.
@@ -23638,11 +23616,6 @@ msgstr ""
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "Mention badges"
-msgstr ""
-
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Mention controls"
 msgstr ""
 
 #. Checkbox in the go live dialog. When on, everyone in the community gets a mention when the stage goes live.
@@ -27264,6 +27237,11 @@ msgstr ""
 #. Button in the quick CSS editor header that moves the editor into its own window.
 #: src/features/theme_settings/components/QuickCssWorkspace.tsx
 msgid "Open in a new window"
+msgstr ""
+
+#. Action for instance admins that opens the selected user in the admin panel.
+#: src/features/i18n/utils/CommonMessageDescriptors.ts
+msgid "Open in admin panel"
 msgstr ""
 
 #. Media viewer action that opens the current media in the system default browser.
@@ -35957,7 +35935,6 @@ msgstr ""
 msgid "Something went wrong while rejoining. Please try again in a moment."
 msgstr ""
 
-#. Body of the error modal shown when toggling mention suppression bypass fails.
 #. Body of the error modal shown when toggling staff DM access fails.
 #: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
 msgid "Something went wrong while saving this setting. Please try again in a moment."
@@ -37276,10 +37253,6 @@ msgstr ""
 #. Toggle label that suppresses role mentions in notifications.
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Suppress role mentions"
-msgstr ""
-
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Suppress unprivileged self-mentions"
 msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.

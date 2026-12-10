@@ -7524,11 +7524,6 @@ msgstr "Si fas servir {productName}, acceptes les condicions actualitzades."
 msgid "Bypass loading skeleton"
 msgstr "Omet l'esquelet de càrrega"
 
-#. Setting label that bypasses mention suppression for the current user.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Bypass mention suppression"
-msgstr "Ignora la supressió de mencions"
-
 #. Permission name: allows ignoring per-channel message rate limits.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Bypass slowmode"
@@ -10086,11 +10081,6 @@ msgstr "Registre del membre de la comunitat"
 msgid "Community members"
 msgstr "Membres de les comunitats"
 
-#. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the community-membership CTA banner.
-#: src/features/devtools/components/NagbarControls.ts
-msgid "Community membership CTA nagbar"
-msgstr "Barra d'avís per unir-se a la comunitat"
-
 #. Notification sound setting label. Controls sounds for incoming messages in communities/servers.
 #: src/features/notification/utils/SoundLabels.ts
 msgid "Community message notifications"
@@ -12130,11 +12120,6 @@ msgstr "No s'ha pogut actualitzar la clonació d'emojis"
 #: src/features/gift/utils/GiftMessageDescriptors.ts
 msgid "Couldn't update gift"
 msgstr ""
-
-#. Title of the error modal shown when toggling mention suppression bypass fails.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Couldn't update mention suppression bypass"
-msgstr "No s'ha pogut actualitzar l'excepció a la supressió de mencions"
 
 #. Title of the error modal shown when the passkey two-factor setting could not be saved.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -21400,16 +21385,9 @@ msgid "Join {channel}"
 msgstr "Entra a {channel}"
 
 #. Accessible label of a button that joins a community. {communityName} is the community name.
-#. Nagbar button label that opens the official product community invite. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
 #: src/features/expressions/components/ExpressionInfoCard.tsx
 msgid "Join {communityName}"
 msgstr "Uneix-te a {communityName}"
-
-#. Nagbar body inviting users to join the official product community. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
-msgid "Join {communityName} to chat with the team and stay up to date."
-msgstr "Uneix-te a {communityName} per xatejar amb l'equip i estar al dia."
 
 #. Button in the Fluxer Labs section of the Operator Pass settings when the account is not a member of the community. It adds the account to the community and opens #operators. {labsName} is the name of the community, such as Fluxer Labs.
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassLabsGreetingSetting.tsx
@@ -23635,11 +23613,6 @@ msgstr "Vols mencionar {roleLabel}?"
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "Mention badges"
 msgstr "Indicadors de mencions"
-
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Mention controls"
-msgstr "Controls de mencions"
 
 #. Checkbox in the go live dialog. When on, everyone in the community gets a mention when the stage goes live.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -27261,6 +27234,11 @@ msgstr "Obre a {productName} per a escriptori"
 #: src/features/theme_settings/components/QuickCssWorkspace.tsx
 msgid "Open in a new window"
 msgstr "Obre en una finestra nova"
+
+#. Action for instance admins that opens the selected user in the admin panel.
+#: src/features/i18n/utils/CommonMessageDescriptors.ts
+msgid "Open in admin panel"
+msgstr "Obre al tauler d'administració"
 
 #. Media viewer action that opens the current media in the system default browser.
 #: src/features/messaging/components/modals/media_modal/shared.ts
@@ -35953,7 +35931,6 @@ msgstr "Alguna cosa no ha anat bé en reactivar la teva subscripció. Torna-ho a
 msgid "Something went wrong while rejoining. Please try again in a moment."
 msgstr "Alguna cosa no ha anat bé en tornar-te a unir. Torna-ho a provar d'aquí a un moment."
 
-#. Body of the error modal shown when toggling mention suppression bypass fails.
 #. Body of the error modal shown when toggling staff DM access fails.
 #: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
 msgid "Something went wrong while saving this setting. Please try again in a moment."
@@ -37273,10 +37250,6 @@ msgstr "Amaga els continguts incrustats"
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Suppress role mentions"
 msgstr "Silencia les mencions de rols"
-
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Suppress unprivileged self-mentions"
-msgstr "Silencia les automencions sense privilegis"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts

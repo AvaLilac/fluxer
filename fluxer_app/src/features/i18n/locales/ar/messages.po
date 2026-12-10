@@ -7530,11 +7530,6 @@ msgstr "باستخدامك {productName}، فإنك توافق على الشرو
 msgid "Bypass loading skeleton"
 msgstr "تجاوز هيكل التحميل"
 
-#. Setting label that bypasses mention suppression for the current user.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Bypass mention suppression"
-msgstr "تجاوز كتم الإشارات"
-
 #. Permission name: allows ignoring per-channel message rate limits.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Bypass slowmode"
@@ -10092,11 +10087,6 @@ msgstr "سجل عضو المجتمع"
 msgid "Community members"
 msgstr "أعضاء المجتمع"
 
-#. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the community-membership CTA banner.
-#: src/features/devtools/components/NagbarControls.ts
-msgid "Community membership CTA nagbar"
-msgstr "شريط تنبيه الحث على عضوية المجتمع"
-
 #. Notification sound setting label. Controls sounds for incoming messages in communities/servers.
 #: src/features/notification/utils/SoundLabels.ts
 msgid "Community message notifications"
@@ -12136,11 +12126,6 @@ msgstr "تعذّر تحديث استنساخ الرموز التعبيرية"
 #: src/features/gift/utils/GiftMessageDescriptors.ts
 msgid "Couldn't update gift"
 msgstr ""
-
-#. Title of the error modal shown when toggling mention suppression bypass fails.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Couldn't update mention suppression bypass"
-msgstr "تعذّر تحديث تجاوز كتم الإشارات"
 
 #. Title of the error modal shown when the passkey two-factor setting could not be saved.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -21406,16 +21391,9 @@ msgid "Join {channel}"
 msgstr "الانضمام إلى {channel}"
 
 #. Accessible label of a button that joins a community. {communityName} is the community name.
-#. Nagbar button label that opens the official product community invite. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
 #: src/features/expressions/components/ExpressionInfoCard.tsx
 msgid "Join {communityName}"
 msgstr "انضم إلى {communityName}"
-
-#. Nagbar body inviting users to join the official product community. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
-msgid "Join {communityName} to chat with the team and stay up to date."
-msgstr "انضم إلى {communityName} للدردشة مع الفريق والبقاء على اطلاع دائم."
 
 #. Button in the Fluxer Labs section of the Operator Pass settings when the account is not a member of the community. It adds the account to the community and opens #operators. {labsName} is the name of the community, such as Fluxer Labs.
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassLabsGreetingSetting.tsx
@@ -23641,11 +23619,6 @@ msgstr "هل تريد الإشارة إلى {roleLabel}؟"
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "Mention badges"
 msgstr "شارات الإشارة"
-
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Mention controls"
-msgstr "عناصر التحكم في الإشارة"
 
 #. Checkbox in the go live dialog. When on, everyone in the community gets a mention when the stage goes live.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -27267,6 +27240,11 @@ msgstr "فتح في {productName} لسطح المكتب"
 #: src/features/theme_settings/components/QuickCssWorkspace.tsx
 msgid "Open in a new window"
 msgstr "فتح في نافذة جديدة"
+
+#. Action for instance admins that opens the selected user in the admin panel.
+#: src/features/i18n/utils/CommonMessageDescriptors.ts
+msgid "Open in admin panel"
+msgstr "فتح في لوحة الإدارة"
 
 #. Media viewer action that opens the current media in the system default browser.
 #: src/features/messaging/components/modals/media_modal/shared.ts
@@ -35959,7 +35937,6 @@ msgstr "حدث خطأ ما أثناء إعادة تنشيط اشتراكك. يُ
 msgid "Something went wrong while rejoining. Please try again in a moment."
 msgstr "حدث خطأ أثناء إعادة الانضمام. يرجى المحاولة مرة أخرى بعد قليل."
 
-#. Body of the error modal shown when toggling mention suppression bypass fails.
 #. Body of the error modal shown when toggling staff DM access fails.
 #: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
 msgid "Something went wrong while saving this setting. Please try again in a moment."
@@ -37279,10 +37256,6 @@ msgstr "إخفاء التضمينات"
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Suppress role mentions"
 msgstr "إيقاف إشعارات إشارات الأدوار"
-
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Suppress unprivileged self-mentions"
-msgstr "كتم الإشارات إليك من مستخدمين بلا صلاحيات"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts

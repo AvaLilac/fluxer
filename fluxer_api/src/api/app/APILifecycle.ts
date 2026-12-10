@@ -2,6 +2,7 @@
 
 import {randomUUID} from 'node:crypto';
 import {ensureDeletionQueueState} from '@app/api/app/DeletionQueueStartup';
+import {removeStoredSyntheticUsers} from '@app/api/app/SyntheticUserStartup';
 import {ipBlockExemptEmailCache} from '@app/api/ban/IpBlockExemptEmails';
 import type {APIConfig} from '@app/api/config/APIConfig';
 import {hasDatabaseQueryExecutor, setDatabaseQueryExecutor} from '@app/api/database/CassandraQueryExecution';
@@ -272,8 +273,6 @@ export function createInitializer(
 			await initializeRefreshCache(ipBlockExemptEmailCache, 'IP block exempt email cache', logger);
 			const {urlBlocklistCache} = await import('@app/api/middleware/UrlBlocklistCache');
 			urlBlocklistCache.setRefreshSubscriber(kvClient);
-			const {getStorageService} = await import('@app/api/middleware/ServiceSingletons');
-			urlBlocklistCache.setStorageService(getStorageService());
 			await initializeRefreshCache(urlBlocklistCache, 'URL blocklist cache', logger);
 			const {fileShaCache} = await import('@app/api/middleware/FileShaCache');
 			fileShaCache.setRefreshSubscriber(kvClient);
@@ -335,6 +334,9 @@ export function createInitializer(
 			} catch (error) {
 				logger.error({error}, 'Search initialisation failed, retrying in the background');
 				scheduleSearchInitRetry(kvClient, logger, 0);
+			}
+			if (config.instance.selfHosted) {
+				await removeStoredSyntheticUsers(getUserRepository(), logger);
 			}
 			if (config.voice.enabled && config.voice.defaultRegion) {
 				const voiceDataInitializer = new VoiceDataInitializer();

@@ -397,6 +397,10 @@ Fluxer backs up its database before every upgrade. These add regular backups, wh
 <dd class="flx-setting-default">Default `off`</dd>
 <dd>How often Fluxer backs itself up into its own data folder, as `daily`, `weekly` or `off`. Fluxer shows a maintenance page while it copies uploads and the search index. On Linux, `rexctl backup schedule` uses a timer on the machine instead, and it sets this one only where the machine has no timer, such as Docker Desktop. `rexctl backup list` copies these backups into rexctl's backup folder, from Fluxer's volume for a container and from Fluxer's data folder for systemd.</dd>
 </div>
+<div class="flx-setting" id="fluxer_backup_skip">
+<dt>`FLUXER_BACKUP_SKIP`</dt>
+<dd>The parts Fluxer leaves out of its own scheduled backups, with commas between them, from `database`, `uploads`, `search`, `valkey`, `nats` and `certificates`. A restore keeps what the instance has for each part a backup leaves out. When Fluxer deletes older scheduled backups, it keeps the newest one that has each part. When it's empty, every scheduled backup has every part.</dd>
+</div>
 </dl>
 
 ## Updates
@@ -1496,13 +1500,9 @@ The admin panel can also save the Bluesky settings and keys, and its values win.
 <dt>`FLUXER_AUTH_BLUESKY_TOS_URI`</dt>
 <dd>The terms of service URL Bluesky shows for your instance.</dd>
 </div>
-<div class="flx-setting" id="fluxer_blocklist_feeds_bucket">
-<dt>`FLUXER_BLOCKLIST_FEEDS_BUCKET`</dt>
-<dd>The object store bucket the worker keeps the downloaded link lists and file hashes in. When it's empty, the lists aren't downloaded.</dd>
-</div>
 <div class="flx-setting" id="fluxer_blocklist_feeds_enabled">
 <dt>`FLUXER_BLOCKLIST_FEEDS_ENABLED`</dt>
-<dd>Whether the worker downloads the URLhaus and PhishTank link lists every six hours and the MalwareBazaar file hashes every twelve hours, and checks posted links and uploads against them. Use `true` or `false`. It needs `FLUXER_BLOCKLIST_FEEDS_BUCKET`. When it's empty, this is off on a self-hosted instance.</dd>
+<dd>Whether the worker downloads the MalwareBazaar file hashes every twelve hours and checks uploads against them. Use `true` or `false`. When it's empty, this is off on a self-hosted instance.</dd>
 </div>
 <div class="flx-setting" id="fluxer_breached_password_check_enabled">
 <dt>`FLUXER_BREACHED_PASSWORD_CHECK_ENABLED`</dt>
@@ -1515,6 +1515,10 @@ The admin panel can also save the Bluesky settings and keys, and its values win.
 <div class="flx-setting" id="fluxer_klipy_api_key">
 <dt>`FLUXER_KLIPY_API_KEY`</dt>
 <dd>The Klipy API key for GIF search and Klipy link previews. A key saved in the admin panel is used first. GIF search is off when neither is set. Keep it secret.</dd>
+</div>
+<div class="flx-setting" id="fluxer_unfurl_allowed_hosts">
+<dt>`FLUXER_UNFURL_ALLOWED_HOSTS`</dt>
+<dd>Hostnames, separated by commas, that Fluxer makes link previews for, such as `youtube.com,wikipedia.org`. A link matches when its host is one of these or a subdomain of one. `youtube.com` also allows `www.youtube.com` and `m.youtube.com`, and not `youtu.be`. For any other link Fluxer makes no preview and doesn't connect to its host. Redirects, and the oEmbed, ActivityPub and MediaWiki links of an allowed page, have to go to one of these hosts too, or Fluxer doesn't follow them. With `FLUXER_UNFURL_HOST_REWRITES`, the posted host is the one that needs to be here, and the host Fluxer fetches the link from is allowed for that preview. For sites with a built-in preview, such as YouTube, Bluesky and Hacker News, Fluxer still calls the APIs it uses for them. The media proxy still fetches the images and videos of an allowed page from wherever the page has them. When it's empty, Fluxer makes previews for every link. A change takes effect when the unfurl service restarts.</dd>
 </div>
 <div class="flx-setting" id="fluxer_unfurl_enabled">
 <dt>`FLUXER_UNFURL_ENABLED`</dt>

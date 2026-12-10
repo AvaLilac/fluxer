@@ -7524,11 +7524,6 @@ msgstr "{productName} ব্যবহার করে আপনি আপডে�
 msgid "Bypass loading skeleton"
 msgstr "লোডিং স্কেলেটন এড়িয়ে যান"
 
-#. Setting label that bypasses mention suppression for the current user.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Bypass mention suppression"
-msgstr "মেনশন বন্ধ রাখা উপেক্ষা করুন"
-
 #. Permission name: allows ignoring per-channel message rate limits.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Bypass slowmode"
@@ -10086,11 +10081,6 @@ msgstr "কমিউনিটি সদস্যের রেকর্ড"
 msgid "Community members"
 msgstr "কমিউনিটির সদস্য"
 
-#. Developer / debug surface — keep terse and technical. Label in the developer Nagbar controls panel for the community-membership CTA banner.
-#: src/features/devtools/components/NagbarControls.ts
-msgid "Community membership CTA nagbar"
-msgstr "কমিউনিটি সদস্যপদের CTA ন্যাগবার"
-
 #. Notification sound setting label. Controls sounds for incoming messages in communities/servers.
 #: src/features/notification/utils/SoundLabels.ts
 msgid "Community message notifications"
@@ -12130,11 +12120,6 @@ msgstr "ইমোজি ক্লোন করার সেটিং আপড�
 #: src/features/gift/utils/GiftMessageDescriptors.ts
 msgid "Couldn't update gift"
 msgstr ""
-
-#. Title of the error modal shown when toggling mention suppression bypass fails.
-#: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
-msgid "Couldn't update mention suppression bypass"
-msgstr "মেনশন দমন এড়ানোর সেটিং আপডেট করা যায়নি"
 
 #. Title of the error modal shown when the passkey two-factor setting could not be saved.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -21400,16 +21385,9 @@ msgid "Join {channel}"
 msgstr "{channel}-এ যোগ দিন"
 
 #. Accessible label of a button that joins a community. {communityName} is the community name.
-#. Nagbar button label that opens the official product community invite. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
 #: src/features/expressions/components/ExpressionInfoCard.tsx
 msgid "Join {communityName}"
 msgstr "{communityName}-এ যোগ দিন"
-
-#. Nagbar body inviting users to join the official product community. communityName is the community name.
-#: src/features/app/components/layout/app_layout/nagbars/GuildMembershipCtaNagbar.tsx
-msgid "Join {communityName} to chat with the team and stay up to date."
-msgstr "টিমের সঙ্গে চ্যাট করতে আর সব খবর জানতে {communityName}-এ যোগ দিন।"
 
 #. Button in the Fluxer Labs section of the Operator Pass settings when the account is not a member of the community. It adds the account to the community and opens #operators. {labsName} is the name of the community, such as Fluxer Labs.
 #: src/features/user/components/modals/tabs/operator_pass_tab/OperatorPassLabsGreetingSetting.tsx
@@ -23635,11 +23613,6 @@ msgstr "{roleLabel} মেনশন করবেন?"
 #: src/features/user/components/modals/tabs/component_gallery_tab/IndicatorsTab.tsx
 msgid "Mention badges"
 msgstr "মেনশন ব্যাজ"
-
-#. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Mention controls"
-msgstr "মেনশন কন্ট্রোল"
 
 #. Checkbox in the go live dialog. When on, everyone in the community gets a mention when the stage goes live.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -27261,6 +27234,11 @@ msgstr "ডেস্কটপের জন্য {productName}-এ খুলু�
 #: src/features/theme_settings/components/QuickCssWorkspace.tsx
 msgid "Open in a new window"
 msgstr "নতুন উইন্ডোতে খুলুন"
+
+#. Action for instance admins that opens the selected user in the admin panel.
+#: src/features/i18n/utils/CommonMessageDescriptors.ts
+msgid "Open in admin panel"
+msgstr "অ্যাডমিন প্যানেলে খুলুন"
 
 #. Media viewer action that opens the current media in the system default browser.
 #: src/features/messaging/components/modals/media_modal/shared.ts
@@ -35953,7 +35931,6 @@ msgstr "আপনার সাবস্ক্রিপশন আবার চা
 msgid "Something went wrong while rejoining. Please try again in a moment."
 msgstr "আবার যোগ দিতে সমস্যা হয়েছে। একটু পরে আবার চেষ্টা করুন।"
 
-#. Body of the error modal shown when toggling mention suppression bypass fails.
 #. Body of the error modal shown when toggling staff DM access fails.
 #: src/features/ui/action_menu/items/StaffUserControlsMenuItems.tsx
 msgid "Something went wrong while saving this setting. Please try again in a moment."
@@ -37273,10 +37250,6 @@ msgstr "এমবেড লুকান"
 #: src/features/ui/action_menu/items/BulkSettingsMenuItems.tsx
 msgid "Suppress role mentions"
 msgstr "রোল মেনশন বন্ধ রাখুন"
-
-#: src/features/channel/components/channel_header_components/developer_tools/GeneralOptionsMenu.tsx
-msgid "Suppress unprivileged self-mentions"
-msgstr "অনুমতিহীন নিজস্ব মেনশন বন্ধ রাখুন"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/VoiceVideoSections.ts

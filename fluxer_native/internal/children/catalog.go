@@ -58,7 +58,6 @@ var fluxerEnv = with(postgresEnv, map[string]string{
 	"FLUXER_APP_ORIGIN_ALIASES":                             "${FLUXER_APP_ORIGIN_ALIASES:-}",
 	"FLUXER_BREACHED_PASSWORD_CHECK_ENABLED":                "${FLUXER_BREACHED_PASSWORD_CHECK_ENABLED:-}",
 	"FLUXER_BLOCKLIST_FEEDS_ENABLED":                        "${FLUXER_BLOCKLIST_FEEDS_ENABLED:-}",
-	"FLUXER_BLOCKLIST_FEEDS_BUCKET":                         "${FLUXER_BLOCKLIST_FEEDS_BUCKET:-}",
 	"FLUXER_PRICE_ANNOUNCEMENT":                             "${FLUXER_PRICE_ANNOUNCEMENT:-}",
 	"FLUXER_DOWNLOADS_BASE_URL":                             "${FLUXER_DOWNLOADS_BASE_URL:-}",
 	"FLUXER_HOSTED_MEDIA_BASE_URL":                          "${FLUXER_HOSTED_MEDIA_BASE_URL:-}",
@@ -488,6 +487,7 @@ var childEnv = map[string]map[string]string{
 		"FLUXER_SVC_MODE":                       "combined",
 		"FLUXER_MEDIA_PROXY_ENDPOINT":           "http://media-proxy:8080",
 		"FLUXER_ACTIVITYPUB_SIGNING_KEY_BASE64": "${FLUXER_ACTIVITYPUB_SIGNING_KEY_BASE64:-}",
+		"FLUXER_UNFURL_ALLOWED_HOSTS":           "${FLUXER_UNFURL_ALLOWED_HOSTS:-}",
 		"FLUXER_UNFURL_HOST_REWRITES":           "${FLUXER_UNFURL_HOST_REWRITES:-}",
 	}),
 
@@ -595,6 +595,7 @@ var directSettings = map[string]direct{
 	"FLUXER_BACKUP_SCHEDULE":     {"off", []string{BackupReader}},
 	"FLUXER_BACKUP_KEEP":         {"7", []string{BackupReader}},
 	"FLUXER_BACKUP_HOUR":         {"3", []string{BackupReader}},
+	"FLUXER_BACKUP_SKIP":         {"", []string{BackupReader}},
 	"FLUXER_BACKUP_ON_UPGRADE":   {"true", []string{BackupReader}},
 	spec.UpdateCheckEnv:          {"false", []string{UpdateReader}},
 	spec.UpdateCheckURLEnv:       {updates.DefaultURL, []string{UpdateReader}},
