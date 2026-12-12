@@ -176,7 +176,9 @@ cleanupLinuxChromiumSpellcheckDictionaries(userDataConfig.base);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const AVIA_PLUGINS: string[] = [
+	'ModalAPI.js',
 	'NotificationAPI.js',
+	'UpdateChecker.js',
 	'HideUpdaterIcon.js',
 	'RefreshTitlebarButton.js',
 	'menu.js',
