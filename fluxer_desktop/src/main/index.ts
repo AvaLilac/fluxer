@@ -182,13 +182,13 @@ const AVIA_PLUGINS: string[] = [
 	'CategoryAPI.js',
 	'ToolbarAPI.js',
 	'ActionMenuAPI.js',
-	'UpdateChecker.js',
 	'HideUpdaterIcon.js',
 	'RefreshTitlebarButton.js',
 	'FluxerBadges.js',
 	'FontLoader.js',
 	'localplugins.js',
 	'AviaPluginRepo.js',
+	'UpdateChecker.js',
 ];
 
 async function loadAviaInject(window: Electron.BrowserWindow): Promise<void> {
