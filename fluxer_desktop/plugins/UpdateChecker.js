@@ -4,7 +4,7 @@
     if (window.__UPDATE_CHECKER__) return;
     window.__UPDATE_CHECKER__ = true;
 
-    const CURRENT_VERSION = "1.0.0";
+    const CURRENT_VERSION = "1.1.0";
     const UPDATE_URL = "https://api.github.com/repos/AvaLilac/fluxer/contents/AviaClientVersion.json";
     const RELEASE_URL = "https://github.com/AvaLilac/fluxer/releases/latest";
     const STORAGE_KEY = "avia_update_auto_check";
