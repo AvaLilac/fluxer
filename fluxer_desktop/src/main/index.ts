@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {getDesktopWindowBehaviorSettings} from '@electron/common/DesktopConfig';
 import {DESKTOP_APP_NAME} from '@electron/common/DesktopIdentity';
 import {errorMessage} from '@electron/common/ErrorMessage';
@@ -84,6 +85,7 @@ import {ensureLinuxDesktopEntry} from '@electron/main/LinuxDesktopEntry';
 import {startLinuxLauncherBadge} from '@electron/main/LinuxLauncherBadge';
 import {cleanupDesktopLocalAppProtocol} from '@electron/main/LocalAppProtocol';
 import {initializeMainI18n, t} from '@electron/main/MainI18n';
+import {createApplicationMenu} from '@electron/main/Menu';
 import {
 	hasQuitStarted,
 	isStartupWindowPending,
@@ -171,36 +173,38 @@ log.info('Configured user data storage', {
 
 cleanupLinuxChromiumSpellcheckDictionaries(userDataConfig.base);
 
-loadDesktopConfig(userDataConfig.base);
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const AVIA_PLUGINS: string[] = [
+	'ModalAPI.js',
+	'NotificationAPI.js',
+	'UpdateChecker.js',
+	'HideUpdaterIcon.js',
 	'RefreshTitlebarButton.js',
 	'menu.js',
+	'FluxerBadges.js',
 	'CategoryAPI.js',
+	'ToolbarAPI.js',
+	'ActionMenuAPI.js',
 	'FontLoader.js',
-	'OnlinePlugins.js',
 	'localplugins.js',
-	'ThemesManager.js',
-	'AviaPluginThemeRepo.js',
+	'AviaPluginRepo.js',
 ];
 
-function loadAviaInject(window: Electron.BrowserWindow): void {
-	window.webContents.on('dom-ready', async () => {
-		log.info('[AviaInject] dom-ready fired, injecting plugins');
-		try {
-			for (const plugin of AVIA_PLUGINS) {
-				const pluginPath: string = path.join(__dirname, 'plugins', plugin);
-				log.info(`[AviaInject] loading ${pluginPath}`);
-				const pluginCode: string = fs.readFileSync(pluginPath, 'utf8');
-				await window.webContents.executeJavaScript(pluginCode, true);
-				log.info(`[AviaInject] injected ${plugin}`);
-			}
-		} catch (error) {
-			log.error('[AviaInject] plugin injection failed:', error);
+async function loadAviaInject(window: Electron.BrowserWindow): Promise<void> {
+	try {
+		for (const plugin of AVIA_PLUGINS) {
+			if (window.isDestroyed() || window.webContents.isDestroyed()) return;
+
+			const pluginPath: string = path.join(__dirname, 'plugins', plugin);
+			log.info(`[AviaInject] loading ${pluginPath}`);
+			const pluginCode: string = fs.readFileSync(pluginPath, 'utf8');
+			await window.webContents.executeJavaScript(pluginCode, true);
+			log.info(`[AviaInject] injected ${plugin}`);
 		}
-	});
+	} catch (error) {
+		log.error('[AviaInject] plugin injection failed:', error);
+	}
 }
 
 function exitCli(code: number): void {
@@ -850,8 +854,18 @@ export async function finishMainAppStartup(): Promise<void> {
 	}
 	await new Promise<void>((resolve) => setImmediate(resolve));
 	await new Promise<void>((resolve) => onMainWindowReady(resolve));
-	const launchNetLog = startLaunchNetLog();
 	stopStartupIfQuitting();
+
+	const mainWindow = getMainWindow();
+	if (mainWindow !== null && !mainWindow.isDestroyed()) {
+		mainWindow.webContents.on('did-finish-load', () => {
+			void loadAviaInject(mainWindow);
+		});
+
+		await loadAviaInject(mainWindow);
+	}
+
+	const launchNetLog = startLaunchNetLog();
 	runStartupPhase('gateway-transport-warmup', warmGatewayTransport);
 	try {
 		runStartupPhase('linux-desktop-entry', ensureLinuxDesktopEntry);

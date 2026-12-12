@@ -1,3 +1,4 @@
+
 name: build AviaClient
 
 on:
@@ -49,15 +50,15 @@ jobs:
           ref: main
 
       - name: Set up Rust toolchain (CI helpers)
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.100.1"
 
       - name: Set metadata
         id: meta
         env:
           GH_TOKEN: ${{ github.token }}
-          FLUXER_BUILD_VERSION: ${{ inputs.build_version }}
+          BUILD_VERSION: ${{ inputs.build_version }}
         run: >-
           cargo run --locked --quiet --manifest-path tools/ci/Cargo.toml -- build-desktop
           --step set_metadata
@@ -67,7 +68,7 @@ jobs:
     name: Build shared renderer assets
     needs:
       - meta
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -94,9 +95,9 @@ jobs:
           path: source
 
       - name: Set up Rust toolchain (renderer wasm)
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.100.1"
           targets: wasm32-unknown-unknown
 
       - name: Set workdir (Unix)
@@ -107,7 +108,7 @@ jobs:
           --step set_workdir_unix
 
       - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 26
 
@@ -151,12 +152,6 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step update_version
 
-      - name: Set build channel
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step set_build_channel
-
       - name: Build shared renderer assets
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         run: >-
@@ -169,7 +164,7 @@ jobs:
           --step prepare_shared_assets
 
       - name: Upload shared renderer artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: desktop-shared-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-${{ needs.meta.outputs.source_sha }}
           path: source/desktop-shared-assets
@@ -188,7 +183,7 @@ jobs:
           --step pack_modules
 
       - name: Upload desktop module packages
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: desktop-modules-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-${{ needs.meta.outputs.source_sha }}
           path: |
@@ -206,7 +201,7 @@ jobs:
       - meta
       - shared_assets
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -234,6 +229,7 @@ jobs:
       PLATFORM: ${{ matrix.platform }}
       ARCH: ${{ matrix.arch }}
       ELECTRON_ARCH: ${{ matrix.arch }}
+      FLATPAK_BUILDER_IMAGE: docker.io/library/fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
 
     steps:
       - name: Checkout CI helpers
@@ -249,14 +245,24 @@ jobs:
           path: source
 
       - name: Set up Rust toolchain (CI helpers)
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.100.1"
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.14"
+
+      - name: Ensure python3 command (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $python = (Get-Command python).Source
+          $shimDir = Join-Path $env:RUNNER_TEMP 'python3-shim'
+          New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+          Set-Content -Path (Join-Path $shimDir 'python3.cmd') -Value "@echo off`n`"$python`" %*"
+          Add-Content -Path $env:GITHUB_PATH -Value $shimDir
 
       - name: Install Python setuptools (Linux)
         if: matrix.platform == 'linux'
@@ -279,7 +285,7 @@ jobs:
           --step set_workdir_unix
 
       - name: Set up Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 26
 
@@ -318,14 +324,14 @@ jobs:
 
       - name: Set up Rust toolchain (Unix)
         if: matrix.platform != 'windows'
-        uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
-          toolchain: "1.98.1"
+          toolchain: "1.100.1"
           targets: x86_64-unknown-linux-gnu
 
       - name: Set up MSVC env (Windows)
         if: matrix.platform == 'windows'
-        uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9
+        uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8
         with:
           arch: amd64
 
@@ -349,16 +355,8 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step update_version
 
-      - name: Set build channel
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        env:
-          BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step set_build_channel
-
       - name: Download shared renderer artifact
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: desktop-shared-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-${{ needs.meta.outputs.source_sha }}
           path: source/desktop-shared-assets
@@ -387,6 +385,16 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_app_windows
+
+      - name: Verify the packaged shell starts and boots its bundled renderer (Windows)
+        if: matrix.platform == 'windows' && matrix.arch == 'x64'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        env:
+          BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
+          BUILD_VERSION: ${{ env.BUILD_VERSION }}
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step verify_bundled_renderer_windows
 
       - name: Create portable ZIP (Windows)
         if: matrix.platform == 'windows'
@@ -425,20 +433,164 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_app_linux
 
+      - name: Check Linux Electron dependencies
+        if: matrix.platform == 'linux'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: bash
+        run: |
+          ldd dist-electron/linux-unpacked/fluxer || true
+
       - name: Verify the packaged shell boots its bundled renderer (Linux)
         if: matrix.platform == 'linux' && matrix.arch == 'x64'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         env:
           BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
-          BUILD_VERSION: ${{ env.VERSION }}
+          BUILD_VERSION: ${{ env.BUILD_VERSION }}
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step verify_bundled_renderer_linux
 
-      - name: Upload artifacts to GitHub Actions
-        uses: actions/upload-artifact@v4
+      - name: Prepare artifacts (Unix)
+        if: runner.os != 'Windows'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step prepare_artifacts_unix
+
+      - name: Build AppImage update feed (Linux)
+        if: matrix.platform == 'linux'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step build_appimage_update_feed
+
+      - name: Generate SHA256 checksums (Unix)
+        if: runner.os != 'Windows'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step generate_checksums_unix
+
+      - name: Stage Linux build artifacts
+        if: matrix.platform == 'linux'
+        id: handoff
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step stage_handoff
+
+      - name: Build Flatpak bundle (Linux)
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          staging="$GITHUB_WORKSPACE/upload_staging"
+          desktop_dir="${{ env.WORKDIR }}/fluxer_desktop"
+          tarball="$(find "$staging" -maxdepth 1 -type f -name '*.tar.gz' -print -quit)"
+          if [ -z "$tarball" ]; then
+            echo "Linux release tarball was not found in $staging."
+            find "$GITHUB_WORKSPACE" -maxdepth 3 -type f -print
+            exit 1
+          fi
+          case "$BUILD_CHANNEL" in
+            canary)
+              app_id="app.fluxer.FluxerCanary"
+              product="Fluxer-Canary"
+              ;;
+            stable)
+              app_id="app.fluxer.Fluxer"
+              product="Fluxer"
+              ;;
+            *)
+              echo "Unsupported Flatpak channel: $BUILD_CHANNEL"
+              exit 1
+              ;;
+          esac
+          mkdir -p "$GITHUB_WORKSPACE/linux_repos"
+          (
+            cd "$desktop_dir"
+            ./packaging/linux/flatpak-release-asset.sh \
+              "$BUILD_CHANNEL" "$BUILD_VERSION" "$PUB_DATE" "x86_64" "$tarball" "$GITHUB_WORKSPACE/linux_repos"
+          )
+          repo="$desktop_dir/flatpak_build/repo"
+          if [ ! -d "$repo/objects" ] || [ ! -f "$repo/config" ]; then
+            echo "Flatpak OSTree repository was not created correctly at $repo."
+            find "$repo" -maxdepth 2 -print 2>/dev/null || true
+            exit 1
+          fi
+          mkdir -p "$repo/tmp"
+          bundle="$staging/${product}-${BUILD_VERSION}-flatpak-x86_64.flatpak"
+          docker run --rm \
+            --volume "$repo:/repo" \
+            --volume "$staging:/out" \
+            --env "APP_ID=$app_id" \
+            --env "BUNDLE_NAME=$(basename "$bundle")" \
+            "$FLATPAK_BUILDER_IMAGE" \
+            sh -ec 'dnf install -y --setopt=install_weak_deps=False flatpak && flatpak build-bundle --arch=x86_64 /repo "/out/$BUNDLE_NAME" "$APP_ID" stable'
+          test -s "$bundle"
+          echo "Created Flatpak bundle: $bundle"
+
+      - name: Prepare Windows portable artifact
+        if: matrix.platform == 'windows'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dist = Join-Path (Get-Location) "dist-electron"
+          $staging = Join-Path (Get-Location) "upload_staging"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+
+          $zip = Get-ChildItem -Path $dist -Filter "*.zip" -File -Recurse |
+            Where-Object { $_.Name -match "portable" } |
+            Select-Object -First 1
+
+          if (-not $zip) {
+            $zip = Get-ChildItem -Path $dist -Filter "*.zip" -File -Recurse |
+              Select-Object -First 1
+          }
+
+          if (-not $zip) {
+            throw "The Windows portable ZIP was not found in dist-electron."
+          }
+
+          $destination = Join-Path $staging $zip.Name
+          Copy-Item -LiteralPath $zip.FullName -Destination $destination -Force
+
+          $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$destination.sha256" -Value "$hash  $($zip.Name)" -NoNewline
+
+      - name: Upload Linux build with Flatpak
+        if: matrix.platform == 'linux'
+        id: upload_linux
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: fluxer-${{ matrix.platform }}-${{ matrix.arch }}-unsigned
-          path: ${{ env.WORKDIR }}/fluxer_desktop/dist-electron/**
-          if-no-files-found: warn
+          name: ${{ steps.handoff.outputs.artifact_name }}
+          path: ${{ github.workspace }}/upload_staging
+          if-no-files-found: error
           retention-days: 14
+          compression-level: 0
+
+      - name: Print Linux download URL
+        if: matrix.platform == 'linux'
+        shell: bash
+        env:
+          ARTIFACT_URL: ${{ steps.upload_linux.outputs.artifact-url }}
+        run: |
+          echo "Linux artifact download URL:"
+          echo "$ARTIFACT_URL"
+
+      - name: Upload Windows portable build
+        if: matrix.platform == 'windows'
+        id: upload_windows
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: fluxer-desktop-${{ needs.meta.outputs.build_channel }}-${{ needs.meta.outputs.version }}-windows-x64
+          path: ${{ env.WORKDIR }}/fluxer_desktop/upload_staging
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Print Windows download URL
+        if: matrix.platform == 'windows'
+        shell: bash
+        env:
+          ARTIFACT_URL: ${{ steps.upload_windows.outputs.artifact-url }}
+        run: |
+          echo "Windows artifact download URL:"
+          echo "$ARTIFACT_URL"
