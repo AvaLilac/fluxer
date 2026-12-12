@@ -818,17 +818,19 @@
                         onClick: openLink(LINKTREE_URL)
                     });
                     window.AviaCategory.register({
-                        id: "AviaClient",
-                        name: "(AutoJoins) Fluxer Server",
+                        id: "AviaClientv",
+                        name: " Fluxer Server",
                         icon: "desktop_windows",
                         onClick: async () => {
-                            const token = localStorage.getItem("token");
-                            await fetch("/api/v1/invites/" + FLUXER_SERVER_CODE, {
-                                method: "POST",
-                                headers: {
-                                    Authorization: token
-                                }
-                            });
+                            const req = window.__aviaRspackRequire;
+                            const map = await fetch("/module-map.json").then(r => r.json());
+                            const resolve = path => req(map.modules[path].id);
+
+                            const InviteCommands = resolve("fluxer_app/src/features/invite/commands/InviteCommands.tsx");
+                            const InstanceHTTP = resolve("fluxer_app/src/features/platform/transport/InstanceHTTP.ts");
+                            const target = InstanceHTTP.k9();
+
+                            await InviteCommands.openAcceptModal(FLUXER_SERVER_CODE, target);
                         }
                     });
                     window.AviaCategory.register({
