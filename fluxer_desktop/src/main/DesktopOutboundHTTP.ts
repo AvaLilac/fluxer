@@ -16,7 +16,10 @@ import {
 	resolveDesktopSessionProxy,
 	sendThroughDesktopSession,
 } from '@electron/main/DesktopSessionHTTP';
-import {resolveDesktopTrustedCertificates} from '@electron/main/DesktopTrustedCertificates';
+import {
+	forgetDesktopTrustedCertificates,
+	resolveDesktopTrustedCertificates,
+} from '@electron/main/DesktopTrustedCertificates';
 import {normalizeHTTPNetworkOrigin} from '@fluxer/instance_bootstrap/src/NetworkOrigin';
 import {isPublicIpAddress, parseIpAddress} from '@fluxer/ip_utils/src/IpAddress';
 
@@ -133,6 +136,7 @@ interface DesktopOutboundGETRequest {
 	readonly context: string;
 	readonly timeoutMs: number;
 	readonly url: URL;
+	readonly signal?: AbortSignal | null;
 }
 
 export interface DesktopOutboundHTTPMessage {
@@ -570,6 +574,20 @@ interface DesktopSecureAgents {
 	readonly originRequest: https.Agent;
 }
 
+const UNTRUSTED_CERTIFICATE_CODES = new Set([
+	'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+	'UNABLE_TO_GET_ISSUER_CERT',
+	'UNABLE_TO_GET_ISSUER_CERT_LOCALLY',
+	'SELF_SIGNED_CERT_IN_CHAIN',
+	'DEPTH_ZERO_SELF_SIGNED_CERT',
+	'CERT_UNTRUSTED',
+]);
+
+function isUntrustedCertificateError(error: unknown): boolean {
+	const code = (error as NodeJS.ErrnoException | null)?.code;
+	return typeof code === 'string' && UNTRUSTED_CERTIFICATE_CODES.has(code);
+}
+
 export class DesktopOutboundHTTP {
 	private readonly httpAgent = new HappyEyeballsHttpAgent({
 		keepAlive: true,
@@ -780,6 +798,15 @@ export class DesktopOutboundHTTP {
 		return this.secureAgents;
 	}
 
+	private forgetTrust(): void {
+		if (this.trustedCertificates !== undefined || this.secureAgents === null || !forgetDesktopTrustedCertificates()) {
+			return;
+		}
+		this.secureAgents.request.destroy();
+		this.secureAgents.originRequest.destroy();
+		this.secureAgents = null;
+	}
+
 	public cleanup(): void {
 		if (!this.acceptingRequests) {
 			return;
@@ -803,12 +830,15 @@ export class DesktopOutboundHTTP {
 			body: null,
 			headers: {},
 			method: 'GET',
-			signal: null,
+			signal: request.signal ?? null,
 			target: request.url,
 			timeout: () => new DesktopOutboundHTTPTimeoutError(),
 			timeoutMs: request.timeoutMs,
 			release,
 		}).catch((error: unknown) => {
+			if (request.signal?.aborted === true) {
+				throw new DesktopOutboundHTTPRequestAbortedError(request.url.toString());
+			}
 			if (error instanceof DesktopOutboundHTTPTimeoutError) {
 				throw error;
 			}
@@ -962,18 +992,37 @@ export class DesktopOutboundHTTP {
 			}, request.timeoutMs);
 			deadline.unref();
 			let settled = false;
+			const onAbort = (): void => {
+				const error = new DesktopOutboundHTTPRequestAbortedError(request.url.toString());
+				clientRequest.destroy(error);
+				connection.abort(error);
+			};
 			const settle = (): void => {
 				if (settled) {
 					return;
 				}
 				settled = true;
 				clearTimeout(deadline);
+				request.signal?.removeEventListener('abort', onAbort);
 				release();
 			};
+			if (request.signal != null) {
+				if (request.signal.aborted) {
+					settle();
+					clientRequest.destroy();
+					reject(new DesktopOutboundHTTPRequestAbortedError(request.url.toString()));
+					return;
+				}
+				request.signal.addEventListener('abort', onAbort);
+			}
 			clientRequest.on('error', (error) => {
 				settle();
 				if (error instanceof DesktopOutboundHTTPTimeoutError) {
 					reject(error);
+					return;
+				}
+				if (request.signal?.aborted === true) {
+					reject(new DesktopOutboundHTTPRequestAbortedError(request.url.toString()));
 					return;
 				}
 				logger.warn('Outbound request failed', {context: request.context, hostname: request.url.hostname, error});
@@ -1164,6 +1213,9 @@ export class DesktopOutboundHTTP {
 					if (isUnreachableAddressError(error)) {
 						this.markBindingUnreachable(binding);
 					}
+					if (isUntrustedCertificateError(error)) {
+						this.forgetTrust();
+					}
 					reject(error);
 				});
 				clientRequest.on('response', (message) => {
@@ -1235,6 +1287,10 @@ let sharedOutboundHTTP: DesktopOutboundHTTP | null = null;
 export function getDesktopOutboundHTTP(): DesktopOutboundHTTP {
 	sharedOutboundHTTP ??= new DesktopOutboundHTTP();
 	return sharedOutboundHTTP;
+}
+
+export function registeredDesktopInstanceOrigins(): Array<string> {
+	return sharedOutboundHTTP?.registeredInstanceOrigins() ?? [];
 }
 
 export function cleanupDesktopOutboundHTTP(): void {

@@ -58,6 +58,7 @@ import type {
 	VoiceBackgroundMediaCacheResult,
 	VoiceBackgroundMediaReadResult,
 } from '@fluxer/desktop_ipc/src/DesktopBridgeTypes';
+import type {DesktopFavoritesCopiesAPI} from '@fluxer/desktop_ipc/src/FavoritesCopiesContract';
 import type {NativeGatewayTransportAPI} from '@fluxer/desktop_ipc/src/GatewayTransportContract';
 import type {DesktopKnownInstanceStorageAPI} from '@fluxer/desktop_ipc/src/KnownInstanceContract';
 import type {DesktopLegacyHarvest} from '@fluxer/desktop_ipc/src/LegacyHarvestContract';
@@ -98,13 +99,18 @@ export interface DesktopInfo {
 	portable: boolean;
 	flatpak: boolean;
 	flatpakAppId: string | null;
+	shellUpdates?: 'app' | 'download' | 'package-manager';
 	chromiumRuntime: ChromiumRuntimeInfo;
 }
+
+export type MonochromeTrayIconTone = 'auto' | 'white' | 'black';
 
 export interface DesktopWindowBehaviorSettings {
 	showTrayIcon: boolean;
 	coloredTrayIcon?: boolean;
+	monochromeTrayIconTone?: MonochromeTrayIconTone;
 	darkTaskbarBadge?: boolean;
+	unreadLauncherBadge?: boolean;
 	minimizeToTray: boolean;
 	closeToTray: boolean;
 	startMinimized?: boolean;
@@ -224,6 +230,17 @@ export interface DownloadResult {
 	error?: string;
 }
 
+type DownloadEntryState = 'started' | 'progressing' | 'completed' | 'failed' | 'canceled';
+
+export interface DownloadEntryEvent {
+	id: string;
+	fileName: string;
+	state: DownloadEntryState;
+	receivedBytes: number;
+	totalBytes: number | null;
+	fileExists: boolean;
+}
+
 interface DesktopLocalAppUploadAPI {
 	subscribe: (listener: (progress: DesktopLocalAppUploadProgress) => void) => () => void;
 }
@@ -282,6 +299,7 @@ export interface ElectronAPI {
 	cacheVoiceBackgroundMedia?(options: VoiceBackgroundMediaCacheRequest): Promise<VoiceBackgroundMediaCacheResult>;
 	readVoiceBackgroundMedia?(id: string): Promise<VoiceBackgroundMediaReadResult | null>;
 	deleteVoiceBackgroundMedia?(id: string): Promise<void>;
+	favoritesCopies?: DesktopFavoritesCopiesAPI;
 	getDesktopTroubleshootingSettings?(): Promise<DesktopTroubleshootingSettings>;
 	setDesktopDisableHardwareAcceleration?(
 		options: SetDesktopTroubleshootingDisableHardwareAccelerationOptions,
@@ -369,6 +387,8 @@ export interface ElectronAPI {
 	onWindowLiveResizeChange?(callback: (isResizing: boolean) => void): () => void;
 	onWindowMaximizeChange?(callback: (isMaximized: boolean) => void): () => void;
 	windowIsMaximized?(): Promise<boolean>;
+	windowIsShown?(): Promise<boolean>;
+	onWindowShownChange?(callback: (shown: boolean) => void): () => void;
 	popoutSetAlwaysOnTop?(key: string, flag: boolean): Promise<boolean>;
 	popoutFocus?(key: string): Promise<boolean>;
 	cssEditorWindow?: true;
@@ -378,7 +398,15 @@ export interface ElectronAPI {
 	windowMinimize?(): void;
 	windowMaximize?(): void;
 	windowClose?(): void;
+	onDownloadsChanged?(callback: (entries: Array<DownloadEntryEvent>) => void): () => void;
+	downloadsList?(): Promise<Array<DownloadEntryEvent>>;
+	downloadCancel?(id: string): void;
+	downloadOpen?(id: string): void;
+	downloadReveal?(id: string): void;
+	downloadDismiss?(id: string): void;
+	downloadsClear?(): void;
 	passkeyIsSupported?(): Promise<boolean>;
+	passkeySupportsPhone?(): Promise<boolean>;
 	passkeyRegister?(
 		options: unknown,
 		requestContext?: {pin?: string; instanceKey?: string},

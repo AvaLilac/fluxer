@@ -42,6 +42,8 @@ const APP_SRC_DIR = path.join(MONOREPO_ROOT, 'fluxer_app', 'src');
 const ACCOUNT_ENGINE_SOURCE = path.join(SRC_DIR, 'engine', 'AccountEngineMain.ts');
 const ACCOUNT_ENGINE_CORE_SOURCE = path.join(APP_SRC_DIR, 'features', 'account_engine', 'core', 'index.ts');
 const ACCOUNT_ENGINE_OUTPUT_FILE_NAME = 'AccountEngine.cjs';
+const FAVORITES_COPIER_SOURCE = path.join(SRC_DIR, 'engine', 'FavoritesCopierMain.ts');
+const FAVORITES_COPIER_OUTPUT_FILE_NAME = 'FavoritesCopier.cjs';
 const PLUGINS_SOURCE_DIR = path.join(ROOT_DIR, 'plugins');
 const requireModule = createRequire(import.meta.url);
 const isProduction =
@@ -912,6 +914,23 @@ async function buildAccountEngine() {
 	console.log('Account engine build complete.');
 }
 
+async function buildFavoritesCopier() {
+	console.log('Building favorites copier...');
+	await esbuild.build({
+		entryPoints: [FAVORITES_COPIER_SOURCE],
+		bundle: true,
+		platform: 'node',
+		target: 'node22',
+		format: 'cjs',
+		outfile: path.join(DIST_DIR, 'engine', FAVORITES_COPIER_OUTPUT_FILE_NAME),
+		minify: isProduction,
+		sourcemap: true,
+		tsconfig: DESKTOP_TSCONFIG,
+		define: {'process.env.NODE_ENV': JSON.stringify(isProduction ? 'production' : 'development')},
+	});
+	console.log('Favorites copier build complete.');
+}
+
 async function buildPreload() {
 	console.log('Building preload scripts...');
 	await Promise.all([
@@ -982,7 +1001,7 @@ async function build() {
 	if (modulesEnabled) {
 		prunePackedRendererModules();
 	}
-	await Promise.all([buildMain(), buildPreload(), buildAccountEngine()]);
+	await Promise.all([buildMain(), buildPreload(), buildAccountEngine(), buildFavoritesCopier()]);
 	assertBuildChannelDefined();
 	copySplashAssets();
 	copyPlugins();

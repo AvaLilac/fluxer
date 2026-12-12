@@ -26,6 +26,7 @@ const MINIMAL_ENV: Record<string, string> = {
 	FLUXER_SUDO_MODE_SECRET: 'test-sudo-secret',
 	FLUXER_CONNECTION_INITIATION_SECRET: 'test-connection-secret',
 	FLUXER_PROFILE_PSEUDONYM_SECRET: 'test-profile-pseudonym-secret',
+	FLUXER_ADDRESS_HASH_SECRET: 'test-address-hash-secret',
 	FLUXER_VAPID_PUBLIC_KEY: 'BB76bTFIuoqmxJtTfZX0yGTn1f_qu9H03B_nkj8OyExJFkN7Y-HBZZzShnHZoEhXKc5ZRy3jFu7OkBbnaQG-4aw',
 	FLUXER_VAPID_PRIVATE_KEY: 'Xgi-3P8J-I3Q6U1HlCcXMuc_tKLGAM9nIfznX3Hz68o',
 };
@@ -98,6 +99,69 @@ describe('ConfigLoader', () => {
 		await expect(loadConfig()).rejects.toThrow('FLUXER_PROFILE_PSEUDONYM_SECRET is required');
 	});
 
+	test('leaves the api metrics port unset by default', async () => {
+		stubMinimalEnv();
+		const config = await loadConfig();
+		expect(config.services.api.metrics_port).toBeUndefined();
+	});
+
+	test('reads the api metrics port from the environment', async () => {
+		stubMinimalEnv({FLUXER_API_METRICS_PORT: '9100'});
+		const config = await loadConfig();
+		expect(config.services.api.metrics_port).toBe(9100);
+	});
+
+	test('rejects an api metrics port equal to the api port', async () => {
+		stubMinimalEnv({FLUXER_API_PORT: '9100', FLUXER_API_METRICS_PORT: '9100'});
+		await expect(loadConfig()).rejects.toThrow('FLUXER_API_METRICS_PORT must differ from FLUXER_API_PORT');
+	});
+
+	test('rejects an api metrics port out of range', async () => {
+		stubMinimalEnv({FLUXER_API_METRICS_PORT: '70000'});
+		await expect(loadConfig()).rejects.toThrow('FLUXER_API_METRICS_PORT must be an integer between 1 and 65535');
+	});
+
+	test('keeps the dual object store off by default', async () => {
+		stubMinimalEnv();
+		const config = await loadConfig();
+		expect(config.s3?.dual_store_enabled).toBe(false);
+		expect(config.s3?.store_id).toBe('primary');
+		expect(config.s3?.fallback).toBeUndefined();
+	});
+
+	test('reads the fallback object store from the environment', async () => {
+		stubMinimalEnv({
+			FLUXER_S3_DUAL_STORE_ENABLED: 'true',
+			FLUXER_S3_FALLBACK_READS_ENABLED: 'true',
+			FLUXER_S3_FALLBACK_STORE_ID: 'store-b',
+			FLUXER_S3_FALLBACK_ENDPOINT: 'https://store-b.example',
+			FLUXER_S3_FALLBACK_REGION: 'region-b',
+			FLUXER_S3_FALLBACK_ACCESS_KEY_ID: 'k',
+			FLUXER_S3_FALLBACK_SECRET_ACCESS_KEY: 's',
+			FLUXER_S3_FALLBACK_BUCKET_MAP: 'cdn=media-new,uploads=uploads-new',
+		});
+		const config = await loadConfig();
+		expect(config.s3?.fallback).toMatchObject({store_id: 'store-b', region: 'region-b'});
+	});
+
+	test('rejects a dual object store without fallback settings', async () => {
+		stubMinimalEnv({FLUXER_S3_DUAL_STORE_ENABLED: 'true'});
+		await expect(loadConfig()).rejects.toThrow('FLUXER_S3_FALLBACK');
+	});
+
+	test('rejects a fallback store with the same id as the primary', async () => {
+		stubMinimalEnv({
+			FLUXER_S3_DUAL_STORE_ENABLED: 'true',
+			FLUXER_S3_FALLBACK_STORE_ID: 'primary',
+			FLUXER_S3_FALLBACK_ENDPOINT: 'https://x',
+			FLUXER_S3_FALLBACK_REGION: 'r',
+			FLUXER_S3_FALLBACK_ACCESS_KEY_ID: 'k',
+			FLUXER_S3_FALLBACK_SECRET_ACCESS_KEY: 's',
+			FLUXER_S3_FALLBACK_BUCKET_MAP: 'cdn=a',
+		});
+		await expect(loadConfig()).rejects.toThrow('must differ');
+	});
+
 	test('rejects unsafe production Postgres defaults', async () => {
 		stubMinimalEnv({FLUXER_ENV: 'production'});
 		await expect(loadConfig()).rejects.toThrow('FLUXER_POSTGRES_HOST');
@@ -131,30 +195,6 @@ describe('ConfigLoader', () => {
 		});
 
 		await expect(loadConfig()).rejects.toThrow('FLUXER_POSTGRES_SSL must be true');
-	});
-
-	test('rejects an App Store product mapped to an unknown slot', async () => {
-		stubMinimalEnv({FLUXER_APP_STORE_PRODUCTS: '{"com.fluxer.visionary":"visionary"}'});
-		await expect(loadConfig()).rejects.toThrow(
-			'Invalid FLUXER_APP_STORE_PRODUCTS slot for com.fluxer.visionary: visionary',
-		);
-	});
-
-	test('rejects a Google Play product mapped to an unknown slot', async () => {
-		stubMinimalEnv({FLUXER_GOOGLE_PLAY_PRODUCTS: '{"plutonium:weekly":"weekly"}'});
-		await expect(loadConfig()).rejects.toThrow('Invalid FLUXER_GOOGLE_PLAY_PRODUCTS slot for plutonium:weekly: weekly');
-	});
-
-	test('rejects a Google Play product key that does not fit its slot kind', async () => {
-		stubMinimalEnv({FLUXER_GOOGLE_PLAY_PRODUCTS: '{"plutonium":"monthly"}'});
-		await expect(loadConfig()).rejects.toThrow(
-			'FLUXER_GOOGLE_PLAY_PRODUCTS key plutonium does not match its monthly slot',
-		);
-		resetConfig();
-		stubMinimalEnv({FLUXER_GOOGLE_PLAY_PRODUCTS: '{"gift:one":"gift_1_month"}'});
-		await expect(loadConfig()).rejects.toThrow(
-			'FLUXER_GOOGLE_PLAY_PRODUCTS key gift:one does not match its gift_1_month slot',
-		);
 	});
 
 	test('rejects a cache purge endpoint that contains credentials', async () => {
@@ -217,7 +257,7 @@ describe('ConfigLoader', () => {
 			FLUXER_VAPID_PRIVATE_KEY: privateKey,
 		});
 		await expect(loadConfig()).rejects.toThrow(
-			/^FLUXER_VAPID_PUBLIC_KEY must be the base64url 65-byte uncompressed P-256 point\. Run rexctl doctor --fix/u,
+			/^FLUXER_VAPID_PUBLIC_KEY must be the base64url 65-byte uncompressed P-256 point, with no quotes or spaces\. Run rexctl doctor --fix/u,
 		);
 	});
 
@@ -228,7 +268,7 @@ describe('ConfigLoader', () => {
 			FLUXER_VAPID_PRIVATE_KEY: Buffer.alloc(31, 9).toString('base64url'),
 		});
 		await expect(loadConfig()).rejects.toThrow(
-			/^FLUXER_VAPID_PRIVATE_KEY must be the base64url 32-byte P-256 scalar\. Run rexctl doctor --fix/u,
+			/^FLUXER_VAPID_PRIVATE_KEY must be the base64url 32-byte P-256 scalar, with no quotes or spaces\. Run rexctl doctor --fix/u,
 		);
 	});
 

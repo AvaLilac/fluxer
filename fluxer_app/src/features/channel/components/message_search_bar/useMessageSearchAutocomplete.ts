@@ -30,12 +30,14 @@ import {
 import type {Channel} from '@app/features/channel/models/Channel';
 import ChannelSearch from '@app/features/channel/state/ChannelSearch';
 import Channels from '@app/features/channel/state/Channels';
+import FavoritesRollout from '@app/features/favorites/state/FavoritesRollout';
 import type {LexicalSearchInputHandle} from '@app/features/lexical/search/LexicalSearchInput';
 import MemberSearch, {type SearchContext} from '@app/features/member/state/MemberSearch';
 import {isIMEComposing} from '@app/features/messaging/utils/IMECompositionUtils';
 import SelectedChannel from '@app/features/navigation/state/SelectedChannel';
 import Permission from '@app/features/permissions/state/Permission';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
+import {isPrimaryModifierPressed} from '@app/features/platform/utils/PlatformHelpers';
 import SearchHistory, {
 	SEARCH_HISTORY_DISPLAY_LIMIT,
 	type SearchHistoryEntry,
@@ -251,15 +253,11 @@ export function useMessageSearchAutocomplete({
 		});
 	}, [openSearchInput]);
 	useEffect(() => {
-		if (contextId == null || channelGuildId == null || contextId !== channelGuildId) return;
-		SearchHistory.adoptLegacyEntries(
-			contextId,
-			Channels.getGuildChannels(channelGuildId).map((guildChannel) => guildChannel.id),
-		);
-	}, [contextId, channelGuildId]);
-	useEffect(() => {
 		const handleGlobalKeydown = (event: KeyboardEvent) => {
-			const isFind = (event.key === 'f' || event.key === 'F') && (event.metaKey || event.ctrlKey);
+			const isFind =
+				(event.key === 'f' || event.key === 'F') &&
+				isPrimaryModifierPressed(event) &&
+				(!FavoritesRollout.enabled || (!event.shiftKey && !event.altKey));
 			if (!isFind) return;
 			event.preventDefault();
 			event.stopPropagation();

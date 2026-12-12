@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Authentication from '@app/features/auth/state/Authentication';
+import {ChannelIcon} from '@app/features/channel/components/ChannelIcon';
 import styles from '@app/features/channel/components/ChannelSourcePreview.module.css';
 import type {Channel} from '@app/features/channel/models/Channel';
 import Channels from '@app/features/channel/state/Channels';
@@ -19,7 +20,7 @@ import {MEDIA_PROXY_ICON_SIZE_DEFAULT} from '@fluxer/constants/src/MediaProxyAss
 import type {MediaProxyImageSize} from '@fluxer/constants/src/MediaProxyImageSizes';
 import {msg, plural} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {HashIcon, NotePencilIcon, UserIcon, UsersIcon} from '@phosphor-icons/react';
+import {UserIcon, UsersIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
@@ -48,11 +49,18 @@ interface ChannelAvatarFallbackLabels {
 	personalNotes: string;
 }
 
+export interface ChannelSourceGuild {
+	id: string;
+	name: string;
+	icon: string | null;
+}
+
 interface ChannelSourcePreviewProps {
 	channel: Channel;
 	onClick?: () => void;
 	mentionCount?: number;
 	avatarSize?: MediaProxyImageSize;
+	fallbackGuild?: ChannelSourceGuild | null;
 }
 
 function getChannelDisplayName(channel: Channel): string {
@@ -107,17 +115,18 @@ function renderChannelAvatar(
 	channel: Channel,
 	size: MediaProxyImageSize,
 	fallbackLabels: ChannelAvatarFallbackLabels,
+	fallbackGuild: ChannelSourceGuild | null,
 ): React.ReactNode {
 	if (channel.guildId) {
-		const guild = Guilds.getGuild(channel.guildId);
+		const guild = Guilds.getGuild(channel.guildId) ?? fallbackGuild;
 		if (!guild) {
 			return renderAvatarFallback({
 				label: fallbackLabels.channel,
 				size,
 				content: (
-					<HashIcon
+					<ChannelIcon
+						channel={channel}
 						className={styles.fallbackIcon}
-						weight="bold"
 						data-flx="channel.channel-source-preview.render-channel-avatar.fallback-icon"
 					/>
 				),
@@ -129,6 +138,7 @@ function renderChannelAvatar(
 				name={guild.name}
 				icon={guild.icon}
 				sizePx={size}
+				className={styles.guildIcon}
 				containerProps={{
 					role: 'img',
 					'aria-label': guild.name,
@@ -185,9 +195,9 @@ function renderChannelAvatar(
 			label: fallbackLabels.personalNotes,
 			size,
 			content: (
-				<NotePencilIcon
+				<ChannelIcon
+					channel={channel}
 					className={styles.fallbackIcon}
-					weight="bold"
 					data-flx="channel.channel-source-preview.render-channel-avatar.fallback-icon--4"
 				/>
 			),
@@ -197,9 +207,9 @@ function renderChannelAvatar(
 		label: fallbackLabels.channel,
 		size,
 		content: (
-			<HashIcon
+			<ChannelIcon
+				channel={channel}
 				className={styles.fallbackIcon}
-				weight="bold"
 				data-flx="channel.channel-source-preview.render-channel-avatar.fallback-icon--5"
 			/>
 		),
@@ -211,9 +221,10 @@ export const ChannelSourcePreview = observer(function ChannelSourcePreview({
 	onClick,
 	mentionCount,
 	avatarSize,
+	fallbackGuild = null,
 }: ChannelSourcePreviewProps) {
 	const {i18n} = useLingui();
-	const guild = channel.guildId ? (Guilds.getGuild(channel.guildId) ?? null) : null;
+	const guild = channel.guildId ? (Guilds.getGuild(channel.guildId) ?? fallbackGuild) : null;
 	const category = channel.parentId ? (Channels.getChannel(channel.parentId) ?? null) : null;
 	const isGroupDm = channel.isGroupDM();
 	const isUserDm = channel.isDM();
@@ -292,10 +303,16 @@ export const ChannelSourcePreview = observer(function ChannelSourcePreview({
 	};
 	return (
 		<div className={styles.container} data-flx="channel.channel-source-preview.container">
-			{renderChannelAvatar(channel, resolvedAvatarSize, avatarFallbackLabels)}
+			{renderChannelAvatar(channel, resolvedAvatarSize, avatarFallbackLabels, fallbackGuild)}
 			<div className={styles.textContainer} data-flx="channel.channel-source-preview.text-container">
 				<div className={styles.nameRow} data-flx="channel.channel-source-preview.name-row">
-					{channel.guildId ? ChannelUtils.getIcon(channel, {className: styles.channelIcon, weight: 'bold'}) : null}
+					{channel.guildId ? (
+						<ChannelIcon
+							channel={channel}
+							className={styles.channelIcon}
+							data-flx="channel.channel-source-preview.channel-icon"
+						/>
+					) : null}
 					{renderNameAction()}
 					{mentionCount != null && mentionCount > 0 ? (
 						<MentionBadge

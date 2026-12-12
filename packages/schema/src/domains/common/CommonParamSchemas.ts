@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {ArchiveSubjectTypeSchema} from '@fluxer/schema/src/domains/admin/AdminArchiveSchemas';
-import {createStringType, SnowflakeType} from '@fluxer/schema/src/primitives/SchemaPrimitives';
+import {
+	coerceNumberFromString,
+	createStringType,
+	Int32Type,
+	SnowflakeType,
+} from '@fluxer/schema/src/primitives/SchemaPrimitives';
 import {z} from 'zod';
 
 export const GuildIdParam = z.object({
@@ -101,7 +106,7 @@ export const TargetIdParam = z.object({
 export type TargetIdParam = z.infer<typeof TargetIdParam>;
 
 export const ApplicationAuthorizationIdParam = z.object({
-	applicationId: SnowflakeType.describe('The ID of the application'),
+	application_id: SnowflakeType.describe('The ID of the application'),
 });
 
 export type ApplicationAuthorizationIdParam = z.infer<typeof ApplicationAuthorizationIdParam>;
@@ -149,6 +154,12 @@ export const ChannelIdMessageIdEmojiParam = ChannelIdMessageIdParam.extend({
 });
 
 export type ChannelIdMessageIdEmojiParam = z.infer<typeof ChannelIdMessageIdEmojiParam>;
+
+export const ChannelIdMessageIdAnswerIdParam = ChannelIdMessageIdParam.extend({
+	answer_id: coerceNumberFromString(Int32Type.min(1)).describe('The ID of the poll answer'),
+});
+
+export type ChannelIdMessageIdAnswerIdParam = z.infer<typeof ChannelIdMessageIdAnswerIdParam>;
 
 export const ChannelIdMessageIdEmojiTargetIdParam = ChannelIdMessageIdEmojiParam.extend(TargetIdParam.shape);
 
@@ -199,7 +210,7 @@ export const JobIdParam = z.object({
 export type JobIdParam = z.infer<typeof JobIdParam>;
 
 export const HarvestIdParam = z.object({
-	harvestId: SnowflakeType.describe('The ID of the harvest request'),
+	harvest_id: SnowflakeType.describe('The ID of the harvest request'),
 });
 
 export type HarvestIdParam = z.infer<typeof HarvestIdParam>;

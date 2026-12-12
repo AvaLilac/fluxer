@@ -81,6 +81,7 @@ import {cleanupLegacyHarvestHandlers, registerLegacyHarvestHandlers} from '@elec
 import {initializeLegacyOriginHarvest} from '@electron/main/LegacyOriginHarvest';
 import {cleanupVirtmic, registerVirtmicHandlers} from '@electron/main/LinuxAudioCapture';
 import {ensureLinuxDesktopEntry} from '@electron/main/LinuxDesktopEntry';
+import {startLinuxLauncherBadge} from '@electron/main/LinuxLauncherBadge';
 import {cleanupDesktopLocalAppProtocol} from '@electron/main/LocalAppProtocol';
 import {initializeMainI18n, t} from '@electron/main/MainI18n';
 import {
@@ -404,6 +405,7 @@ const resolveDesktopCapabilityManifest = (): DesktopCapabilityManifest => {
 		desktopCapabilityManifest = {
 			appStore: loadAppStoreAddon(),
 			gatewaySocket: loadNativeAddon(GATEWAY_SOCKET_ADDON_PACKAGE, loadGatewaySocketBinding),
+			youtubeNoCookie: true,
 		};
 		log.info('[Capabilities] Desktop capability manifest', desktopCapabilityManifest);
 	}
@@ -468,12 +470,12 @@ export function initializeMainWindowStartup(): void {
 			.then(() => {
 				if (event.sender.isDestroyed()) return;
 				event.returnValue = hasQuitStarted()
-					? {appStore: false, gatewaySocket: false}
+					? {appStore: false, gatewaySocket: false, youtubeNoCookie: true}
 					: resolveDesktopCapabilityManifest();
 			})
 			.catch((error: unknown) => {
 				log.error('[Capabilities] Failed to resolve the desktop capability manifest:', error);
-				event.returnValue = {appStore: false, gatewaySocket: false};
+				event.returnValue = {appStore: false, gatewaySocket: false, youtubeNoCookie: true};
 			});
 	});
 	ipcMain.on(ACCOUNT_ENGINE_CHANNELS.isAvailable, (event) => {
@@ -855,6 +857,11 @@ export async function finishMainAppStartup(): Promise<void> {
 		runStartupPhase('linux-desktop-entry', ensureLinuxDesktopEntry);
 	} catch (error) {
 		log.error('[Init] Failed to ensure the Linux desktop entry:', error);
+	}
+	try {
+		runStartupPhase('linux-launcher-badge', startLinuxLauncherBadge);
+	} catch (error) {
+		log.error('[Init] Failed to start the Linux launcher badge:', error);
 	}
 	try {
 		runStartupPhase('jump-list', initializeJumpList);

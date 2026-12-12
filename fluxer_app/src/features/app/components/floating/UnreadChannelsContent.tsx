@@ -30,9 +30,10 @@ import {useMessageSelectionCopyForMessages} from '@app/features/messaging/hooks/
 import {NearViewportSurfaceContext} from '@app/features/messaging/hooks/useNearViewport';
 import {Message} from '@app/features/messaging/models/MessagingMessage';
 import {ChannelMessages} from '@app/features/messaging/state/ChannelMessages';
-import {createChannelStream} from '@app/features/messaging/utils/MessageGroupingUtils';
+import MessageReferences from '@app/features/messaging/state/MessageReferences';
+import SavedMessageState from '@app/features/messaging/state/SavedMessageState';
+import {createChannelStream, getCollapsedGroupVersion} from '@app/features/messaging/utils/MessageGroupingUtils';
 import {goToMessage} from '@app/features/messaging/utils/MessageNavigator';
-import LocalUserSpamOverride from '@app/features/moderation/state/LocalUserSpamOverride';
 import UnreadChannels from '@app/features/notification/state/UnreadChannels';
 import {AccountScopedWork} from '@app/features/platform/state/AccountScopedWork';
 import {http} from '@app/features/platform/transport/RestTransport';
@@ -279,12 +280,24 @@ function buildPreviewDataFromMessages(
 	};
 }
 
-async function fetchPreviewBatch(plans: Array<PreviewFetchPlan>): Promise<void> {
-	if (plans.length === 0) return;
+async function requestPreviewChannels(plans: Array<PreviewFetchPlan>): Promise<Map<string, Array<WireMessage>>> {
+	const asOf = SavedMessageState.beginRead();
 	const response = await http.post<BulkPreviewResponse>(Endpoints.CHANNEL_MESSAGES_BULK, {
 		body: {requests: plans.map((plan) => plan.request)},
+		query: SavedMessageState.readQuery,
 	});
-	const responseChannels = new Map((response.body?.channels ?? []).map((entry) => [entry.channel_id, entry.messages]));
+	MessageReferences.handleMessagesFetchSuccess((response.body?.channels ?? []).flatMap((entry) => entry.messages));
+	return new Map(
+		(response.body?.channels ?? []).map((entry) => [
+			entry.channel_id,
+			SavedMessageState.takeMessages(asOf, entry.messages),
+		]),
+	);
+}
+
+async function fetchPreviewBatch(plans: Array<PreviewFetchPlan>): Promise<void> {
+	if (plans.length === 0) return;
+	const responseChannels = await requestPreviewChannels(plans);
 	const retryPlans: Array<PreviewFetchPlan> = [];
 	for (const plan of plans) {
 		const messages = responseChannels.get(plan.channel.id) ?? [];
@@ -304,12 +317,7 @@ async function fetchPreviewBatch(plans: Array<PreviewFetchPlan>): Promise<void> 
 		});
 	}
 	if (retryPlans.length === 0) return;
-	const retryResponse = await http.post<BulkPreviewResponse>(Endpoints.CHANNEL_MESSAGES_BULK, {
-		body: {requests: retryPlans.map((plan) => plan.request)},
-	});
-	const retryChannels = new Map(
-		(retryResponse.body?.channels ?? []).map((entry) => [entry.channel_id, entry.messages]),
-	);
+	const retryChannels = await requestPreviewChannels(retryPlans);
 	for (const plan of retryPlans) {
 		previewCache.set(plan.channel.id, {
 			cacheKey: plan.cacheKey,
@@ -410,7 +418,7 @@ const UnreadChannelCard = observer(function UnreadChannelCard({
 	const oldestUnreadMessageId = previewData?.oldestUnreadMessageId ?? null;
 	const hasMoreUnreadThanShown =
 		oldestUnreadMessageId != null && unreadCount > 0 && unreadCount > previewMessages.length;
-	const spammerOverrideVersion = LocalUserSpamOverride.version;
+	const collapsedGroupVersion = getCollapsedGroupVersion();
 	const hideBlocked = AdvancedSettings.hideBlockedMessages;
 	useEffect(() => {
 		if (previewMessages.length === 0) return;
@@ -429,25 +437,18 @@ const UnreadChannelCard = observer(function UnreadChannelCard({
 			treatSpam: true,
 			hideBlocked,
 		});
-	}, [
-		channel,
-		previewMessageState,
-		previewMessages.length,
-		oldestUnreadMessageId,
-		spammerOverrideVersion,
-		hideBlocked,
-	]);
+	}, [channel, previewMessageState, previewMessages.length, oldestUnreadMessageId, collapsedGroupVersion, hideBlocked]);
 	const handleJumpToMessage = useCallback(
 		(messageId: string) => {
 			goToMessage(channel.id, messageId);
-			InboxCommands.closeInboxAndFocusChannelTextarea(channel.id);
+			InboxCommands.closeInboxAndFocusMessage(channel.id, messageId);
 		},
 		[channel.id],
 	);
 	const handleHeaderClick = useCallback(() => {
 		if (oldestUnreadMessageId) {
 			goToMessage(channel.id, oldestUnreadMessageId);
-			InboxCommands.closeInboxAndFocusChannelTextarea(channel.id);
+			InboxCommands.closeInboxAndFocusMessage(channel.id, oldestUnreadMessageId);
 		}
 	}, [channel.id, oldestUnreadMessageId]);
 	const handleToggleCollapse = useCallback(() => {
