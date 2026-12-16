@@ -1394,6 +1394,11 @@ msgstr "{count, plural, one {# dia} other {# dies}}"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# error} many {# errors} other {# errors}}"
 
+#. Toast after an upload to Favorites where some files were favorites already.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {# file was already in your Favorites} other {# files were already in your Favorites}}"
+msgstr "{count, plural, one {# fitxer ja era als teus Preferits} many {# fitxers ja eren als teus Preferits} other {# fitxers ja eren als teus Preferits}}"
+
 #. Attachment summary in the forward modal message preview when the message has no images or videos. count is the number of attached files.
 #: src/features/messaging/components/modals/ForwardMessagePreview.tsx
 msgid "{count, plural, one {# file} other {# files}}"
@@ -1640,6 +1645,11 @@ msgstr "{count, plural, one {#a} many {#a} other {#a}}"
 msgid "{count, plural, one {+# more badge, show all} other {+# more badges, show all}}"
 msgstr "{count, plural, one {+# insígnia més, mostra-les totes} many {+# insígnies més, mostra-les totes} other {+# insígnies més, mostra-les totes}}"
 
+#. Toast after files were uploaded to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {Added # file to Favorites} other {Added # files to Favorites}}"
+msgstr "{count, plural, one {S'ha afegit # fitxer als Preferits} many {S'han afegit # fitxers als Preferits} other {S'han afegit # fitxers als Preferits}}"
+
 #. Checkout button in the gift purchase dialog when more than one gift is chosen. count is 2 or more and total is the formatted price of all of them.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "{count, plural, one {Buy # gift for {total}} other {Buy # gifts for {total}}}"
@@ -1792,14 +1802,6 @@ msgid "{count, plural, one {You're already connected to this voice channel from 
 msgstr "{count, plural, one {Ja estàs connectat a aquest canal de veu des d'# altre dispositiu. Què vols fer?} many {Ja estàs connectat a aquest canal de veu des de # altres dispositius. Què vols fer?} other {Ja estàs connectat a aquest canal de veu des de # altres dispositius. Què vols fer?}}"
 
 #: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on # other device. What would you like to do?} other {You're already in this stage on # other devices. What would you like to do?}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on another device. Switch to this device or cancel.} other {You're already using all # allowed connections for this stage. Switch to this device or cancel.}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
 msgid "{count, plural, one {You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other {You're already using all # allowed connections for this voice channel. Switch to this device or cancel.}}"
 msgstr "{count, plural, one {Ja fas servir l'única connexió permesa per a aquest canal de veu. Canvia a aquest dispositiu o cancel·la.} many {Ja fas servir totes les # connexions permeses per a aquest canal de veu. Canvia a aquest dispositiu o cancel·la.} other {Ja fas servir totes les # connexions permeses per a aquest canal de veu. Canvia a aquest dispositiu o cancel·la.}}"
 
@@ -1866,10 +1868,35 @@ msgstr "{displayName} ara és amic teu!"
 msgid "{displayName} sent you a friend request"
 msgstr "{displayName} t'ha enviat una sol·licitud d'amistat"
 
+#. Instance selector error shown when the address responded to the discovery request with something other than JSON, such as a web page. Domain is interpolated. Keep /.well-known/fluxer and JSON as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} didn't return JSON for /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} no ha retornat JSON per a /.well-known/fluxer. Comprova que l'adreça apunti a una instància de Fluxer."
+
+#. Instance selector error shown when the address responded to the discovery request with an HTTP error such as 404. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} doesn't serve /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} no serveix /.well-known/fluxer. Comprova que l'adreça apunti a una instància de Fluxer."
+
+#. Instance selector error shown when the discovery document at the address declares an API on a different address that does not point back to it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} points to an API at another address that doesn't point back. Check the instance's public origin setting."
+msgstr "{domain} apunta a una API en una altra adreça que no hi torna a apuntar. Comprova la configuració de l'adreça pública de la instància."
+
+#. Instance selector error shown when the address responded to the discovery request with a redirect, which Fluxer never follows. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} redirected the request. Fluxer needs /.well-known/fluxer to respond directly."
+msgstr "{domain} ha redirigit la sol·licitud. Fluxer necessita que /.well-known/fluxer respongui directament."
+
 #. Instance selector error shown when the instance speaks a protocol generation this client does not know. Domain is interpolated.
 #: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
 msgid "{domain} runs a newer version of Fluxer than this app. Update Fluxer, then try again."
 msgstr "{domain} fa servir una versió de Fluxer més nova que aquesta aplicació. Actualitza Fluxer i torna-ho a provar."
+
+#. Instance selector message shown when the instance presents a certificate that no authority on this device vouches for, usually one the instance signed itself. The fingerprint and a button to trust the certificate follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{domain} uses a certificate this device doesn't trust, such as one the instance signed itself. Before you trust it, check that the SHA-256 fingerprint below matches the one the instance's admin gives you."
+msgstr "{domain} fa servir un certificat en què aquest dispositiu no confia, com ara un que la instància ha signat ella mateixa. Abans de confiar-hi, comprova que l'empremta SHA-256 de sota coincideixi amb la que et doni l'administrador de la instància."
 
 #. Profile timezone difference text. duration is a localized hours/minutes phrase for how far ahead the target user's local time is.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -2282,6 +2309,11 @@ msgstr ""
 msgid "{name} and {count, plural, one {# other} other {# others}} are waiting"
 msgstr "{name} i {count, plural, one {# persona més} many {# persones més} other {# persones més}} estan esperant"
 
+#. Toast when a file chosen for Favorites is not media that Fluxer can show.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} can't be added to Favorites. Choose an image, GIF, video or audio file."
+msgstr "No es pot afegir {name} als Preferits. Tria un fitxer d'imatge, GIF, vídeo o àudio."
+
 #. Default name for a role created by duplicating another role in the community roles settings tab. {name} is the source role name; translate the whole label so "copy" can move or inflect as the language needs.
 #: src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx
 msgid "{name} copy"
@@ -2297,6 +2329,11 @@ msgstr "{name} és a l'escenari."
 msgid "{name} is ready"
 msgstr "{name} ja està a punt"
 
+#. Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} is too large to add to Favorites. The limit is {limit}."
+msgstr "{name} és massa gran per afegir-lo als Preferits. El límit és {limit}."
+
 #. Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
 msgid "{name} is too large to restore. The limit is {limit}."
@@ -2311,6 +2348,11 @@ msgstr "{name} està esperant"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{name}, asked to go on stage"
 msgstr "{name}, invitació a l'escenari pendent"
+
+#. Accessible label of a tile in the Favorites tab whose kept file expired. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "{name}, copy expired"
+msgstr "{name}, còpia caducada"
 
 #. Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -2540,6 +2582,16 @@ msgstr "{productName} no pot iniciar una ruta aïllada segura per a l'àudio d'a
 msgid "{productName} could not connect to the update service. Check your connection and try again."
 msgstr "{productName} no s'ha pogut connectar al servei d'actualitzacions. Comprova la connexió i torna-ho a provar."
 
+#. Title of the startup failure screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "{productName} couldn't start"
+msgstr "{productName} no s'ha pogut iniciar"
+
+#. Title of the crash screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "{productName} crashed"
+msgstr "{productName} s'ha bloquejat"
+
 #. Invite page notice shown when automated raid protection pauses invites. productName is the Fluxer product name.
 #: src/features/invite/utils/InviteMessageDescriptors.ts
 msgid "{productName} detected a potential raid in this community, so invites are paused."
@@ -2559,10 +2611,6 @@ msgstr "{productName} ha detectat un possible atac massiu, així que ara mateix 
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "{productName} doesn't allow sign-ups or sign-ins from this network."
 msgstr "{productName} no permet registrar-se ni iniciar la sessió des d'aquesta xarxa."
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "{productName} failed to start properly. This could be due to corrupted data or a temporary issue."
-msgstr "{productName} no s'ha pogut iniciar correctament. Pot ser per dades malmeses o per un problema temporal."
 
 #. Banner in a web app installed on iPhone, iPad or Mac. productName is the app name. host is the new domain. Home Screen and Dock are Apple names.
 #: src/features/app/components/layout/app_layout/nagbars/DomainMovedNagbar.tsx
@@ -2796,6 +2844,11 @@ msgstr "{resultCount, plural, one {# resultat disponible} many {# resultats disp
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "{resultCount, plural, one {# result} other {# results}}"
 msgstr "{resultCount, plural, one {# resultat} many {# resultats} other {# resultats}}"
+
+#. Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "{results}, multiple answers allowed"
+msgstr "{results}, es permeten diverses respostes"
 
 #. Note at the top of the self-assignable role section editor's role picker when no role can be added. {roleName} is the lowest role in the community's role list that can moderate members.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRolePicker.tsx
@@ -3051,6 +3104,11 @@ msgstr "{username} ha iniciat l'escenari."
 msgid "{username}'s poll {question} has closed."
 msgstr "L'enquesta {question} de {username} ha acabat."
 
+#. Validity period of an instance certificate. Both values are formatted dates.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{validFrom} to {validTo}"
+msgstr "Del {validFrom} al {validTo}"
+
 #. Download speed in kilobytes per second in the desktop update window. {value} is an already formatted number. Use the local abbreviation.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{value} KB/s"
@@ -3172,8 +3230,8 @@ msgid "<0/> started a call."
 msgstr "<0/> ha iniciat una trucada."
 
 #: src/features/channel/components/PollResultMessage.tsx
-msgid "<0/>'s poll <1>{question}</1> has closed."
-msgstr "L'enquesta <1>{question}</1> de <0/> ha acabat."
+msgid "<0/>'s poll <1><2><3/></2></1> has closed."
+msgstr "L'enquesta <1><2><3/></2></1> de <0/> ha acabat."
 
 #. One row in the list of people who can't be added to a group DM. {name} is their display name and {reasonText} is the already translated reason. Keep the punctuation your language uses between a label and its explanation.
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
@@ -4022,8 +4080,10 @@ msgstr "Mida real"
 #. Action label for adding the current selection.
 #. Button label in the sticker or favorite media editor that adds the typed tag to the tag list.
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
+#. Submit button in the dialog that adds a link to Favorites.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/expressions/components/modals/TagListField.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
@@ -4040,6 +4100,11 @@ msgstr "Afegeix «;» al final d'aquesta línia."
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "Add \":\" between the property and its value."
 msgstr "Afegeix «:» entre la propietat i el seu valor."
+
+#. Title of the one-time prompt on Linux, shown on first launch of the AppImage or tar.gz build, asking whether to create an app menu entry. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add {productName} to your app menu?"
+msgstr "Vols afegir {productName} al menú d'aplicacions?"
 
 #. Button or menu action label in the linked accounts tab. Keep it concise. Preserve {providerName}; it is the provider name, inserted by code.
 #: src/features/user/components/modals/tabs/LinkedAccountsTab.tsx
@@ -4504,6 +4569,11 @@ msgstr "Afegeix una adreça electrònica i una contrasenya"
 msgid "Add emoji"
 msgstr "Afegeix un emoji"
 
+#. Button next to the poll question field that inserts an emoji into the question.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Add emoji to question"
+msgstr "Afegeix un emoji a la pregunta"
+
 #. Modal or page title for the add-favorite-channels flow.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 msgid "Add favorite channels"
@@ -4525,6 +4595,11 @@ msgstr "Afegeix amics"
 #: src/features/channel/components/direct_message/GroupDMWelcomeSection.tsx
 msgid "Add friends to group"
 msgstr "Afegeix amics al grup"
+
+#. Menu item, button and dialog title for adding a web link to Favorites.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Add from link"
+msgstr "Afegeix des d'un enllaç"
 
 #. Accessible label of the attach button in the new post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -4675,6 +4750,11 @@ msgstr "Afegeix etiquetes"
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
 msgid "Add themes and assets from a library file."
 msgstr "Afegeix temes i recursos des d'un fitxer de biblioteca."
+
+#. Primary button in the one-time Linux app menu prompt. Creates the app menu entry.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add to app menu"
+msgstr "Afegeix al menú d'aplicacions"
 
 #. Textarea right-click context menu item that adds the selected misspelled word to the personal dictionary.
 #: src/features/channel/components/textarea/TextareaContextMenu.tsx
@@ -4925,6 +5005,11 @@ msgstr "Al cap de 14 dies, el teu compte se suprimirà de manera permanent"
 msgid "After date"
 msgstr "Data posterior a"
 
+#. Option when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "After voting"
+msgstr "Després de votar"
+
 #. Shown above the single sign-on button when confirming it's you. Signing in can leave the page, and the person repeats the action afterwards.
 #: src/features/auth/components/modals/SudoSsoReauth.tsx
 msgid "After you sign in, try the action again."
@@ -4974,15 +5059,13 @@ msgstr "Els controls d'alineació només estan disponibles en pantalles més amp
 
 #. Column header in the notification overrides table. Short label for the All messages option. Standalone word; refers to "all messages".
 #. Date-range filter option meaning no time window is applied. Used on the community members page.
-#. Label for the all-categories tab in the Explore page.
-#. Label for the all-categories tab in the Explore page.
+#. Label for all categories in the Explore tabs and search filters.
 #. Short label in the channel and chat memes picker header. Keep it concise.
 #. Tab label in the DM friends view showing all friends.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/channel/components/guild_members_page/GuildMembersPageDescriptors.ts
 #: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
-#: src/features/discovery/discovery/DiscoveryNavbar.tsx
-#: src/features/discovery/discovery/DiscoverySearchFilters.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 msgid "All"
 msgstr "Tots"
@@ -5387,6 +5470,11 @@ msgstr "Ja s'ha suprimit"
 msgid "Already have an account?"
 msgstr "Ja tens un compte?"
 
+#. Title of the prompt shown when joining a stage you are already connected to on another device.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Already in this stage"
+msgstr "Ja ets en aquest escenari"
+
 #. Status label on a group DM invite embed when the current user is already a member.
 #: src/features/channel/components/InviteEmbed.tsx
 msgid "Already joined"
@@ -5413,6 +5501,11 @@ msgstr "Ja està configurat"
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "Also change the communities below to match"
 msgstr "Aplica el canvi també a les comunitats següents"
+
+#. Desktop setting description under the Linux show in app menu toggle. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Also lets fluxer:// links open {productName} and lets the launcher icon show unread badges."
+msgstr "Així els enllaços fluxer:// s'obren amb {productName} i la icona de l'aplicació pot mostrar indicadors de no llegits."
 
 #. Toggle-switch label in the moderator delete-message confirmation dialog. When enabled, confirming opens the report flow for the message, and the message is deleted when that flow ends. {productName} is the product name (e.g., Fluxer).
 #: src/features/messaging/commands/MessageCommands.tsx
@@ -5464,7 +5557,9 @@ msgstr "Alternativa"
 msgid "Alternative marker positioning."
 msgstr "Posició alternativa del marcador."
 
+#. Option when creating a poll. The vote counts are shown at any time.
 #. Short label in the display tab. Keep it concise.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/DisplayTab.tsx
 msgid "Always"
 msgstr "Sempre"
@@ -5760,8 +5855,8 @@ msgstr "Animacions"
 msgid "Animations while unfocused"
 msgstr "Animacions sense focus"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Anime & manga"
 msgstr "Anime i manga"
 
@@ -5802,10 +5897,40 @@ msgstr "Anuncis"
 msgid "Annual"
 msgstr "Anual"
 
-#. Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+#. Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
 #: src/features/messaging/components/modals/poll/PollForm.tsx
-msgid "Anonymous voting"
-msgstr "Votació anònima"
+msgid "Anonymous"
+msgstr "Anònima"
+
+#. Line on an anonymous poll in a community channel that has ended. Moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how people voted, other members can't."
+msgstr "Enquesta anònima. Els moderadors poden veure com ha votat cadascú, la resta de membres no."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how you vote, other members can't."
+msgstr "Enquesta anònima. Els moderadors poden veure com votes, la resta de membres no."
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show to each person once they have voted. Until the poll ends only moderators with the See votes on anonymous polls permission who have voted can see who voted, and after it ends all of them can. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators who vote can see how you voted, other members can't."
+msgstr "Enquesta anònima. Els moderadors que votin poden veure com has votat, la resta de membres no."
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show only once it has ended. Moderators with the See votes on anonymous polls permission can see who voted after it ends. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators will see how you voted when the poll ends, other members won't."
+msgstr "Enquesta anònima. Els moderadors veuran com has votat quan acabi l'enquesta, la resta de membres no."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other members and moderators can't see how you vote."
+msgstr "Enquesta anònima. Ni la resta de membres ni els moderadors poden veure com votes."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other people in this group can't see how you vote."
+msgstr "Enquesta anònima. Les altres persones d'aquest grup no poden veure com votes."
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Another checkbox"
@@ -6051,6 +6176,11 @@ msgstr "Aplicacions"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "Aplicacions i bots"
+
+#. Shown in the Explore tab in community settings on a self-hosted instance whose admins paused applications to Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Applications to Explore are paused on this instance."
+msgstr "Les sol·licituds a Explora estan en pausa en aquesta instància."
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -6780,13 +6910,13 @@ msgstr "Envia les animacions automàticament"
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Automatically send GIFs from the picker without confirmation"
-msgstr "Envia els GIF del selector automàticament, sense confirmació"
+msgid "Automatically send GIFs and favorites from the pickers without confirmation"
+msgstr "Envia els GIF i els preferits dels selectors automàticament, sense confirmació"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Automatically send GIFs when selected"
-msgstr "Envia els GIF automàticament en seleccionar-los"
+msgid "Automatically send GIFs and favorites when selected"
+msgstr "Envia els GIF i els preferits automàticament en seleccionar-los"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -8086,6 +8216,7 @@ msgstr "Aquí no pots pujar fitxers"
 #. Button that closes the delete channel confirmation without deleting.
 #. Button that closes the device logout confirmation without changes.
 #. Button that closes the regenerate backup codes confirmation without changes.
+#. Button that closes the reset app data confirmation without changing anything.
 #. Generic secondary-button label that dismisses a modal/sheet/form without saving.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
@@ -8122,6 +8253,7 @@ msgstr "Aquí no pots pujar fitxers"
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 #: src/features/moderation/components/modals/RemoveTimeoutModal.tsx
 #: src/features/moderation/components/modals/TimeoutMemberModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
 #: src/features/user/components/modals/BouncedEmailChangeModal.tsx
 #: src/features/user/components/modals/EmailChangeModal.tsx
@@ -9113,7 +9245,9 @@ msgstr "Torna-ho a comprovar"
 msgid "Check and pay"
 msgstr "Revisa i paga"
 
+#. Button in Favorites settings in an older desktop app that looks for a desktop app update.
 #. Tray menu item. Triggers the auto-updater to look for a new desktop build.
+#: src/features/favorites/components/FavoritesSettings.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Check for updates"
 msgstr "Cerca actualitzacions"
@@ -11401,8 +11535,6 @@ msgstr "S'ha copiat el JSON de les estadístiques al porta-retalls"
 
 #. Generic success toast confirming that content was copied to the clipboard.
 #. Toast shown after copying text to the clipboard succeeds.
-#. Toast shown after copying text to the clipboard succeeds.
-#: src/features/app/components/BootstrapErrorScreen.tsx
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 #: src/features/ui/commands/TextCopyCommands.ts
 msgid "Copied to clipboard"
@@ -11559,6 +11691,11 @@ msgstr "Copia l'URL de l'emoji"
 #: src/features/voice/components/voice_connection_status/shared.ts
 msgid "Copy endpoint"
 msgstr "Copia el punt de connexió"
+
+#. Shown on a favorite whose kept file expired because it was not sent for a long time. Used on tiles, in lists and in the details line.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Copy expired"
+msgstr "Còpia caducada"
 
 #. Media context menu action that copies the URL of the file attachment.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
@@ -11726,13 +11863,6 @@ msgstr "Copia l'ID del rol"
 msgid "Copy setup key"
 msgstr "Copia la clau de configuració"
 
-#. Button on the crash screen that copies developer diagnostic text.
-#. Button on the crash screen that copies developer diagnostic text.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Copy stack trace"
-msgstr "Copia la traça de la pila"
-
 #. Menu item label in the screen share menu. Copies stats for nerds data as JSON to the clipboard.
 #: src/features/voice/components/StatsForNerdsCopyDescriptors.ts
 msgid "Copy stats JSON"
@@ -11889,6 +12019,11 @@ msgstr "No s'ha pogut acceptar la sol·licitud d'amistat"
 msgid "Couldn't accept the friend request. Try again."
 msgstr "No s'ha pogut acceptar la sol·licitud d'amistat. Torna-ho a provar."
 
+#. Toast when uploading a file to Favorites failed. name is the file name.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Couldn't add {name} to Favorites. Try again."
+msgstr "No s'ha pogut afegir {name} als Preferits. Torna-ho a provar."
+
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Couldn't add tag"
@@ -11923,6 +12058,11 @@ msgstr "No s'ha pogut bloquejar aquest usuari. Torna-ho a provar."
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
 msgid "Couldn't block user"
 msgstr "No s'ha pogut bloquejar l'usuari"
+
+#. Toast shown when sending a favorite whose kept file expired, and uploading the copy on this computer again did not work. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Couldn't bring back {name}. Its copy has expired."
+msgstr "No s'ha pogut recuperar {name}. La seva còpia ha caducat."
 
 #. Title of the error modal shown when cancelling an outgoing friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -12142,6 +12282,11 @@ msgstr "No s'ha pogut acabar el període de gràcia"
 #: src/features/favorites/commands/FavoritesTransferCommands.tsx
 msgid "Couldn't export your favorites. Try again."
 msgstr "No s'han pogut exportar els teus preferits. Torna-ho a provar."
+
+#. Status message shown when forgetting a trusted instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't forget the trusted certificate. Try again."
+msgstr "No s'ha pogut oblidar el certificat de confiança. Torna-ho a provar."
 
 #. Body of the error modal shown when generating a group DM invite link fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -12483,6 +12628,11 @@ msgstr "No s'ha pogut enviar l'oferta. Torna-ho a provar."
 msgid "Couldn't send the verification email"
 msgstr "No s'ha pogut enviar el correu de verificació"
 
+#. Shown on a crash screen when sending the crash report failed.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Couldn't send, try again later."
+msgstr "No s'ha pogut enviar, torna-ho a provar més tard."
+
 #. Heading when a one-time sign-in link could not sign the person in.
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 msgid "Couldn't sign you in"
@@ -12537,6 +12687,11 @@ msgstr "No s'ha pogut canviar de compte. Torna-ho a provar."
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Couldn't take back the offer. It may have moved already."
 msgstr "No s'ha pogut retirar l'oferta. Potser ja s'ha transferit."
+
+#. Status message shown when trusting an instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't trust the certificate. Try again."
+msgstr "No s'ha pogut confiar en el certificat. Torna-ho a provar."
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -12679,6 +12834,11 @@ msgstr "País on ets"
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
 msgid "Country: {country}"
 msgstr "País: {country}"
+
+#. Hint under the When the poll ends option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Counts stay hidden until the poll ends."
+msgstr "Els recomptes queden ocults fins que acaba l'enquesta."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -15555,6 +15715,11 @@ msgstr "Arrossega per recol·locar la icona del rol i fes servir la roda del rat
 msgid "Draw the unread badge on the {productName} taskbar button in dark gray instead of red."
 msgstr "Mostra l'indicador de no llegits del botó de {productName} a la barra de tasques en gris fosc en lloc de vermell."
 
+#. Shown over Favorites while someone drags files from their device over it.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Drop files to add them to Favorites"
+msgstr "Deixa anar els fitxers per afegir-los als Preferits"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Drop item"
@@ -15997,8 +16162,8 @@ msgstr "S'està editant el missatge"
 msgid "Editor settings"
 msgstr "Configuració de l'editor"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Education"
 msgstr "Educació"
 
@@ -16641,6 +16806,11 @@ msgstr "Introdueix un codi amb el format ABCD-1234."
 msgid "Enter a community name between 1 and 100 characters."
 msgstr "Introdueix un nom de comunitat d'entre 1 i 100 caràcters."
 
+#. Error under the link field when the text is not a web address.
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
+msgid "Enter a link that starts with http:// or https://."
+msgstr "Introdueix un enllaç que comenci per http:// o https://."
+
 #. Placeholder of the message composer in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Enter a message"
@@ -16924,8 +17094,8 @@ msgstr "Introdueix el nom d'usuari i la clau de recuperació del teu kit de recu
 msgid "Enter your username and this recovery key."
 msgstr "Introdueix el nom d'usuari i aquesta clau de recuperació."
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Entertainment"
 msgstr "Entreteniment"
 
@@ -17081,6 +17251,11 @@ msgstr "Tothom"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Everyone can listen once it is live."
 msgstr "Tothom podrà escoltar quan estigui en directe."
+
+#. Hint under the Always option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Everyone can see the counts while the poll is open."
+msgstr "Tothom veu els recomptes mentre l'enquesta és oberta."
 
 #. Shown under the required roles of a self-assignable role section in the editor when none are set.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRoleSectionsEditor.tsx
@@ -17343,6 +17518,11 @@ msgstr "Explora"
 msgctxt "community-settings-tab"
 msgid "Explore"
 msgstr "Explora"
+
+#. Title in the Explore tab in community settings while new applications to Explore are paused on the instance.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Explore applications are paused"
+msgstr "Les sol·licituds a Explora estan en pausa"
 
 #. Accessible label for the category tabs in the Explore page.
 #: src/features/discovery/discovery/DiscoveryNavbar.tsx
@@ -17720,10 +17900,6 @@ msgstr "No s'ha pogut enviar la denúncia. Torna-ho a provar."
 #: src/features/auth/flow/useForgotPasswordForm.ts
 msgid "Failed to send reset link. Try again."
 msgstr "No s'ha pogut enviar l'enllaç de restabliment. Torna-ho a provar."
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "Failed to start"
-msgstr "No s'ha pogut iniciar"
 
 #. Error text in the camera preview modal when the camera stream cannot be opened. Prompts user to check OS / browser permissions.
 #: src/features/voice/components/modals/CameraPreviewModal.tsx
@@ -18275,6 +18451,11 @@ msgstr "Fluxer no s'ha pogut connectar a {instanceName} per comprovar si el nave
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "Fluxer no ha trobat cap clau de seguretat en aquest ordinador. Connecta la clau de seguretat i torna-ho a provar, o obre Fluxer al navegador i fes-hi servir la clau d'accés."
 
+#. Instance selector error shown when the instance certificate failed verification and no details about it are available. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "Fluxer couldn't verify the certificate for {domain}. Check the address and try again."
+msgstr "Fluxer no ha pogut verificar el certificat de {domain}. Comprova l'adreça i torna-ho a provar."
+
 #. Quote from the founder of Fluxer on the Plutonium page, shown above his photo and name. Keep Fluxer Platform AB unchanged. Only shown on fluxer.com.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it."
@@ -18299,6 +18480,11 @@ msgstr "Fluxer desa cada preferit com a fitxer en una carpeta que triïs i l'act
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
 msgid "Fluxer stopped checking whether the browser approved this sign-in. It didn't lose your code."
 msgstr "Fluxer ha deixat de comprovar si el navegador ha aprovat aquest inici de sessió. El codi no s'ha perdut."
+
+#. Instance selector message shown after the person trusted a replacement certificate that parts of the app already refused. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Fluxer trusts the new certificate now. Restart Fluxer to finish connecting to {domain}."
+msgstr "Ara Fluxer confia en el certificat nou. Reinicia Fluxer per acabar de connectar-te a {domain}."
 
 #. Shown in the modal that applies a shared theme when the theme points at files the app will not load.
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
@@ -18648,6 +18834,11 @@ msgstr "Oblida les IP autoritzades"
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Forget subscriptions"
 msgstr "Oblida les subscripcions"
+
+#. Context menu item that stops trusting the certificate the person trusted for a self-hosted instance. Fluxer asks again the next time it connects.
+#: src/features/auth/flow/instance_selector/InstancePickerRows.tsx
+msgid "Forget trusted certificate"
+msgstr "Oblida el certificat de confiança"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/ToolsMenu.tsx
@@ -19129,10 +19320,10 @@ msgctxt "gamepad-button-name"
 msgid "Gamepad Y / Triangle"
 msgstr "Comandament Y / Triangle"
 
-#. Category dropdown option in the "Explore" tab in community settings.
+#. Community category in Explore tabs, search filters and community settings.
 #. Streaming preset label in the stream settings menu. Higher frame rate, optimized for video games.
 #. Video settings label for the motion-focused screen share quality preset.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/user/components/modals/tabs/UserVideoTabState.ts
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Gaming"
@@ -21149,6 +21340,11 @@ msgstr "Al navegador, «Prem per parlar» només funciona quan la pestanya de {P
 msgid "In a call"
 msgstr "En una trucada"
 
+#. Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "In a small group, the count changing can give your vote away."
+msgstr "En un grup petit, el canvi en el recompte pot delatar el teu vot."
+
 #: src/features/user/components/profile/VoiceActivityCard.tsx
 msgid "In a stage"
 msgstr ""
@@ -21273,6 +21469,11 @@ msgstr "Inclou els codis de recuperació de l'autenticació en dos passos al PDF
 #: src/features/moderation/components/pages/ReportPage.tsx
 msgid "Include the community ID."
 msgstr "Inclou l'identificador de la comunitat."
+
+#. Short note under the Send crash report button that says what a crash report contains.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Includes the error, app version and browser, never your messages."
+msgstr "Inclou l'error, la versió de l'aplicació i el navegador, mai els teus missatges."
 
 #. Note under the Operator Pass price when buying one pass. The price includes tax and is paid once, it never renews.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassPriceBlock.tsx
@@ -21967,6 +22168,16 @@ msgstr "Aquesta instància és per a una comunitat o per a moltes?"
 msgid "ISO 8601"
 msgstr "ISO 8601"
 
+#. Label for the issuer of an instance certificate, the name of whoever signed it.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued by"
+msgstr "Emès per"
+
+#. Label for the subject of an instance certificate, the name the certificate was issued to.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued to"
+msgstr "Emès per a"
+
 #. Body of the confirmation before the buyer redeems one of their own gifts. duration is the gift length such as "1 month of Plutonium".
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "It adds {duration} to your account, and you can't send it to anyone afterwards."
@@ -22441,6 +22652,11 @@ msgstr "Continua transmetent una estona després de deixar anar la tecla."
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Keep window dimensions and placement between reloads"
 msgstr "Conserva la mida i la posició de la finestra entre recàrregues"
+
+#. Shown in the favorite editor for a file Fluxer keeps. date is the day the file expires if it is not sent, such as 12 Mar 2027.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Kept until {date}, sending it keeps it longer"
+msgstr "Es conserva fins al {date}, si l'envies es conserva més temps"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -23038,10 +23254,12 @@ msgstr "enllaç"
 #. Channel type option in the create channel modal.
 #. Column heading in the downloaded spreadsheet of gift links. The gift link.
 #. Fallback name of a new favorite link.
+#. Form field label for the address of a link to add to Favorites.
 #. Label for the has:link option in the mobile content-type filter sheet.
 #. Type of a favorite, shown in its details line.
 #: src/features/channel/utils/ChannelCreateModalUtils.ts
 #: src/features/channel/utils/ChannelUtils.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/favorites/utils/FavoriteAutofill.ts
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -24327,6 +24545,11 @@ msgstr "Els membres amb «{pinMessagesPermissionLabel}» poden fixar missatges p
 msgid "Members with the \"{mentionEveryonePermissionLabel}\" permission can always mention roles, regardless of this setting."
 msgstr "Els membres amb el permís «{mentionEveryonePermissionLabel}» sempre poden mencionar rols, independentment d'aquesta opció."
 
+#. Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted."
+msgstr "Els membres amb el permís «Veure els vots de les enquestes anònimes» poden veure qui ha votat a les enquestes anònimes d'aquest canal. Les enquestes mantenen la configuració que tenien quan es van publicar."
+
 #. Description text in the message history threshold content. Preserve {readMessageHistoryPermissionLabel}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "Members without the {readMessageHistoryPermissionLabel} permission can view messages sent after this date."
@@ -25022,6 +25245,11 @@ msgstr "Les accions de moderació a {communityName} requereixen l'autenticació 
 msgid "Moderator"
 msgstr "Moderador"
 
+#. Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Moderators can see anonymous votes"
+msgstr "Els moderadors poden veure els vots anònims"
+
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Month"
@@ -25099,7 +25327,9 @@ msgid "More media actions"
 msgstr "Més accions del fitxer multimèdia"
 
 #. Generic overflow-menu trigger aria-label / tooltip ("…" or kebab menu).
+#. Title of the collapsed section with the less common poll settings, such as when results are shown.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "More options"
 msgstr "Més opcions"
 
@@ -25331,8 +25561,8 @@ msgstr "Ha pujat el rol a la llista de membres"
 msgid "Moved the role up in the role list"
 msgstr "Ha pujat el rol a la llista de rols"
 
-#. Category dropdown option in the "Explore" tab in community settings. "TV" is the abbreviation for television.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. "TV" is short for television.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Movies & TV"
 msgstr "Cinema i TV"
 
@@ -25351,8 +25581,8 @@ msgstr "Multifactor"
 msgid "Multi-line"
 msgstr "Diverses línies"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Music"
 msgstr "Música"
 
@@ -27038,6 +27268,7 @@ msgstr "No apareix a la llista."
 #. Button that dismisses the optional passkey offer.
 #. Quiet secondary button that skips one macOS permission for now.
 #. Secondary button on the voice-session-restore nagbar. Dismisses the reconnect prompt.
+#. Secondary button that closes the one-time Linux app menu prompt without creating the entry.
 #. Secondary button that closes the one-time recovery kit prompt.
 #. Secondary button that closes the passkey update modal after an attempt failed.
 #. Setup wizard option that leaves the push relay off.
@@ -27052,6 +27283,7 @@ msgstr "No apareix a la llista."
 #: src/features/auth/state/NewDeviceMonitoring.tsx
 #: src/features/gift/components/ChatGiftSendBar.tsx
 #: src/features/permissions/system/components/MacPermissionPrompt.tsx
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 #: src/features/user/components/RecoveryKitReminderGate.tsx
 msgid "Not now"
@@ -27817,8 +28049,10 @@ msgstr "Obre {productName}"
 msgid "Open {productName} in your browser"
 msgstr "Obre {productName} al navegador"
 
+#. Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer. Preserve {title}; it is inserted by code.
 #. Button or menu action label in the channel and chat gif picker grid item. Keep it concise. Preserve {title}; it is inserted by code.
 #: src/features/channel/components/pickers/gif/GifPickerGridItem.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Open {title}"
 msgstr "Obre {title}"
 
@@ -28566,9 +28800,9 @@ msgstr "Bandejat originalment per {user} el {date}"
 msgid "Originally banned on {date}"
 msgstr "Bandejat originalment el {date}"
 
-#. Catch-all category dropdown option in the "Explore" tab in community settings.
+#. Catch-all community category in Explore tabs, search filters and community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "Altres"
@@ -29212,6 +29446,11 @@ msgstr "La gent de les teves comunitats ha de ser amiga teva abans de poder-te e
 msgid "People need to be your friend before they can message you. They can still send you a friend request."
 msgstr "La gent ha de ser amiga teva abans de poder-te enviar missatges. Encara et poden enviar una sol·licitud d'amistat."
 
+#. Hint under the After voting option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "People see the counts once they vote."
+msgstr "Cadascú veu els recomptes quan ha votat."
+
 #. Text under the title of the start stage dialog. Explains where the stage topic shows up.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "People see the topic in the channel list and on the stage."
@@ -29826,15 +30065,10 @@ msgstr "Enquesta acabada"
 msgid "Poll closed: {question}"
 msgstr "Enquesta acabada: {question}"
 
-#. Notification body shown for a message that is a poll. {question} is the poll question.
-#: src/features/notification/utils/MessageNotificationPreview.ts
+#. One-line summary of a message that is a poll, in notifications, reply previews and the direct message list. {question} is the poll question.
+#: src/features/messaging/utils/PollUtils.ts
 msgid "Poll: {question}"
 msgstr "Enquesta: {question}"
-
-#. Shown when the server refuses to send a poll because polls are not turned on for this account.
-#: src/features/messaging/state/PollsRollout.ts
-msgid "Polls aren't available for your account."
-msgstr "Les enquestes no estan disponibles per al teu compte."
 
 #. Button label in a popped-out voice window titlebar that restores the content into the main app window.
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
@@ -30264,6 +30498,11 @@ msgstr "Canals anteriors"
 msgid "Previous hour"
 msgstr "L'hora anterior"
 
+#. Label for the SHA-256 fingerprint of the instance certificate the person trusted before it changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Previously trusted fingerprint"
+msgstr "Empremta de confiança anterior"
+
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Pricing"
@@ -30523,6 +30762,11 @@ msgstr "Indica un ID d'usuari o un nom d'usuari de la persona que denuncies."
 msgid "PTT"
 msgstr "PTT"
 
+#. Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Public"
+msgstr "Pública"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Public bot"
@@ -30532,6 +30776,26 @@ msgstr "Bot públic"
 #: src/features/discovery/components/modals/DiscoveryGuildPreviewModal.tsx
 msgid "Public community"
 msgstr "Comunitat pública"
+
+#. Line on a public poll that has ended. Everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how people voted."
+msgstr "Enquesta pública. Tothom en aquest canal pot veure com ha votat cadascú."
+
+#. Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how you vote."
+msgstr "Enquesta pública. Tothom en aquest canal pot veure com votes."
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show only once it has ended. Until then members do not see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel will see how you voted when the poll ends."
+msgstr "Enquesta pública. Tothom en aquest canal veurà com has votat quan acabi l'enquesta."
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show to each person once they have voted. Until the poll ends only members who have voted see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. People in this channel who vote can see how you voted."
+msgstr "Enquesta pública. Qui voti en aquest canal pot veure com has votat."
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -31468,8 +31732,12 @@ msgstr "Reinicia per aplicar-ho"
 msgid "Release delay"
 msgstr "Retard d'alliberament"
 
+#. Button on the crash screen that reloads the app.
+#. Button on the crash screen that reloads the app.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Troubleshooting menu item. Reloads the renderer process. Keep short.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Reload"
@@ -31494,9 +31762,7 @@ msgstr "Torna a carregar {productName} per fer servir l'actualització web"
 msgid "Reload {productName} to use web update {version}"
 msgstr "Torna a carregar {productName} per fer servir l'actualització web {version}"
 
-#. Button on the crash screen that reloads the current app.
 #: src/app/AppBootstrap.tsx
-#: src/features/app/components/ErrorFallback.tsx
 msgid "Reload app"
 msgstr "Torna a carregar l'aplicació"
 
@@ -31513,6 +31779,13 @@ msgstr "Torna a carregar per aplicar el canvi de motor"
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Reload to update"
 msgstr "Torna a carregar per actualitzar"
+
+#. Crash screen text when a crash report can be sent.
+#. Crash screen text when a crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Reloading usually fixes it. Sending a report helps us find the cause."
+msgstr "Normalment es soluciona tornant a carregar. Un informe ens ajuda a trobar la causa."
 
 #. Description text in the text to speech.
 #: src/features/user/components/modals/tabs/notifications_tab/TextToSpeech.tsx
@@ -32312,6 +32585,12 @@ msgstr "Denuncia el perfil"
 msgid "Report sent"
 msgstr "S'ha enviat la denúncia"
 
+#. Shown on a crash screen after a crash report was sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgctxt "crash-report"
+msgid "Report sent"
+msgstr "S'ha enviat l'informe"
+
 #. Button or menu action label in the moderation report step selection. Keep it concise. Keep the tone plain and specific.
 #: src/features/moderation/components/report/ReportStepSelection.tsx
 msgid "Report type"
@@ -32496,11 +32775,13 @@ msgid "Resent"
 msgstr "S'ha tornat a enviar"
 
 #. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 #: src/features/input/components/KeybindRecorder.tsx
 #: src/features/messaging/components/modals/ImageCropModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 msgid "Reset"
 msgstr "Restableix"
 
@@ -32539,10 +32820,8 @@ msgid "Reset and restart"
 msgstr "Restableix i reinicia"
 
 #. Confirm dialog title for the destructive reset action.
-#. Destructive button on the crash screen. Clears local app data except preserved drafts.
-#. Destructive button on the startup failure screen. Clears local app data except preserved drafts.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
+#. Text button on a crash screen that opens a confirmation to clear local app data except preserved drafts.
+#: src/features/platform/crash_reports/CrashScreen.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data"
 msgstr "Restableix les dades de l'aplicació"
@@ -32551,6 +32830,11 @@ msgstr "Restableix les dades de l'aplicació"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data and restart"
 msgstr "Restableix les dades de l'aplicació i reinicia"
+
+#. Title of the confirmation shown before clearing local app data from a crash screen.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "Reset app data?"
+msgstr "Vols restablir les dades de l'aplicació?"
 
 #. Confirmation title before resetting theme data in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -32855,8 +33139,10 @@ msgstr "Reinicia {productName} perquè el canvi tingui efecte, ja que els escrip
 msgid "Restart {productName}?"
 msgstr "Vols reiniciar {productName}?"
 
+#. Button in the instance selector that restarts the desktop app after trusting a replacement certificate.
 #. Confirm button that restarts the desktop app.
 #. Short label in the desktop settings tab. Keep it concise.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
 #: src/features/theme_settings/components/DesktopWindowSection.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Restart now"
@@ -32914,6 +33200,31 @@ msgstr "S'estan restaurant {done, number} de {total, number}"
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
 msgid "Resubscribe"
 msgstr "Torna't a subscriure"
+
+#. Summary next to More options when creating a poll. The vote counts are shown at any time.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results always shown"
+msgstr "Resultats sempre visibles"
+
+#. Line on a poll whose vote counts are shown to each person once they have voted.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show after you vote."
+msgstr "Els resultats es mostren quan hagis votat."
+
+#. Line on a poll whose vote counts are shown to everyone once the poll has ended.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show when the poll ends."
+msgstr "Els resultats es mostren quan acabi l'enquesta."
+
+#. Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown after voting"
+msgstr "Resultats visibles després de votar"
+
+#. Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown when the poll ends"
+msgstr "Resultats visibles quan acabi l'enquesta"
 
 #. Button that resumes copying favorites to this computer.
 #: src/features/favorites/components/FavoritesSettings.tsx
@@ -33577,8 +33888,8 @@ msgstr "Escaneja'l per obrir la pàgina de recuperació amb les teves dades empl
 msgid "Scheduled maintenance nagbar"
 msgstr "Avís de manteniment programat"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Science & technology"
 msgstr "Ciència i tecnologia"
 
@@ -34322,15 +34633,15 @@ msgstr "Veure aquest canal. Si es denega a {everyoneMention}, el canal passa a s
 msgid "See votes on anonymous polls"
 msgstr "Veure els vots de les enquestes anònimes"
 
-#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this."
-msgstr "Veure qui ha votat cada resposta de les enquestes anònimes d'aquest canal. Els membres amb «Gestionar els missatges» sempre ho poden veure."
+msgid "See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on."
+msgstr "Veure qui ha votat cada resposta a les enquestes anònimes d'aquest canal, si «Els moderadors poden veure els vots anònims» està activat."
 
-#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this."
-msgstr "Veure qui ha votat cada resposta de les enquestes anònimes. Els membres amb «Gestionar els missatges» sempre ho poden veure."
+msgid "See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on."
+msgstr "Veure qui ha votat cada resposta a les enquestes anònimes, als canals on «Els moderadors poden veure els vots anònims» està activat."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
@@ -34721,6 +35032,11 @@ msgstr "Botó d'enviar"
 msgid "Send code"
 msgstr "Envia el codi"
 
+#. Button on a crash screen that sends one crash report to the developers of the app. Pressing it is the consent to send.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Send crash report"
+msgstr "Envia l'informe de bloqueig"
+
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "Send DSA report"
 msgstr "Envia la denúncia segons la DSA"
@@ -34887,6 +35203,11 @@ msgstr "Enviament:"
 #: src/features/app/components/dialogs/shared/UseForwardDestinations.ts
 msgid "Sending messages is disabled in this community"
 msgstr "L'enviament de missatges està desactivat en aquesta comunitat"
+
+#. Disabled button label on a crash screen while a crash report is being sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Sending…"
+msgstr "S'està enviant…"
 
 #. Description for the stereo microphone switch in the voice settings.
 #: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
@@ -35520,6 +35841,11 @@ msgstr "La configuració d'aquesta instància indica que la posada en marxa ja h
 msgid "Several people are typing..."
 msgstr "Diverses persones escriuen…"
 
+#. Label for the SHA-256 fingerprint of an instance certificate. Keep SHA-256 as written.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "SHA-256 fingerprint"
+msgstr "Empremta SHA-256"
+
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -35983,6 +36309,11 @@ msgstr "Mostra la icona quan està plegada"
 msgid "Show in all communities"
 msgstr "Mostra a totes les comunitats"
 
+#. Desktop setting toggle label on Linux for the AppImage and tar.gz builds. Adds or removes the app menu entry that the app writes for itself.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Show in app menu"
+msgstr "Mostra al menú d'aplicacions"
+
 #. Desktop app menu item that shows the copy of a favorite in the folder on this computer.
 #. Opens the folder containing a downloaded file.
 #: src/features/app/components/layout/NativeDownloads.tsx
@@ -36175,7 +36506,9 @@ msgid "Show requests"
 msgstr ""
 
 #. Button that shows the poll results before you vote.
+#. Label of the choice of when the vote counts of a poll are shown, when creating a poll.
 #: src/features/channel/components/Poll.tsx
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "Show results"
 msgstr "Mostra els resultats"
 
@@ -36549,6 +36882,11 @@ msgstr "Dades d'inici de sessió"
 msgctxt "security-settings-section"
 msgid "Sign-in details"
 msgstr "Dades d'inici de sessió"
+
+#. Title shown in place of a sign-in step that crashed.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Sign-in didn't load"
+msgstr "No s'ha pogut carregar l'inici de sessió"
 
 #. Accessible label for the stepped sign-in panel.
 #: src/features/auth/flow/AuthLoginLayout.tsx
@@ -37020,19 +37358,16 @@ msgstr "Algú t'ha regalat {premiumProductName}. Els teus avantatges continuen a
 msgid "Someone is claiming this gift right now. Try again in a moment."
 msgstr ""
 
+#. Startup failure screen text when no crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Something stopped the app from loading. Trying again usually fixes it."
+msgstr "Alguna cosa ha impedit que l'aplicació es carregui. Normalment es soluciona tornant-ho a provar."
+
 #. Generic error modal title for an unexpected failure.
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Something went wrong"
 msgstr "Alguna cosa no ha anat bé"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. An update is available that may fix this issue."
-msgstr "Alguna cosa no ha anat bé i l'aplicació s'ha bloquejat. Hi ha una actualització disponible que pot solucionar aquest problema."
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. Try reloading or resetting the app."
-msgstr "Alguna cosa no ha anat bé i l'aplicació s'ha bloquejat. Prova de tornar-la a carregar o de restablir-la."
 
 #: src/features/channel/components/guild_members_page/MembersTableEmptyState.tsx
 msgid "Something went wrong loading members. Try again later."
@@ -37076,6 +37411,11 @@ msgstr "Alguna cosa no ha anat bé en emetre el reemborsament. Contacta amb el s
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Something went wrong while loading the activity log."
 msgstr "Alguna cosa no ha anat bé en carregar el registre d'activitat."
+
+#. Text shown in place of a sign-in step that crashed when no crash report can be sent.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Something went wrong while loading this step. Reloading usually fixes it."
+msgstr "Alguna cosa ha fallat en carregar aquest pas. Normalment es soluciona tornant a carregar."
 
 #. Body of the error modal shown when opening the billing customer portal from the premium-expired nagbar fails.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
@@ -37149,6 +37489,11 @@ msgstr "Alguna cosa no ha anat bé. Torna a carregar la pàgina o demana un corr
 #: src/features/auth/components/pages/AuthorizeIPPage.tsx
 msgid "Something went wrong. Reload the page or sign in again."
 msgstr "Alguna cosa no ha anat bé. Torna a carregar la pàgina o torna a iniciar la sessió."
+
+#. Crash screen text when no crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "Something went wrong. Reloading usually fixes it."
+msgstr "Alguna cosa ha fallat. Normalment es soluciona tornant a carregar."
 
 #. Description text in the pin failed modal.
 #: src/features/messaging/components/alerts/PinFailedModal.tsx
@@ -37553,6 +37898,11 @@ msgstr ""
 #: src/features/voice/components/compact_voice_call_view/shared.ts
 msgid "Stage. {statusText}."
 msgstr ""
+
+#. Body of the prompt shown when joining a stage you are already connected to on another device. Stages allow only one connection per user.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Stages allow one device at a time. Switching moves you here and disconnects your other device."
+msgstr "Els escenaris només permeten un dispositiu alhora. Si canvies, et connectes des d'aquest dispositiu i l'altre es desconnecta."
 
 #. Error shown when someone tries to join a stage channel while stages are turned off for the community.
 #. Toast shown when stage channels are turned off for the community or the instance.
@@ -38248,8 +38598,8 @@ msgstr "Transmetre vídeo"
 msgid "Stream volume"
 msgstr "Volum de la transmissió"
 
-#. Category dropdown option in the "Explore" tab in community settings. Communities run by a streamer, video maker or artist for their audience.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. Communities run by a streamer, video maker or artist for their audience.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Streamers, video makers and artists"
 msgstr "Streamers, autors de vídeos i artistes"
 
@@ -39301,14 +39651,6 @@ msgstr "Els administradors d'aquesta instància revisaran la teva denúncia. No 
 msgid "The API is on a different origin than this page, so setup requests are sent without your session. Check the public origin and port this instance is configured with, then reload."
 msgstr "L'API és en un origen diferent del d'aquesta pàgina, de manera que les sol·licituds de configuració s'envien sense la teva sessió. Comprova l'origen públic i el port amb què està configurada aquesta instància i torna a carregar la pàgina."
 
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app crashed"
-msgstr "L'aplicació s'ha bloquejat"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app has crashed. Checking for updates that might fix this issue…"
-msgstr "L'aplicació s'ha bloquejat. S'estan cercant actualitzacions que podrien solucionar aquest problema…"
-
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
 msgid "The badge on your Fluxer profile shows when you got your pass, like \"Operator Pass since November 2026\". You can hide it, or just its date, in your settings at any time."
@@ -39341,6 +39683,26 @@ msgstr "El bot s'ha afegit."
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "The camera preview is still stopping. Try streaming again in a moment."
 msgstr "La previsualització de la càmera encara s'està aturant. Torna a provar de transmetre d'aquí a un moment."
+
+#. Instance selector message shown when the instance certificate fails a check that cannot be overridden, such as a weak key. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} can't be trusted. Ask the instance's admin to check it."
+msgstr "No es pot confiar en el certificat de {domain}. Demana a l'administrador de la instància que el revisi."
+
+#. Instance selector message shown when an instance whose certificate the person trusted now presents a different certificate. The new fingerprint and a button to trust it follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} changed since you trusted it, so Fluxer stopped connecting. If the instance's admin replaced it, check the new SHA-256 fingerprint with them before you trust it. If they didn't, someone may be intercepting the connection."
+msgstr "El certificat de {domain} ha canviat des que hi vas confiar, i per això Fluxer ha deixat de connectar-s'hi. Si l'administrador de la instància l'ha substituït, comprova amb ell la nova empremta SHA-256 abans de confiar-hi. Si no, és possible que algú estigui interceptant la connexió."
+
+#. Instance selector message shown when the instance certificate is outside its validity period. There is no way to trust it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} has expired or isn't valid yet, so Fluxer can't trust it. Check the date and time on this device, or ask the instance's admin to renew the certificate."
+msgstr "El certificat de {domain} ha caducat o encara no és vàlid, i per això Fluxer no hi pot confiar. Comprova la data i l'hora d'aquest dispositiu o demana a l'administrador de la instància que renovi el certificat."
+
+#. Instance selector message shown when the instance certificate does not list the address the person entered. There is no way to trust it. Domain is interpolated twice.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} was issued for a different address, so Fluxer can't trust it. Ask the instance's admin for a certificate that covers {domain}."
+msgstr "El certificat de {domain} es va emetre per a una altra adreça, i per això Fluxer no hi pot confiar. Demana a l'administrador de la instància un certificat que inclogui {domain}."
 
 #: src/features/channel/components/ChannelLayout.tsx
 msgid "The channel you're looking for may have been deleted or you may not have access to it."
@@ -40071,6 +40433,11 @@ msgstr "Aquest compte o la xarxa on ets està bandejat de {labsName}, així que 
 msgid "This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
 msgstr "Aquesta acció no es pot desfer. Totes les dades associades, inclòs l'usuari del bot, se suprimiran definitivament."
 
+#. Body of the one-time Linux app menu prompt. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "This also lets fluxer:// links open {productName} and lets the launcher icon show unread badges. You can change this later in settings."
+msgstr "Així els enllaços fluxer:// s'obriran amb {productName} i la icona de l'aplicació podrà mostrar indicadors de no llegits. Ho pots canviar més endavant a la configuració."
+
 #. Error modal body shown when an animated image has too many frames or pixels to crop in the browser.
 #: src/features/messaging/components/modals/ImageCropModal.tsx
 msgid "This animation is too long or too large to crop. Try a shorter or smaller file."
@@ -40395,6 +40762,11 @@ msgstr "Això conté contingut sensible."
 #: src/features/channel/components/channel_view/DMChannelView.tsx
 msgid "This conversation is no longer available."
 msgstr "Aquesta conversa ja no està disponible."
+
+#. Tooltip and toast on a favorite whose kept file expired. It cannot be sent until the file is uploaded again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "This copy has expired. You can remove it or upload it again."
+msgstr "Aquesta còpia ha caducat. La pots eliminar o tornar-la a pujar."
 
 #. Problem shown in the quick CSS editor on a line with a CSS syntax error.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -40960,21 +41332,6 @@ msgstr "Aquest pla no està disponible. Contacta amb els administradors d'aquest
 msgid "This poll has ended."
 msgstr "Aquesta enquesta ha acabat."
 
-#. Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous, but you can see who voted."
-msgstr "Aquesta enquesta és anònima, però tu pots veure qui ha votat."
-
-#. Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous."
-msgstr "Aquesta enquesta és anònima."
-
-#. Note on an anonymous poll in a community, shown to members who cannot see who voted. Members with the permission to see votes on anonymous polls can.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous. Moderators can still see who voted."
-msgstr "Aquesta enquesta és anònima. Els moderadors poden veure qui ha votat."
-
 #. Toast shown when someone picks more than one answer on a poll that allows one.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "This poll only allows one answer."
@@ -41084,6 +41441,11 @@ msgstr "Aquest enllaç d'inici de sessió ha caducat o ja s'ha fet servir."
 #: src/features/auth/flow/auth_login_core/useDesktopHandoffFlow.ts
 msgid "This sign-in request expired or was cancelled in the {productName} app. Start again from the app."
 msgstr "Aquesta sol·licitud d'inici de sessió ha caducat o s'ha cancel·lat a l'aplicació {productName}. Torna a començar des de l'aplicació."
+
+#. Body of the confirmation shown before clearing local app data from a crash screen. Drafts are kept.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "This signs you out on this device and clears local settings. Your account and messages are not affected."
+msgstr "Això tanca la sessió en aquest dispositiu i esborra la configuració local. El teu compte i els teus missatges no es veuen afectats."
 
 #. Error shown when the gateway this session is connected to does not support stage channels yet, for example during an update.
 #: src/features/voice/engine/media_engine_facade/shared.ts
@@ -41804,6 +42166,11 @@ msgstr "Temps total d'anàlisi:"
 msgid "TOTP"
 msgstr "TOTP"
 
+#. Status text in the security key PIN modal shown after the PIN is sent, while the app waits for the user to touch the key. Keep the tone plain and specific.
+#: src/features/auth/components/modals/PasskeyPinModal.tsx
+msgid "Touch your security key to continue."
+msgstr "Toca la clau de seguretat per continuar."
+
 #. Subtitle under the activity-log page title.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Track moderator actions across the community."
@@ -41971,6 +42338,16 @@ msgstr "Confia en tots els enllaços"
 msgid "Trust domain"
 msgstr "Confia en el domini"
 
+#. Button in the instance selector that trusts the replacement certificate shown above it, after the instance certificate changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust the new certificate"
+msgstr "Confia en el certificat nou"
+
+#. Button in the instance selector that trusts the certificate shown above it for this instance only.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust this certificate"
+msgstr "Confia en aquest certificat"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Trusted domains"
@@ -41985,6 +42362,11 @@ msgstr "S'han esborrat els dominis de confiança."
 #: src/features/theme_settings/components/TrustedSitesSettings.tsx
 msgid "Trusted sites"
 msgstr "Llocs de confiança"
+
+#. Note above the button that trusts an instance certificate, explaining what trusting it does. The certificate can be the instance certificate itself or the root certificate that signs it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trusting it lets Fluxer connect to {domain} with this certificate. Fluxer won't trust it for any other address and tells you if it changes."
+msgstr "Si hi confies, Fluxer es podrà connectar a {domain} amb aquest certificat. Fluxer no hi confiarà per a cap altra adreça i t'avisarà si canvia."
 
 #. Hint under the empty search state in the thread browser.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -42127,6 +42509,11 @@ msgstr "Fes servir una clau de seguretat o una clau d'accés"
 #: src/features/messaging/components/alerts/MessageSendFailedModal.tsx
 msgid "Try sending your message again."
 msgstr "Torna a provar d'enviar el missatge."
+
+#. Startup failure screen text when a crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Trying again usually fixes it. Sending a report helps us find the cause."
+msgstr "Normalment es soluciona tornant-ho a provar. Un informe ens ajuda a trobar la causa."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -42828,9 +43215,7 @@ msgstr "Comunitat desconeguda"
 msgid "Unknown device"
 msgstr "Dispositiu desconegut"
 
-#. Fallback diagnostic text on the crash screen when an Error object has no message.
 #. Fallback error text shown when LaTeX rendering fails without an error message.
-#: src/features/app/components/ErrorFallback.tsx
 #: src/features/messaging/components/markdown/renderers/common/CodeElements.tsx
 msgid "Unknown error"
 msgstr "Error desconegut"
@@ -43355,11 +43740,6 @@ msgstr "Actualitza {productName} per fer servir dreceres de teclat globals a Way
 msgid "Update {productName} to view this message."
 msgstr "Actualitza {productName} per veure aquest missatge."
 
-#. Button on the crash screen that applies a found app update.
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Update app"
-msgstr "Actualitza l'aplicació"
-
 #. Tooltip and accessible label on the channel header updater icon in the desktop app when a new desktop version must be downloaded by hand. Clicking it opens the download.
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Update available"
@@ -43395,6 +43775,11 @@ msgstr "Cal actualitzar per continuar"
 #: src/features/app/components/dialogs/components/MobileSettingsView.tsx
 msgid "Update service worker"
 msgstr "Actualitza el service worker"
+
+#. Note in Favorites settings in an older desktop app that cannot keep copies of favorites yet, under the heading Copies on this computer.
+#: src/features/favorites/components/FavoritesSettings.tsx
+msgid "Update the desktop app to keep a copy of every favorite in a folder you choose."
+msgstr "Actualitza l'aplicació d'escriptori per conservar una còpia de cada preferit en una carpeta que triïs."
 
 #. Short label in the timeout member sheet. Keep it concise.
 #: src/features/moderation/components/modals/TimeoutMemberSheet.tsx
@@ -43498,6 +43883,11 @@ msgstr "Puja un so personalitzat que es reprodueix automàticament quan entres e
 msgid "Upload a file"
 msgstr "Puja un fitxer"
 
+#. Button on a favorite whose kept file expired. It opens a file picker to upload the same file again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Upload again"
+msgstr "Torna a pujar"
+
 #. Helper text under the role icon label in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleIconField.tsx
 msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
@@ -43521,6 +43911,11 @@ msgstr "Puja un fons"
 msgid "Upload banner"
 msgstr "Puja un bàner"
 
+#. Toast after someone cancelled an upload of files to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Upload cancelled"
+msgstr "S'ha cancel·lat la pujada"
+
 #. Button or menu action label in the background image gallery modal. Keep it concise.
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upload custom background"
@@ -43541,9 +43936,11 @@ msgid "Upload emoji"
 msgstr "Puja un emoji"
 
 #. Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.
+#. Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
 #. Plus menu item that opens the system file picker to attach a file.
 #: src/features/channel/components/textarea/MobileTextareaPlusBottomSheet.tsx
 #: src/features/channel/components/textarea/TextareaPlusMenu.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Upload file"
 msgstr "Puja un fitxer"
 
@@ -43655,9 +44052,24 @@ msgstr "Només fitxers de vídeo pujats"
 msgid "Uploading {count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {S'està pujant # fitxer} many {S'estan pujant # fitxers} other {S'estan pujant # fitxers}}"
 
+#. Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {done, number} of {total, number} ({percent, number, percent})"
+msgstr "S'estan pujant {done, number} de {total, number} ({percent, number, percent})"
+
+#. Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {name} ({percent, number, percent})"
+msgstr "S'està pujant {name} ({percent, number, percent})"
+
 #: src/features/emoji/components/modals/EmojiUploadModal.tsx
 msgid "Uploading emojis"
 msgstr "S'estan pujant els emojis"
+
+#. Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading files to Favorites"
+msgstr "S'estan pujant fitxers als Preferits"
 
 #. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -44321,6 +44733,11 @@ msgstr "S'està fent servir l'estat real"
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Using actual verification state"
 msgstr "S'està fent servir l'estat real de verificació"
+
+#. Label for the validity period of an instance certificate. The value is a date range.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Valid"
+msgstr "Validesa"
 
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
@@ -45185,6 +45602,11 @@ msgstr "Volum amunt"
 msgid "Vote"
 msgstr "Vota"
 
+#. Label of the choice between public and anonymous votes when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Votes"
+msgstr "Vots"
+
 #. Body of the dialog that asks the poll author to confirm ending their poll early.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "Voting stops right away and everyone sees the final results."
@@ -45638,6 +46060,11 @@ msgstr "Estem indexant aquest canal per primera vegada. Pot trigar una mica. Els
 msgid "We're indexing this channel for the first time. This might take a little while..."
 msgstr "Estem indexant aquest canal per primera vegada. Pot trigar una estona…"
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused. 'Learn more' links to a help article about the new Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "We're rebuilding Explore so communities can be listed without a manual review. The new Explore will make it easier to get noticed and let our team focus on other work. <0>Learn more</0>"
+msgstr "Estem refent Explora perquè les comunitats hi puguin aparèixer sense una revisió manual. El nou Explora farà que sigui més fàcil donar-se a conèixer i permetrà al nostre equip centrar-se en altres feines. <0>Més informació</0>"
+
 #. Shown when the privacy policy changed and the person must review it. The tag wraps a link to the privacy policy.
 #: src/features/auth/components/modals/TermsAcceptanceModal.tsx
 msgid "We've made significant changes to our <0>privacy policy</0>. Review it before continuing to use {productName}."
@@ -45984,6 +46411,11 @@ msgstr "Quan les previsualitzacions estan activades, {productName} puja de tant 
 msgid "When streaming privacy is on"
 msgstr "Quan la privadesa en directe està activada"
 
+#. Option when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "When the poll ends"
+msgstr "Quan acabi l'enquesta"
+
 #. Empty state body in the friends list Online tab.
 #: src/features/channel/components/friends/views/FriendsList.tsx
 msgid "When they come online, they'll appear right here."
@@ -46300,6 +46732,7 @@ msgstr "Amb error"
 msgid "With reduced motion on, stickers only animate on interaction. Choose \"Always animate\" to override."
 msgstr "Amb el moviment reduït activat, els adhesius només s'animen quan hi interactues. Tria «Anima sempre» per canviar-ho."
 
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Withdraw"
 msgstr "Desisteix"
@@ -46760,6 +47193,11 @@ msgstr "No pots adjuntar fitxers en aquest canal."
 #: src/features/user/components/modals/UserProfileModal.tsx
 msgid "You can't befriend yourself"
 msgstr "No pots afegir-te a tu mateix com a amic"
+
+#. Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "You can't change these after posting."
+msgstr "No ho podràs canviar després de publicar-la."
 
 #. Note under a setup wizard choice that becomes permanent once the first account exists.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
@@ -47723,6 +48161,11 @@ msgstr "Les teves respostes"
 msgid "Your application is pending review. You can still update your listing details or withdraw the application."
 msgstr "La teva sol·licitud està pendent de revisió. Encara pots actualitzar les dades de la fitxa o retirar la sol·licitud."
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community whose application is still waiting for review.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your application is still pending. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "La teva sol·licitud encara està pendent. Pots retirar-la, però no podràs tornar a sol·licitar-ho mentre les sol·licituds estiguin en pausa."
+
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Fluxer Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Your badge and wall listing go too. You keep #operators through your Visionary."
@@ -47814,6 +48257,11 @@ msgstr "La teva comunitat apareix a Explora. Pots actualitzar les dades de la fi
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Your community needs at least {minMemberCount, plural, one {# member} other {# members}} before it can be listed in Explore."
 msgstr "La teva comunitat necessita almenys {minMemberCount, plural, one {# membre} many {# membres} other {# membres}} per poder aparèixer a Explora."
+
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community that is already listed.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your community stays listed in Explore. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "La teva comunitat continua apareixent a Explora. Pots retirar-la, però no podràs tornar a sol·licitar-ho mentre les sol·licituds estiguin en pausa."
 
 #. Explains the public Operator Pass count. Each valid pass counts once per account, including purchases passed on. The badge is the Operator badge and the wall is the Operators' wall.
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts

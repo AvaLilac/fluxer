@@ -82,9 +82,6 @@ pub enum MessageRequest {
         message_history_cutoff_ms: Option<i64>,
         can_read_message_history: bool,
         media_endpoint: String,
-        media_proxy_secret_key: String,
-        #[serde(default)]
-        attachment_url_secret_base64: Option<String>,
         include_reactions: Option<bool>,
         attachment_decay: Option<bool>,
         nonce: Option<String>,
@@ -107,9 +104,6 @@ pub enum MessageRequest {
         message_history_cutoff_ms: Option<i64>,
         can_read_message_history: bool,
         media_endpoint: String,
-        media_proxy_secret_key: String,
-        #[serde(default)]
-        attachment_url_secret_base64: Option<String>,
         include_reactions: Option<bool>,
         attachment_decay: Option<bool>,
         nonce: Option<String>,
@@ -130,9 +124,6 @@ pub enum MessageRequest {
         message_history_cutoff_ms: Option<i64>,
         can_read_message_history: bool,
         media_endpoint: String,
-        media_proxy_secret_key: String,
-        #[serde(default)]
-        attachment_url_secret_base64: Option<String>,
         include_reactions: Option<bool>,
         attachment_decay: Option<bool>,
         #[serde(default)]
@@ -157,9 +148,6 @@ pub enum MessageRequest {
         message_history_cutoff_ms: Option<i64>,
         can_read_message_history: bool,
         media_endpoint: String,
-        media_proxy_secret_key: String,
-        #[serde(default)]
-        attachment_url_secret_base64: Option<String>,
         include_reactions: Option<bool>,
         attachment_decay: Option<bool>,
         #[serde(default)]
@@ -691,6 +679,10 @@ pub struct MessagePoll {
     pub allow_multiselect: Option<bool>,
     pub layout_type: Option<i32>,
     pub anonymous_voting: Option<bool>,
+    #[serde(default)]
+    pub results_visibility: Option<i32>,
+    #[serde(default)]
+    pub moderators_see_votes: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -730,7 +722,11 @@ pub struct ApiPollAnswerCount {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiPollResults {
     pub is_finalized: bool,
-    pub answer_counts: Vec<ApiPollAnswerCount>,
+    pub total_votes: i32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer_counts: Option<Vec<ApiPollAnswerCount>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub me_answer_ids: Option<Vec<i32>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -740,6 +736,8 @@ pub struct ApiMessagePoll {
     pub expiry: String,
     pub allow_multiselect: bool,
     pub anonymous_voting: bool,
+    pub moderators_see_votes: bool,
+    pub results_visibility: i32,
     pub layout_type: i32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub results: Option<ApiPollResults>,

@@ -16176,7 +16176,6 @@
 					"accounts": {"$ref": "#/components/schemas/AccountsConfigSchema"},
 					"guild_visits": {"$ref": "#/components/schemas/GuildVisitsConfigResponse"},
 					"self_assignable_roles": {"$ref": "#/components/schemas/SelfAssignableRolesConfigResponse"},
-					"polls": {"$ref": "#/components/schemas/PollsConfigResponse"},
 					"stage_channels": {"$ref": "#/components/schemas/StageChannelsConfigResponse"},
 					"favorites": {"$ref": "#/components/schemas/FavoritesConfigResponse"},
 					"experiment_delivery": {"$ref": "#/components/schemas/ExperimentDeliveryConfigResponse"},
@@ -16186,7 +16185,7 @@
 							"mode": {"allOf": [{"$ref": "#/components/schemas/InstanceRegistrationModeSchema"}]},
 							"admin_registration_urls_enabled": {"type": "boolean"},
 							"allowed_email_domains": {
-								"maxItems": 100,
+								"maxItems": 1000,
 								"type": "array",
 								"items": {"type": "string"},
 								"description": "Email domains that public sign-ups and email changes must use, where an empty list allows any domain"
@@ -16681,7 +16680,6 @@
 					"accounts",
 					"guild_visits",
 					"self_assignable_roles",
-					"polls",
 					"stage_channels",
 					"favorites",
 					"experiment_delivery",
@@ -16913,7 +16911,6 @@
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/SelfAssignableRolesConfigUpdateRequest"}]
 					},
-					"polls": {"nullable": true, "allOf": [{"$ref": "#/components/schemas/PollsConfigUpdateRequest"}]},
 					"stage_channels": {
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/StageChannelsConfigUpdateRequest"}]
@@ -16935,7 +16932,7 @@
 								"description": "Whether registration links that admins made still create accounts",
 								"type": "boolean"
 							},
-							"allowed_email_domains": {"maxItems": 100, "type": "array", "items": {"type": "string"}}
+							"allowed_email_domains": {"maxItems": 1000, "type": "array", "items": {"type": "string"}}
 						}
 					},
 					"sso": {
@@ -19923,6 +19920,10 @@
 						"minimum": 1,
 						"maximum": 365
 					},
+					"service": {
+						"description": "Create a service key that never expires. It authenticates only once its ID is in the service key IDs of the instance",
+						"type": "boolean"
+					},
 					"acls": {
 						"maxItems": 119,
 						"type": "array",
@@ -20483,11 +20484,11 @@
 					"People with an invite or a discovery listing can read channels that @everyone can see without joining",
 					"Members who aren't friends can't use the guild as a shared guild for direct messages",
 					"Guild expects large planned waves of new members. Invites are not paused after a raid",
-					"Guild can create and run stage channels",
-					"Guild cannot create or run stage channels, even when they are on for everyone",
+					"Deprecated and has no effect: every guild without STAGE_CHANNELS_DISABLED has stage channels",
+					"Guild cannot create or run stage channels",
 					"Guild can set up self-assignable role sections and turn on SELF_ASSIGNABLE_ROLES_ENABLED, even when the self_assignable_roles experiment leaves out the member making the change",
 					"Members can add and remove the roles in self_assignable_role_sections on themselves",
-					"Everyone who can send polls in the guild can create them while the polls experiment is on"
+					"Deprecated and has no effect: polls are available in every guild"
 				],
 				"type": "string"
 			},
@@ -21097,6 +21098,22 @@
 					},
 					"allow_multiselect": {"type": "boolean", "description": "Whether a voter can pick more than one answer"},
 					"anonymous_voting": {"type": "boolean", "description": "Whether the votes are anonymous on this poll"},
+					"moderators_see_votes": {
+						"type": "boolean",
+						"description": "Whether members with SEE_VOTES_ON_ANONYMOUS_POLLS can see who voted on this anonymous poll. Copied from the channel when the poll is posted"
+					},
+					"results_visibility": {
+						"description": "When the vote counts are shown",
+						"type": "integer",
+						"enum": [0, 1, 2],
+						"format": "int32",
+						"x-enumNames": ["ALWAYS", "AFTER_VOTING", "AFTER_END"],
+						"x-enumDescriptions": [
+							"Everyone sees the vote counts at any time",
+							"A user sees the vote counts once they have voted or the poll has ended",
+							"Everyone sees the vote counts once the poll has ended"
+						]
+					},
 					"layout_type": {
 						"description": "The layout of the poll",
 						"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
@@ -21109,7 +21126,12 @@
 								"type": "boolean",
 								"description": "Whether the counts are final because the poll has ended"
 							},
+							"total_votes": {
+								"description": "The number of votes on all answers together",
+								"allOf": [{"$ref": "#/components/schemas/Int32Type"}]
+							},
 							"answer_counts": {
+								"description": "The counts of the answers that have votes. Answers without votes are left out. The whole list is left out while results_visibility hides the counts from you",
 								"type": "array",
 								"items": {
 									"type": "object",
@@ -21129,15 +21151,28 @@
 									},
 									"required": ["id", "count"],
 									"additionalProperties": false
-								},
-								"description": "The counts of the answers that have votes. Answers without votes are left out"
+								}
+							},
+							"me_answer_ids": {
+								"description": "The answers you voted for. Sent only to you, and only while answer_counts is left out",
+								"type": "array",
+								"items": {"$ref": "#/components/schemas/Int32Type"}
 							}
 						},
-						"required": ["is_finalized", "answer_counts"],
+						"required": ["is_finalized", "total_votes"],
 						"additionalProperties": false
 					}
 				},
-				"required": ["question", "answers", "expiry", "allow_multiselect", "anonymous_voting", "layout_type"],
+				"required": [
+					"question",
+					"answers",
+					"expiry",
+					"allow_multiselect",
+					"anonymous_voting",
+					"moderators_see_votes",
+					"results_visibility",
+					"layout_type"
+				],
 				"additionalProperties": false
 			},
 			"MessageEmbedResponse": {
@@ -21536,6 +21571,10 @@
 					},
 					"rtc_p2p": {
 						"description": "Whether calls in the voice channel connect participants directly instead of through a voice server",
+						"type": "boolean"
+					},
+					"moderators_see_anonymous_votes": {
+						"description": "Whether members with SEE_VOTES_ON_ANONYMOUS_POLLS can see who voted on anonymous polls posted in this channel from now on",
 						"type": "boolean"
 					},
 					"last_message_id": {
@@ -23473,18 +23512,6 @@
 			"StageChannelsConfigUpdateRequest": {
 				"type": "object",
 				"properties": {
-					"enabled": {
-						"type": "boolean",
-						"description": "Whether stage channels can be created, started and joined on this instance"
-					},
-					"everyone": {
-						"type": "boolean",
-						"description": "Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone"
-					},
-					"shards_enabled": {
-						"type": "boolean",
-						"description": "Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay"
-					},
 					"max_participants": {
 						"type": "integer",
 						"minimum": 1,
@@ -23599,46 +23626,6 @@
 						"minimum": 50,
 						"maximum": 10000,
 						"description": "Window that coalesces speaker voice state updates to stage watchers in large guilds"
-					}
-				}
-			},
-			"PollsConfigUpdateRequest": {
-				"type": "object",
-				"properties": {
-					"enabled": {
-						"type": "boolean",
-						"description": "Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds"
-					},
-					"user_basis_points": {
-						"type": "integer",
-						"minimum": 0,
-						"maximum": 10000,
-						"description": "Share of people who can use polls, in basis points where 10000 is everyone"
-					},
-					"user_salt": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64,
-						"pattern": "^[\\x20-\\x7e]+$",
-						"description": "Text mixed into the rollout pick, where a new value picks a different set of people"
-					},
-					"included_user_ids": {
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "People who can always use polls"
-					},
-					"included_guild_ids": {
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "Communities whose members can always use polls"
-					},
-					"excluded_user_ids": {
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "People who can never use polls, checked before the included lists"
 					}
 				}
 			},
@@ -24572,21 +24559,6 @@
 			"StageChannelsConfigResponse": {
 				"type": "object",
 				"properties": {
-					"enabled": {
-						"default": false,
-						"type": "boolean",
-						"description": "Whether stage channels can be created, started and joined on this instance"
-					},
-					"everyone": {
-						"default": false,
-						"type": "boolean",
-						"description": "Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone"
-					},
-					"shards_enabled": {
-						"default": false,
-						"type": "boolean",
-						"description": "Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay"
-					},
 					"max_participants": {
 						"default": 50000,
 						"type": "integer",
@@ -24729,9 +24701,6 @@
 					}
 				},
 				"required": [
-					"enabled",
-					"everyone",
-					"shards_enabled",
 					"max_participants",
 					"guild_audience_max",
 					"max_speakers",
@@ -24752,61 +24721,6 @@
 					"auto_close_ms",
 					"moderator_grace_ms",
 					"watch_coalesce_ms"
-				],
-				"additionalProperties": false
-			},
-			"PollsConfigResponse": {
-				"type": "object",
-				"properties": {
-					"enabled": {
-						"default": false,
-						"type": "boolean",
-						"description": "Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds"
-					},
-					"user_basis_points": {
-						"default": 0,
-						"type": "integer",
-						"minimum": 0,
-						"maximum": 10000,
-						"description": "Share of people who can use polls, in basis points where 10000 is everyone"
-					},
-					"user_salt": {
-						"default": "polls-v1",
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64,
-						"pattern": "^[\\x20-\\x7e]+$",
-						"description": "Text mixed into the rollout pick, where a new value picks a different set of people"
-					},
-					"included_user_ids": {
-						"default": [],
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "People who can always use polls"
-					},
-					"included_guild_ids": {
-						"default": [],
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "Communities whose members can always use polls"
-					},
-					"excluded_user_ids": {
-						"default": [],
-						"maxItems": 1000,
-						"type": "array",
-						"items": {"type": "string", "pattern": "^\\d{1,20}$"},
-						"description": "People who can never use polls, checked before the included lists"
-					}
-				},
-				"required": [
-					"enabled",
-					"user_basis_points",
-					"user_salt",
-					"included_user_ids",
-					"included_guild_ids",
-					"excluded_user_ids"
 				],
 				"additionalProperties": false
 			},
@@ -26244,6 +26158,7 @@
 					"DISCOVERY_ALREADY_APPLIED",
 					"DISCOVERY_APPLICATION_ALREADY_REVIEWED",
 					"DISCOVERY_APPLICATION_NOT_FOUND",
+					"DISCOVERY_APPLICATIONS_PAUSED",
 					"DISCOVERY_DISABLED",
 					"DISCOVERY_INSUFFICIENT_MEMBERS",
 					"DISCOVERY_NOT_DISCOVERABLE",
@@ -26393,7 +26308,6 @@
 					"PASSKEY_AUTHENTICATION_FAILED",
 					"PASSKEY_CONFIRMATION_REQUIRED",
 					"POLL_EXPIRED",
-					"POLLS_UNAVAILABLE",
 					"PREMIUM_PURCHASE_BLOCKED",
 					"PREVIEW_MUST_BE_JPEG",
 					"PROCESSING_FAILED",
@@ -26656,6 +26570,7 @@
 					"This community has already applied to be listed in Explore.",
 					"This application to Explore has already been reviewed.",
 					"The application to Explore wasn't found.",
+					"Applications to Explore are paused right now.",
 					"Explore isn't available on this instance.",
 					"This community doesn't have enough members to be listed in Explore.",
 					"This community isn't listed in Explore.",
@@ -26788,7 +26703,7 @@
 					"You don't have access to this resource or feature.",
 					"Missing ACL.",
 					"Missing or invalid authorization header.",
-					"The requested scope isn't supported or you don't have permission to request it.",
+					"This token doesn't have the OAuth2 scope this request needs.",
 					"You don't have the permissions required to perform this action.",
 					"No active call.",
 					"No active subscription.",
@@ -26797,7 +26712,7 @@
 					"Not implemented.",
 					"No passkeys are registered.",
 					"Invalid request.",
-					"There are too many users with this username.",
+					"No user has that username and tag.",
 					"This application isn't a bot.",
 					"This message doesn't have a poll.",
 					"You're not friends with this user.",
@@ -26805,8 +26720,7 @@
 					"Passkey authentication failed.",
 					"Use one of your passkeys to confirm it works before you turn on passkey two-factor authentication.",
 					"This poll has ended.",
-					"Polls aren't available for your account.",
-					"No active subscription.",
+					"You can't make this purchase right now.",
 					"Preview must be JPEG.",
 					"We couldn't process the request. Please try again.",
 					"You're being rate limited.",

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {Readable} from 'node:stream';
+import {Readable} from 'node:stream';
+import type {ReadableStream as WebReadableStream} from 'node:stream/web';
+import {ownAttachmentLocation} from '@app/api/attachment/AttachmentPublicUrl';
 import {
+	type AttachmentID,
 	createAttachmentID,
 	createChannelID,
 	createFavoriteItemID,
@@ -13,8 +16,9 @@ import {
 import {Config} from '@app/api/Config';
 import type {ChannelService} from '@app/api/channel/services/ChannelService';
 import {makeAttachmentCdnKey} from '@app/api/channel/services/message/MessageHelpers';
+import {createMessageResponseDataService} from '@app/api/channel/services/message/MessageResponseDataService';
 import {Db} from '@app/api/database/CassandraTypes';
-import type {FavoriteItemRow, FavoritesStateRow} from '@app/api/database/types/FavoritesTypes';
+import type {FavoriteItemRow, FavoritesSourceRow, FavoritesStateRow} from '@app/api/database/types/FavoritesTypes';
 import type {ThreadViewer} from '@app/api/experiment/ChannelThreadsGate';
 import {
 	FavoritesSurface,
@@ -23,13 +27,16 @@ import {
 	kindFor,
 	mapFavoriteItemToFavoriteMeme,
 	mapFavoriteItemToResponse,
+	referencedAttachmentId,
 	storedFileKey,
 } from '@app/api/favorites/FavoriteItem';
-import {favoritesIsTruth, getFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
+import {favoritesIsTruth, favoritesIsWritten, getFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
+import {FavoritesCopyDecay, favoriteCopyGraceFloor} from '@app/api/favorites/FavoritesCopyDecay';
 import {
 	enqueueFavoritesGifMirror,
 	enqueueFavoritesReindex,
 	enqueueFavoritesResolve,
+	enqueueFavoritesSourceCheck,
 } from '@app/api/favorites/FavoritesJobs';
 import {
 	bucketForItemId,
@@ -44,12 +51,14 @@ import {favoritesSearchDocument, favoritesSearchFallback} from '@app/api/favorit
 import {type FavoritesStateStore, stateToResponse} from '@app/api/favorites/FavoritesStateStore';
 import {MessageMediaFinder} from '@app/api/favorites/MessageMediaFinder';
 import type {NatsGifProvider} from '@app/api/gif/NatsGifProvider';
+import {contentModerationService} from '@app/api/infrastructure/ContentModerationService';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
-import type {IMediaService} from '@app/api/infrastructure/IMediaService';
+import type {IMediaService, MediaProxyMetadataResponse} from '@app/api/infrastructure/IMediaService';
 import type {ISnowflakeService} from '@app/api/infrastructure/ISnowflakeService';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
 import {isApiProxiedAttachments} from '@app/api/instance/AttachmentAccessMode';
 import {Logger} from '@app/api/Logger';
+import {resolveAttachmentMaxFileSize} from '@app/api/limits/AttachmentFileSizeLimit';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
 import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder';
@@ -57,9 +66,11 @@ import {fileShaCache} from '@app/api/middleware/FileShaCache';
 import {getChannelRepository} from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
 import {getFavoritesSearchService} from '@app/api/SearchFactory';
+import {mapWithConcurrency} from '@app/api/utils/ConcurrencyUtils';
 import {MAX_FAVORITE_TAGS} from '@fluxer/constants/src/LimitConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {UnknownMessageError} from '@fluxer/errors/src/domains/channel/UnknownMessageError';
+import {ContentBlockedError} from '@fluxer/errors/src/domains/content/ContentBlockedError';
 import {FileSizeTooLargeError} from '@fluxer/errors/src/domains/core/FileSizeTooLargeError';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import {MediaMetadataError} from '@fluxer/errors/src/domains/core/MediaMetadataError';
@@ -67,6 +78,8 @@ import {FavoriteFileMismatchError} from '@fluxer/errors/src/domains/favorites/Fa
 import {FavoriteItemUnavailableError} from '@fluxer/errors/src/domains/favorites/FavoriteItemUnavailableError';
 import {UnknownFavoriteItemError} from '@fluxer/errors/src/domains/favorites/UnknownFavoriteItemError';
 import {FluxerError} from '@fluxer/errors/src/FluxerError';
+import {MESSAGE_MARKDOWN_PARSER_FLAGS} from '@fluxer/markdown_parser/ts/ParserFlags';
+import {resolveLinkUrl} from '@fluxer/markdown_parser/ts/ResolveLinkUrl';
 import type {
 	FavoriteItemListResponse,
 	FavoriteKind,
@@ -86,7 +99,9 @@ import mime from 'mime';
 const EVENT_BATCH = 100;
 const RESYNC_THRESHOLD = 200;
 const LIST_SCAN_LIMIT = 5000;
+const MAX_TOUCHED_URLS = 10;
 const BOOT_PAGE = 500;
+const SOURCE_CHECK_CONCURRENCY = 8;
 
 interface FavoritesPreview {
 	width?: number | null;
@@ -97,7 +112,24 @@ interface FavoritesPreview {
 	media?: Record<string, GifMediaFormat> | null;
 }
 
-export type FavoriteSource = FavoriteSourceRequest | {type: 'message'; channel_id: bigint; message_id: bigint};
+export interface FavoriteUpload {
+	body: Readable;
+	contentType: string | null;
+	filename: string | null;
+	maxBytes: number;
+}
+
+interface StoredUpload {
+	attachmentId: AttachmentID;
+	filename: string;
+	key: string;
+	metadata: MediaProxyMetadataResponse;
+}
+
+export type FavoriteSource =
+	| FavoriteSourceRequest
+	| {type: 'message'; channel_id: bigint; message_id: bigint}
+	| {type: 'upload'; file: StoredUpload};
 
 export interface FavoriteInput {
 	source: FavoriteSource;
@@ -177,6 +209,7 @@ export function emptyItemRow(userId: UserID, itemId: FavoriteItemID, favoritedAt
 		stored_attachment_id: null,
 		stored_filename: null,
 		stored_size: null,
+		stored_expires_at: null,
 		favorited_at: favoritedAt,
 		last_used_at: null,
 		use_count: 0,
@@ -186,6 +219,7 @@ export function emptyItemRow(userId: UserID, itemId: FavoriteItemID, favoritedAt
 
 export class FavoritesService {
 	readonly mediaFinder: MessageMediaFinder;
+	readonly copyDecay = new FavoritesCopyDecay();
 
 	constructor(private readonly deps: FavoritesServiceDeps) {
 		this.mediaFinder = new MessageMediaFinder(deps.gifService);
@@ -222,6 +256,7 @@ export class FavoritesService {
 
 	async getState(user: User): Promise<FavoritesStateResponse> {
 		const state = await this.deps.ensureReady(user.id);
+		enqueueFavoritesSourceCheck(user.id);
 		return stateToResponse(state);
 	}
 
@@ -250,9 +285,30 @@ export class FavoritesService {
 		const existing = await this.deps.repository.findByKeys(user.id, keys);
 		if (existing) {
 			const addedSurfaces = surfaces & ~existing.surfaces;
-			if (addedSurfaces === 0) return {row: existing, created: false, addedSurfaces: 0};
-			const updated = {...existing, surfaces: existing.surfaces | addedSurfaces};
-			await this.deps.repository.patchItem(user.id, existing.item_id, {surfaces: Db.set(updated.surfaces)});
+			const moved = latestMessageSource(existing, draft);
+			if (addedSurfaces === 0 && moved === null) return {row: existing, created: false, addedSurfaces: 0};
+			const updated: FavoriteItemRow = {...existing, ...moved, surfaces: existing.surfaces | addedSurfaces};
+			await this.deps.repository.patchItem(user.id, existing.item_id, {
+				...(addedSurfaces !== 0 ? {surfaces: Db.set(updated.surfaces)} : {}),
+				...(moved
+					? {
+							source_channel_id: Db.set(moved.source_channel_id),
+							source_message_id: Db.set(moved.source_message_id),
+							source_attachment_id: Db.set(moved.source_attachment_id),
+							source_embed_index: Db.set(moved.source_embed_index),
+							source_embed_media: Db.set(moved.source_embed_media),
+							updated_at: Db.set(moved.updated_at),
+						}
+					: {}),
+			});
+			if (moved) {
+				const state = await this.deps.state.touchCollection(user.id);
+				await this.dispatch(user.id, 'FAVORITE_ITEM_UPDATE', {
+					item: mapFavoriteItemToResponse(updated),
+					version: state.collection_version!.toString(),
+				});
+				await this.afterLegacyMemeUpdate(updated);
+			}
 			await this.onSurfacesAdded(updated, addedSurfaces);
 			return {row: updated, created: false, addedSurfaces};
 		}
@@ -274,6 +330,7 @@ export class FavoritesService {
 			current: input.kind ?? null,
 		});
 		if (row.kind === 'link' && row.status === 'resolving') row.status = 'ready';
+		if (hasStoredFile(row)) row.stored_expires_at = await this.copyDecay.track(row);
 		await this.deps.repository.writeItem(row, keys);
 		const winner = keys.length > 0 ? await this.deps.repository.findKey(user.id, keys[0]!) : itemId;
 		if (winner !== null && winner !== itemId) {
@@ -282,6 +339,16 @@ export class FavoritesService {
 				await this.deps.repository.deleteItemRow(row);
 				return {row: other, created: false, addedSurfaces: 0};
 			}
+		}
+		if (hasStoredFile(row)) {
+			await this.deps.repository.writeMany(
+				this.deps.repository.storedFileWrites({
+					user_id: user.id,
+					item_id: itemId,
+					attachment_id: row.stored_attachment_id!,
+					filename: row.stored_filename!,
+				}),
+			);
 		}
 		if (input.resolveNow && row.status === 'resolving') {
 			const resolved = await this.resolveItem(user.id, itemId, {silent: true});
@@ -355,6 +422,8 @@ export class FavoritesService {
 					status: 'resolving',
 				};
 			}
+			case 'upload':
+				return draftFromUpload(source.file);
 			case 'url': {
 				const detected = await this.mediaFinder.detectGif(source.url).catch(() => null);
 				const filename = filenameFromUrl(source.url)?.slice(0, 200) ?? null;
@@ -517,7 +586,7 @@ export class FavoritesService {
 				is_gifv: true,
 			};
 		}
-		if (!row.source_url) return {status: 'unavailable'};
+		if (!row.source_url) return {status: hasStoredFile(row) ? 'ready' : 'unavailable'};
 		const ownKey = await this.readableSourceKey(row);
 		const metadata = ownKey
 			? await this.deps.media
@@ -540,11 +609,7 @@ export class FavoritesService {
 		};
 	}
 
-	async restoreFile(
-		user: User,
-		itemId: FavoriteItemID,
-		upload: {body: Readable; contentType: string | null; filename: string | null; maxBytes: number},
-	): Promise<FavoriteItemRow> {
+	async restoreFile(user: User, itemId: FavoriteItemID, upload: FavoriteUpload): Promise<FavoriteItemRow> {
 		let row = await this.getItem(user.id, itemId);
 		if (hasStoredFile(row)) return row;
 		if (row.kind === 'link') throw new FavoriteItemUnavailableError();
@@ -553,27 +618,64 @@ export class FavoritesService {
 			if (patch.status !== 'unavailable') return row;
 			row = {...row, status: 'unavailable'};
 		}
+		const stored = await this.storeUpload(user, upload, row, row.content_hash);
+		if (stored === null) throw new FavoriteFileMismatchError();
+		return this.attachStoredFile(user.id, itemId, stored);
+	}
+
+	async keepCopy(user: User, row: FavoriteItemRow): Promise<FavoriteItemRow> {
+		if (hasStoredFile(row) || row.kind === 'link' || !row.source_url) return row;
 		const attachmentId = createAttachmentID(await this.deps.snowflake.generate());
-		const filename = storedFilename(row, upload.filename, upload.contentType);
+		const filename = storedFilename(row, row.filename, row.content_type);
 		const bucket = Config.s3.buckets.cdn;
 		const key = makeAttachmentCdnKey(userIdToChannelId(user.id), attachmentId, filename);
-		await uploadCapped(this.deps.storage, {
-			bucket,
-			key,
-			body: upload.body,
-			contentType: upload.contentType ?? undefined,
-			maxBytes: upload.maxBytes,
-		});
-		const metadata = await this.deps.media.getMetadata({type: 's3', bucket, key, nsfw: 'allow'}).catch(() => null);
-		const rejected =
-			metadata === null ||
-			fileShaCache.isBanned(metadata.content_hash) ||
-			(row.content_hash !== null && metadata.content_hash !== row.content_hash);
-		if (rejected) {
-			await this.deps.storage.deleteObject(bucket, key).catch(() => undefined);
-			throw new FavoriteFileMismatchError();
+		const maxBytes = resolveAttachmentMaxFileSize(this.deps.limitConfigService.getConfigSnapshot(), {user});
+		const sourceKey = await this.readableSourceKey(row);
+		if (sourceKey) {
+			const source = await this.deps.storage.getObjectMetadata(bucket, sourceKey);
+			if (!source) throw new FavoriteItemUnavailableError();
+			if (source.contentLength > maxBytes) throw new FileSizeTooLargeError(maxBytes);
+			await this.deps.storage.copyObject({
+				sourceBucket: bucket,
+				sourceKey,
+				destinationBucket: bucket,
+				destinationKey: key,
+				newContentType: row.content_type ?? undefined,
+			});
+		} else if (sourceStorageKey(row) !== null) {
+			throw new FavoriteItemUnavailableError();
+		} else {
+			await streamFavoriteSource(this.deps.storage, this.deps.media, row, key, maxBytes).catch((error) => {
+				throw error instanceof FavoriteSourceGoneError ? new FavoriteItemUnavailableError() : error;
+			});
 		}
-		const current = await this.deps.repository.getItem(user.id, itemId);
+		const metadata = await this.deps.media.getMetadata({type: 's3', bucket, key, nsfw: 'allow'}).catch(() => null);
+		if (metadata === null || fileShaCache.isBanned(metadata.content_hash)) {
+			await this.deps.storage.deleteObject(bucket, key).catch(() => undefined);
+			throw metadata === null ? new MediaMetadataError('URL') : new ContentBlockedError();
+		}
+		return this.attachStoredFile(user.id, row.item_id, {attachmentId, filename, key, metadata});
+	}
+
+	private async attachStoredFile(
+		userId: UserID,
+		itemId: FavoriteItemID,
+		file: {
+			attachmentId: AttachmentID;
+			filename: string;
+			key: string;
+			metadata: {
+				size: number;
+				content_type: string;
+				content_hash: string;
+				width?: number | null;
+				height?: number | null;
+			};
+		},
+	): Promise<FavoriteItemRow> {
+		const {attachmentId, filename, key, metadata} = file;
+		const bucket = Config.s3.buckets.cdn;
+		const current = await this.deps.repository.getItem(userId, itemId);
 		if (!current || hasStoredFile(current)) {
 			await this.deps.storage.deleteObject(bucket, key).catch(() => undefined);
 			if (!current) throw new UnknownFavoriteItemError();
@@ -584,6 +686,7 @@ export class FavoritesService {
 			stored_attachment_id: attachmentId,
 			stored_filename: filename,
 			stored_size: BigInt(metadata.size),
+			stored_expires_at: null,
 			content_type: metadata.content_type,
 			content_hash: metadata.content_hash,
 			size: current.size ?? BigInt(metadata.size),
@@ -592,13 +695,15 @@ export class FavoritesService {
 			status: 'ready',
 			updated_at: new Date(),
 		};
+		next.stored_expires_at = await this.copyDecay.track(next);
 		await this.deps.repository.writeMany(
-			this.deps.repository.storedFileWrites({user_id: user.id, item_id: itemId, attachment_id: attachmentId, filename}),
+			this.deps.repository.storedFileWrites({user_id: userId, item_id: itemId, attachment_id: attachmentId, filename}),
 		);
-		await this.deps.repository.patchItem(user.id, itemId, {
+		await this.deps.repository.patchItem(userId, itemId, {
 			stored_attachment_id: Db.set(attachmentId),
 			stored_filename: Db.set(filename),
 			stored_size: Db.set(next.stored_size),
+			stored_expires_at: Db.set(next.stored_expires_at),
 			content_type: Db.set(next.content_type),
 			content_hash: Db.set(next.content_hash),
 			size: Db.set(next.size),
@@ -608,13 +713,73 @@ export class FavoritesService {
 			updated_at: Db.set(next.updated_at),
 		});
 		this.index(next);
-		const state = await this.deps.state.touchCollection(user.id);
-		await this.dispatch(user.id, 'FAVORITE_ITEM_UPDATE', {
+		const state = await this.deps.state.touchCollection(userId);
+		await this.dispatch(userId, 'FAVORITE_ITEM_UPDATE', {
 			item: mapFavoriteItemToResponse(next),
 			version: state.collection_version!.toString(),
 		});
 		await this.afterLegacyMemeUpdate(next);
 		return next;
+	}
+
+	async favoriteUpload(user: User, upload: FavoriteUpload): Promise<FavoriteResult> {
+		await this.deps.ensureReady(user.id);
+		const stored = await this.storeUpload(user, upload, {filename: null, name: ''}, null);
+		if (stored === null) throw new MediaMetadataError('file');
+		const discard = () => this.deps.storage.deleteObject(Config.s3.buckets.cdn, stored.key).catch(() => undefined);
+		try {
+			const result = await this.favorite(user, {
+				source: {type: 'upload', file: stored},
+				surfaces: FavoritesSurface.MEMES,
+			});
+			if (!result.created) await discard();
+			return result;
+		} catch (error) {
+			await discard();
+			throw error;
+		}
+	}
+
+	private async storeUpload(
+		user: User,
+		upload: FavoriteUpload,
+		named: Pick<FavoriteItemRow, 'filename' | 'name'>,
+		expectedHash: string | null,
+	): Promise<StoredUpload | null> {
+		const attachmentId = createAttachmentID(await this.deps.snowflake.generate());
+		const filename = storedFilename(named, upload.filename, upload.contentType);
+		const bucket = Config.s3.buckets.cdn;
+		const key = makeAttachmentCdnKey(userIdToChannelId(user.id), attachmentId, filename);
+		await uploadCapped(this.deps.storage, {
+			bucket,
+			key,
+			body: upload.body,
+			contentType: upload.contentType ?? undefined,
+			maxBytes: upload.maxBytes,
+		});
+		const discard = () => this.deps.storage.deleteObject(bucket, key).catch(() => undefined);
+		const metadata = await this.deps.media.getMetadata({type: 's3', bucket, key, nsfw: 'allow'}).catch(() => null);
+		if (metadata === null) {
+			await discard();
+			return null;
+		}
+		try {
+			contentModerationService.scanSha256(metadata.content_hash, {
+				userId: user.id,
+				guildId: null,
+				channelId: null,
+				messageId: null,
+				surface: 'favorite_file',
+			});
+		} catch (error) {
+			await discard();
+			throw error;
+		}
+		if (expectedHash !== null && metadata.content_hash !== expectedHash) {
+			await discard();
+			return null;
+		}
+		return {attachmentId, filename, key, metadata};
 	}
 
 	async readableSourceKey(row: FavoriteItemRow): Promise<string | null> {
@@ -728,6 +893,7 @@ export class FavoritesService {
 
 	private async removeRows(rows: ReadonlyArray<FavoriteItemRow>): Promise<void> {
 		for (const row of rows) {
+			await this.copyDecay.forget(row);
 			await this.deleteStoredObject(row);
 			await this.deps.repository.deleteItem(row);
 		}
@@ -759,15 +925,144 @@ export class FavoritesService {
 		this.index({...row, last_used_at: now});
 	}
 
-	async markUnavailable(row: FavoriteItemRow): Promise<void> {
-		if (row.status === 'unavailable') return;
-		await this.deps.repository.patchItem(row.user_id, row.item_id, {status: Db.set('unavailable')});
-		const next = {...row, status: 'unavailable'};
+	async touchSentCopies(userId: UserID, content: string | null | undefined): Promise<void> {
+		if (!content?.includes(':') || !favoritesIsWritten()) return;
+		const storageChannelId = userIdToChannelId(userId);
+		const attachmentIds = new Set<AttachmentID>();
+		const [refs] = await createMessageResponseDataService().analyzeContents([content], MESSAGE_MARKDOWN_PARSER_FLAGS);
+		for (const link of refs?.links.slice(0, MAX_TOUCHED_URLS) ?? []) {
+			const url = link.escaped ? null : resolveLinkUrl(link.raw_url, link.text_plain ?? '');
+			const location = url === null ? null : ownAttachmentLocation(url);
+			if (location !== null && location.channelId === storageChannelId) attachmentIds.add(location.attachmentId);
+		}
+		for (const attachmentId of attachmentIds) {
+			const file = await this.deps.repository.getFile(userId, attachmentId);
+			if (!file) continue;
+			const row = await this.deps.repository.getItem(userId, file.item_id);
+			if (!row || row.stored_attachment_id !== attachmentId) continue;
+			await this.recordUse(userId, row);
+			const keptUntil =
+				row.stored_expires_at === null
+					? await this.copyDecay.track(row, favoriteCopyGraceFloor())
+					: await this.copyDecay.renew(row);
+			if (keptUntil !== null) await this.setCopyExpiry(row, keptUntil);
+		}
+	}
+
+	async trackCopies(rows: ReadonlyArray<FavoriteItemRow>, floor: Date): Promise<number> {
+		let tracked = 0;
+		for (const row of rows) {
+			if (!hasStoredFile(row) || row.stored_expires_at !== null) continue;
+			const keptUntil = await this.copyDecay.track(row, floor);
+			if (keptUntil === null) continue;
+			await this.deps.repository.patchItem(row.user_id, row.item_id, {stored_expires_at: Db.set(keptUntil)});
+			tracked++;
+		}
+		return tracked;
+	}
+
+	private async setCopyExpiry(row: FavoriteItemRow, keptUntil: Date): Promise<void> {
+		const next: FavoriteItemRow = {...row, stored_expires_at: keptUntil};
+		await this.deps.repository.patchItem(row.user_id, row.item_id, {stored_expires_at: Db.set(keptUntil)});
 		const state = await this.deps.state.touchCollection(row.user_id);
 		await this.dispatch(row.user_id, 'FAVORITE_ITEM_UPDATE', {
 			item: mapFavoriteItemToResponse(next),
 			version: state.collection_version!.toString(),
 		});
+	}
+
+	async expireStoredCopy(userId: UserID, attachmentId: AttachmentID): Promise<boolean> {
+		const file = await this.deps.repository.getFile(userId, attachmentId);
+		if (!file) return false;
+		const row = await this.deps.repository.getItem(userId, file.item_id);
+		if (!row || row.stored_attachment_id !== attachmentId) {
+			await this.deps.repository.deleteStoredFile(userId, attachmentId);
+			return false;
+		}
+		const fallsBack = row.kind === 'link' || (row.provider !== null && row.provider_slug !== null) || !!row.source_url;
+		const next: FavoriteItemRow = {
+			...row,
+			stored_attachment_id: null,
+			stored_filename: null,
+			stored_size: null,
+			status: fallsBack ? 'resolving' : 'unavailable',
+			updated_at: new Date(),
+		};
+		await this.deps.repository.patchItem(userId, row.item_id, {
+			stored_attachment_id: Db.clear(),
+			stored_filename: Db.clear(),
+			stored_size: Db.clear(),
+			status: Db.set(next.status),
+			updated_at: Db.set(next.updated_at),
+		});
+		await this.deps.repository.deleteStoredFile(userId, attachmentId);
+		this.index(next);
+		const state = await this.deps.state.touchCollection(userId);
+		await this.dispatch(userId, 'FAVORITE_ITEM_UPDATE', {
+			item: mapFavoriteItemToResponse(next),
+			version: state.collection_version!.toString(),
+		});
+		await this.afterLegacyMemeUpdate(next);
+		if (fallsBack) enqueueFavoritesResolve(userId, row.item_id);
+		return true;
+	}
+
+	async markUnavailable(row: FavoriteItemRow): Promise<void> {
+		if (row.status === 'unavailable') return;
+		await this.markManyUnavailable(row.user_id, [row]);
+	}
+
+	private async markManyUnavailable(userId: UserID, rows: ReadonlyArray<FavoriteItemRow>): Promise<void> {
+		if (rows.length === 0) return;
+		const updatedAt = new Date();
+		await this.deps.repository.writeMany(
+			rows.map((row) =>
+				this.deps.repository.patchItemQuery(userId, row.item_id, {
+					status: Db.set('unavailable'),
+					updated_at: Db.set(updatedAt),
+				}),
+			),
+		);
+		const next = rows.map((row) => ({...row, status: 'unavailable', updated_at: updatedAt}));
+		const state = await this.deps.state.touchCollection(userId);
+		await this.dispatchItemsChanged(userId, next, state);
+	}
+
+	private async sourceGone(row: FavoriteItemRow): Promise<boolean> {
+		const key = sourceStorageKey(row);
+		if (key === null) return false;
+		return (await this.deps.storage.getObjectMetadata(Config.s3.buckets.cdn, key)) === null;
+	}
+
+	async markSourcesGone(attachmentIds: ReadonlyArray<AttachmentID>): Promise<void> {
+		const gone = new Map<UserID, Array<FavoriteItemRow>>();
+		for (const attachmentId of attachmentIds) {
+			const settled: Array<FavoritesSourceRow> = [];
+			for (const ref of await this.deps.repository.sourceRefs(attachmentId)) {
+				const row = await this.deps.repository.getItem(ref.user_id, ref.item_id);
+				if (row === null || referencedAttachmentId(row) !== attachmentId) {
+					settled.push(ref);
+					continue;
+				}
+				if (!(await this.sourceGone(row))) continue;
+				settled.push(ref);
+				if (row.status !== 'unavailable') gone.set(row.user_id, [...(gone.get(row.user_id) ?? []), row]);
+			}
+			await this.deps.repository.deleteSourceRefs(settled);
+		}
+		for (const [userId, rows] of gone) await this.markManyUnavailable(userId, rows);
+	}
+
+	async checkSources(userId: UserID): Promise<number> {
+		const missing: Array<FavoriteItemRow> = [];
+		for await (const page of this.deps.repository.walkItems(userId)) {
+			const referenced = page.filter((row) => row.status !== 'unavailable' && referencedAttachmentId(row) !== null);
+			const gone = await mapWithConcurrency(referenced, SOURCE_CHECK_CONCURRENCY, (row) => this.sourceGone(row));
+			await this.deps.repository.writeSourceRefs(referenced.filter((_, index) => !gone[index]));
+			missing.push(...referenced.filter((_, index) => gone[index]));
+		}
+		await this.markManyUnavailable(userId, missing);
+		return missing.length;
 	}
 
 	async list(userId: UserID, query: ListFavoritesQuery): Promise<FavoriteItemListResponse> {
@@ -959,7 +1254,7 @@ function pickDisplayFormat(media: Record<string, GifMediaFormat> | null | undefi
 	return Object.values(media).find((format) => format?.src) ?? null;
 }
 
-export async function uploadCapped(
+async function uploadCapped(
 	storage: IStorageService,
 	upload: {bucket: string; key: string; body: Readable; contentType: string | undefined; maxBytes: number},
 ): Promise<void> {
@@ -982,12 +1277,96 @@ export async function uploadCapped(
 	}
 }
 
+export class FavoriteSourceGoneError extends Error {
+	constructor() {
+		super('The source of the favorite is gone');
+		this.name = 'FavoriteSourceGoneError';
+	}
+}
+
+export async function streamFavoriteSource(
+	storage: IStorageService,
+	media: IMediaService,
+	item: FavoriteItemRow,
+	destKey: string,
+	maxBytes: number,
+): Promise<void> {
+	const url = item.source_url;
+	if (!url) throw new FavoriteSourceGoneError();
+	const response = await fetch(media.getExternalMediaProxyURL(url), {signal: AbortSignal.timeout(60_000)});
+	if (response.status === 404 || response.status === 410 || !response.body) throw new FavoriteSourceGoneError();
+	if (!response.ok) throw new Error(`Media proxy returned ${response.status}`);
+	const declared = Number(response.headers.get('content-length') ?? '0');
+	if (declared > maxBytes) throw new FileSizeTooLargeError(maxBytes);
+	await uploadCapped(storage, {
+		bucket: Config.s3.buckets.cdn,
+		key: destKey,
+		body: Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
+		contentType: response.headers.get('content-type') ?? item.content_type ?? undefined,
+		maxBytes,
+	});
+}
+
+function latestMessageSource(
+	existing: FavoriteItemRow,
+	draft: Partial<FavoriteItemRow>,
+): Pick<
+	FavoriteItemRow,
+	| 'source_channel_id'
+	| 'source_message_id'
+	| 'source_attachment_id'
+	| 'source_embed_index'
+	| 'source_embed_media'
+	| 'updated_at'
+> | null {
+	const channelId = draft.source_channel_id ?? null;
+	const messageId = draft.source_message_id ?? null;
+	if (channelId === null || messageId === null || existing.source_message_id === messageId) return null;
+	const located = existing.source_type === 'attachment' || existing.source_type === 'embed';
+	if (located && existing.source_type !== draft.source_type) return null;
+	return {
+		source_channel_id: channelId,
+		source_message_id: messageId,
+		source_attachment_id:
+			existing.source_type === 'attachment' ? (draft.source_attachment_id ?? null) : existing.source_attachment_id,
+		source_embed_index: draft.source_embed_index ?? null,
+		source_embed_media: draft.source_embed_media ?? null,
+		updated_at: new Date(),
+	};
+}
+
 export function sourceStorageKey(row: FavoriteItemRow): string | null {
 	if (!row.source_url) return null;
 	return attachmentStorageKeyFromUrl(row.source_url, Config.endpoints.media);
 }
 
-function storedFilename(row: FavoriteItemRow, uploaded: string | null, contentType: string | null): string {
+function draftFromUpload(file: StoredUpload): Partial<FavoriteItemRow> {
+	const {metadata} = file;
+	return {
+		source_type: 'upload',
+		filename: file.filename,
+		content_type: metadata.content_type,
+		content_hash: metadata.content_hash,
+		size: BigInt(metadata.size),
+		width: metadata.width ?? null,
+		height: metadata.height ?? null,
+		duration: metadata.duration && metadata.duration > 0 ? Math.round(metadata.duration) : null,
+		placeholder: metadata.placeholder ?? null,
+		nsfw: metadata.nsfw,
+		is_gifv: metadata.animated === true,
+		name: nameFromFilename(file.filename) ?? 'Favorite',
+		stored_attachment_id: file.attachmentId,
+		stored_filename: file.filename,
+		stored_size: BigInt(metadata.size),
+		status: 'ready',
+	};
+}
+
+function storedFilename(
+	row: Pick<FavoriteItemRow, 'filename' | 'name'>,
+	uploaded: string | null,
+	contentType: string | null,
+): string {
 	const extension = (contentType && mime.getExtension(contentType)) || null;
 	const base = normalizeFilename(uploaded || row.filename || '') || null;
 	if (base?.includes('.')) return base.slice(-128);

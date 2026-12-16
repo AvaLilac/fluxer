@@ -57,8 +57,6 @@ pub struct InstanceConfigResponse {
     #[serde(default)]
     pub self_assignable_roles: SelfAssignableRolesConfigResponse,
     #[serde(default)]
-    pub polls: PollsConfigResponse,
-    #[serde(default)]
     pub favorites: FavoritesConfigResponse,
     #[serde(default)]
     pub stage_channels: StageChannelsConfigResponse,
@@ -1068,8 +1066,6 @@ pub struct InstanceConfigUpdateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub self_assignable_roles: Option<SelfAssignableRolesConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub polls: Option<PollsConfigUpdateRequest>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub favorites: Option<FavoritesConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stage_channels: Option<StageChannelsConfigUpdateRequest>,
@@ -1509,48 +1505,6 @@ pub struct SelfAssignableRolesConfigUpdateRequest {
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default)]
-pub struct PollsConfigResponse {
-    pub enabled: bool,
-    pub user_basis_points: u32,
-    pub user_salt: String,
-    pub included_user_ids: Vec<String>,
-    pub included_guild_ids: Vec<String>,
-    pub excluded_user_ids: Vec<String>,
-}
-
-pub const POLLS_DEFAULT_SALT: &str = "polls-v1";
-
-impl Default for PollsConfigResponse {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            user_basis_points: 0,
-            user_salt: POLLS_DEFAULT_SALT.to_owned(),
-            included_user_ids: Vec::new(),
-            included_guild_ids: Vec::new(),
-            excluded_user_ids: Vec::new(),
-        }
-    }
-}
-
-#[derive(Clone, Debug, Default, Serialize)]
-pub struct PollsConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_basis_points: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_salt: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_user_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_guild_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub excluded_user_ids: Option<Vec<String>>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(default)]
 pub struct FavoritesConfigResponse {
     pub phase: String,
     pub enabled: bool,
@@ -1772,27 +1726,22 @@ pub const STAGE_CHANNELS_LIMITS: &[StageChannelsLimit] = &[
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct StageChannelsConfigResponse {
-    pub enabled: bool,
-    pub everyone: bool,
-    pub shards_enabled: bool,
     #[serde(flatten)]
-    pub limits: std::collections::BTreeMap<String, u32>,
+    pub limits: std::collections::BTreeMap<String, serde_json::Value>,
 }
 
 impl StageChannelsConfigResponse {
     pub fn limit(&self, limit: &StageChannelsLimit) -> u32 {
-        self.limits.get(limit.key).copied().unwrap_or(limit.default)
+        self.limits
+            .get(limit.key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|value| u32::try_from(value).ok())
+            .unwrap_or(limit.default)
     }
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct StageChannelsConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub everyone: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub shards_enabled: Option<bool>,
     #[serde(flatten)]
     pub limits: std::collections::BTreeMap<&'static str, u32>,
 }

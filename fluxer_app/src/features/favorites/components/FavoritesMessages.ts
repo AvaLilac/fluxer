@@ -4,6 +4,23 @@ import type {FavoriteKindFilter, FavoriteSort} from '@app/features/favorites/sta
 import type {MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 
+export const ADD_FROM_LINK_DESCRIPTOR = msg({
+	message: 'Add from link',
+	comment: 'Menu item, button and dialog title for adding a web link to Favorites.',
+});
+export const UPLOAD_FILE_DESCRIPTOR = msg({
+	message: 'Upload file',
+	comment: 'Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.',
+});
+export const DROP_TO_ADD_DESCRIPTOR = msg({
+	message: 'Drop files to add them to Favorites',
+	comment: 'Shown over Favorites while someone drags files from their device over it.',
+});
+export const OPEN_FAVORITE_PREVIEW_DESCRIPTOR = msg({
+	message: 'Open {title}',
+	comment:
+		'Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer. Preserve {title}; it is inserted by code.',
+});
 export const ADD_TO_FAVORITES_DESCRIPTOR = msg({
 	message: 'Add to Favorites',
 	comment: 'Menu item and button that adds an image, GIF, video, sticker or link to Favorites.',
@@ -56,6 +73,34 @@ export const NAMED_FILE_MISSING_DESCRIPTOR = msg({
 	message: '{name}, file missing',
 	comment:
 		'Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.',
+});
+export const COPY_EXPIRED_DESCRIPTOR = msg({
+	message: 'Copy expired',
+	comment:
+		'Shown on a favorite whose kept file expired because it was not sent for a long time. Used on tiles, in lists and in the details line.',
+});
+export const NAMED_COPY_EXPIRED_DESCRIPTOR = msg({
+	message: '{name}, copy expired',
+	comment: 'Accessible label of a tile in the Favorites tab whose kept file expired. name is the item name.',
+});
+export const COPY_EXPIRED_HINT_DESCRIPTOR = msg({
+	message: 'This copy has expired. You can remove it or upload it again.',
+	comment:
+		'Tooltip and toast on a favorite whose kept file expired. It cannot be sent until the file is uploaded again.',
+});
+export const RESTORE_EXPIRED_FAILED_DESCRIPTOR = msg({
+	message: "Couldn't bring back {name}. Its copy has expired.",
+	comment:
+		'Toast shown when sending a favorite whose kept file expired, and uploading the copy on this computer again did not work. name is the item name.',
+});
+export const KEPT_UNTIL_DESCRIPTOR = msg({
+	message: 'Kept until {date}, sending it keeps it longer',
+	comment:
+		'Shown in the favorite editor for a file Fluxer keeps. date is the day the file expires if it is not sent, such as 12 Mar 2027.',
+});
+export const UPLOAD_AGAIN_DESCRIPTOR = msg({
+	message: 'Upload again',
+	comment: 'Button on a favorite whose kept file expired. It opens a file picker to upload the same file again.',
 });
 export const FAVORITE_META_DESCRIPTOR = msg({
 	message: '{kind}, {detail}',

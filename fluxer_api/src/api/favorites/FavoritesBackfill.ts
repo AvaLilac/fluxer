@@ -12,6 +12,7 @@ import {
 	favoritesShadowsLegacy,
 	getFavoritesConfig,
 } from '@app/api/favorites/FavoritesConfig';
+import {favoriteCopyGraceFloor} from '@app/api/favorites/FavoritesCopyDecay';
 import {
 	diffGifEntries,
 	type FavoritesGifSync,
@@ -19,7 +20,11 @@ import {
 	gifEntryToRowFields,
 	hashGifEntries,
 } from '@app/api/favorites/FavoritesGifSync';
-import {enqueueFavoritesBackfillUser, enqueueFavoritesGifMirror} from '@app/api/favorites/FavoritesJobs';
+import {
+	enqueueFavoritesBackfillUser,
+	enqueueFavoritesGifMirror,
+	enqueueFavoritesResolve,
+} from '@app/api/favorites/FavoritesJobs';
 import {
 	compareBigInt,
 	filenameFromUrl,
@@ -77,6 +82,17 @@ async function settingsWriteTime(userId: UserID): Promise<bigint | null> {
 	return rows[0]?.written_at != null ? BigInt(rows[0].written_at) : null;
 }
 
+function neverProbed(row: FavoriteItemRow): boolean {
+	return (
+		row.source_type === 'url' &&
+		row.status === 'ready' &&
+		row.kind !== 'link' &&
+		row.content_type === null &&
+		row.size === null &&
+		row.stored_attachment_id === null
+	);
+}
+
 export function memeToFavoritesRow(meme: FavoriteMeme): FavoriteItemRow {
 	const itemId = createFavoriteItemID(BigInt(meme.id));
 	const favoritedAt = snowflakeToDate(BigInt(meme.id));
@@ -98,7 +114,7 @@ export function memeToFavoritesRow(meme: FavoriteMeme): FavoriteItemRow {
 		width: meme.width,
 		height: meme.height,
 		duration: meme.duration,
-		is_gifv: meme.isGifv,
+		is_gifv: meme.isGifv || meme.gifProvider !== null,
 		nsfw: meme.nsfw === true,
 		placeholder: meme.placeholder,
 		media_formats: meme.mediaFormats ? JSON.stringify(meme.mediaFormats) : null,
@@ -148,20 +164,21 @@ export class FavoritesBackfillRunner {
 		let consumedHash: string | null = null;
 		let consumed: ReturnType<typeof favoriteGifEntries> = [];
 		let consumedMemes: Array<FavoriteMeme> = [];
+		let unprobed: Array<FavoriteItemID> = [];
 		const finished = await this.service.stateStore.withLease(userId, async (lease) => {
 			const state = await this.service.stateStore.read(userId);
 			if (isBackfilled(state)) return state;
-			const [memes, writeTimes, settings, blobWrittenAt, keyIndex] = await Promise.all([
+			const [memes, writeTimes, settings, blobWrittenAt] = await Promise.all([
 				this.deps.favoriteMemeRepository.findByUserId(userId),
 				memeWriteTimes(userId),
 				this.service.repository.readSettings(userId),
 				settingsWriteTime(userId),
-				this.service.repository.listKeys(userId),
 			]);
 			const held = new Map<FavoriteItemID, FavoriteItemRow>();
 			for await (const rows of this.service.repository.walkItems(userId)) {
 				for (const row of rows) held.set(row.item_id, row);
 			}
+			const keyIndex = await this.service.repository.keyIndex(userId, held.values());
 			const findExisting = (keys: Iterable<string>): FavoriteItemRow | null => {
 				for (const key of keys) {
 					const itemId = keyIndex.get(key);
@@ -223,6 +240,7 @@ export class FavoritesBackfillRunner {
 					...emptyItemRow(userId, itemId, snowflakeToDate(BigInt(itemId))),
 					...gifEntryToRowFields(entry),
 					surfaces: FavoritesSurface.GIFS,
+					status: slug || entry.contentType ? 'ready' : 'resolving',
 					source_type: slug ? 'provider' : 'url',
 					provider: slug ? this.deps.gifService.meta.name : null,
 					provider_slug: slug,
@@ -267,6 +285,7 @@ export class FavoritesBackfillRunner {
 				await lease.assertHeld();
 				await this.service.repository.writeMany(queries.slice(i, i + WRITE_CHUNK));
 			}
+			await this.service.trackCopies(fresh, favoriteCopyGraceFloor());
 			for (const row of gone) {
 				await lease.assertHeld();
 				await this.service.repository.deleteItem(row);
@@ -277,6 +296,10 @@ export class FavoritesBackfillRunner {
 					Logger.warn({error, userId: userId.toString()}, 'Favorites backfill could not index, marking for a reindex');
 				});
 			}
+			const removed = new Set(gone.map((row) => row.item_id));
+			unprobed = [...fresh, ...held.values()]
+				.filter((row) => !removed.has(row.item_id) && (row.status === 'resolving' || neverProbed(row)))
+				.map((row) => row.item_id);
 			const added = fresh.filter((row) => !held.has(row.item_id)).length;
 			const version = await this.service.newVersion();
 			return lease.finish((current) => {
@@ -292,6 +315,7 @@ export class FavoritesBackfillRunner {
 				};
 			});
 		});
+		for (const itemId of unprobed) enqueueFavoritesResolve(userId, itemId);
 		await this.catchUpMemeChanges(userId, consumedMemes);
 		await this.catchUpGifChanges(userId, consumed, consumedHash);
 		if (favoritesIsTruth()) enqueueFavoritesGifMirror(userId);

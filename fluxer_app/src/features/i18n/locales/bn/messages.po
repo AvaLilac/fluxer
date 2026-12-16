@@ -1394,6 +1394,11 @@ msgstr "{count, plural, one {# দিন} other {# দিন}}"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {#টি ত্রুটি} other {#টি ত্রুটি}}"
 
+#. Toast after an upload to Favorites where some files were favorites already.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {# file was already in your Favorites} other {# files were already in your Favorites}}"
+msgstr "{count, plural, one {#টি ফাইল আগে থেকেই আপনার ফেভারিটে ছিল} other {#টি ফাইল আগে থেকেই আপনার ফেভারিটে ছিল}}"
+
 #. Attachment summary in the forward modal message preview when the message has no images or videos. count is the number of attached files.
 #: src/features/messaging/components/modals/ForwardMessagePreview.tsx
 msgid "{count, plural, one {# file} other {# files}}"
@@ -1640,6 +1645,11 @@ msgstr "{count, plural, one {#ব} other {#ব}}"
 msgid "{count, plural, one {+# more badge, show all} other {+# more badges, show all}}"
 msgstr "{count, plural, one {আরও +#টি ব্যাজ, সব দেখুন} other {আরও +#টি ব্যাজ, সব দেখুন}}"
 
+#. Toast after files were uploaded to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {Added # file to Favorites} other {Added # files to Favorites}}"
+msgstr "{count, plural, one {#টি ফাইল ফেভারিটে যোগ হয়েছে} other {#টি ফাইল ফেভারিটে যোগ হয়েছে}}"
+
 #. Checkout button in the gift purchase dialog when more than one gift is chosen. count is 2 or more and total is the formatted price of all of them.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "{count, plural, one {Buy # gift for {total}} other {Buy # gifts for {total}}}"
@@ -1792,14 +1802,6 @@ msgid "{count, plural, one {You're already connected to this voice channel from 
 msgstr "{count, plural, one {আপনি ইতিমধ্যে অন্য #টি ডিভাইস থেকে এই ভয়েস চ্যানেলে সংযুক্ত আছেন। আপনি কী করতে চান?} other {আপনি ইতিমধ্যে অন্য #টি ডিভাইস থেকে এই ভয়েস চ্যানেলে সংযুক্ত আছেন। আপনি কী করতে চান?}}"
 
 #: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on # other device. What would you like to do?} other {You're already in this stage on # other devices. What would you like to do?}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on another device. Switch to this device or cancel.} other {You're already using all # allowed connections for this stage. Switch to this device or cancel.}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
 msgid "{count, plural, one {You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other {You're already using all # allowed connections for this voice channel. Switch to this device or cancel.}}"
 msgstr "{count, plural, one {এই ভয়েস চ্যানেলের জন্য অনুমোদিত একটি সংযোগ আপনি ইতিমধ্যে ব্যবহার করছেন। এই ডিভাইসে চলে আসুন অথবা বাতিল করুন।} other {এই ভয়েস চ্যানেলের জন্য অনুমোদিত #টি সংযোগের সবগুলো আপনি ইতিমধ্যে ব্যবহার করছেন। এই ডিভাইসে চলে আসুন অথবা বাতিল করুন।}}"
 
@@ -1866,10 +1868,35 @@ msgstr "{displayName} এখন আপনার বন্ধু!"
 msgid "{displayName} sent you a friend request"
 msgstr "{displayName} আপনাকে বন্ধুত্বের অনুরোধ পাঠিয়েছেন"
 
+#. Instance selector error shown when the address responded to the discovery request with something other than JSON, such as a web page. Domain is interpolated. Keep /.well-known/fluxer and JSON as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} didn't return JSON for /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} /.well-known/fluxer-এর জন্য JSON ফেরত দেয়নি। ঠিকানাটি কোনো Fluxer ইনস্ট্যান্সের দিকে নির্দেশ করে কি না দেখুন।"
+
+#. Instance selector error shown when the address responded to the discovery request with an HTTP error such as 404. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} doesn't serve /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} /.well-known/fluxer প্রদান করে না। ঠিকানাটি কোনো Fluxer ইনস্ট্যান্সের দিকে নির্দেশ করে কি না দেখুন।"
+
+#. Instance selector error shown when the discovery document at the address declares an API on a different address that does not point back to it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} points to an API at another address that doesn't point back. Check the instance's public origin setting."
+msgstr "{domain} অন্য একটি ঠিকানার API-এর দিকে নির্দেশ করে, কিন্তু সেই ঠিকানা আবার এটির দিকে নির্দেশ করে না। ইনস্ট্যান্সের পাবলিক ঠিকানার সেটিং দেখুন।"
+
+#. Instance selector error shown when the address responded to the discovery request with a redirect, which Fluxer never follows. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} redirected the request. Fluxer needs /.well-known/fluxer to respond directly."
+msgstr "{domain} অনুরোধটি অন্য ঠিকানায় পাঠিয়েছে। Fluxer-এর জন্য /.well-known/fluxer-কে সরাসরি সাড়া দিতে হবে।"
+
 #. Instance selector error shown when the instance speaks a protocol generation this client does not know. Domain is interpolated.
 #: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
 msgid "{domain} runs a newer version of Fluxer than this app. Update Fluxer, then try again."
 msgstr "{domain} এই অ্যাপের চেয়ে Fluxer-এর নতুন ভার্সন চালায়। Fluxer আপডেট করুন, তারপর আবার চেষ্টা করুন।"
+
+#. Instance selector message shown when the instance presents a certificate that no authority on this device vouches for, usually one the instance signed itself. The fingerprint and a button to trust the certificate follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{domain} uses a certificate this device doesn't trust, such as one the instance signed itself. Before you trust it, check that the SHA-256 fingerprint below matches the one the instance's admin gives you."
+msgstr "{domain} এমন একটি সার্টিফিকেট ব্যবহার করে যেটিকে এই ডিভাইস বিশ্বাস করে না, যেমন ইনস্ট্যান্সের নিজের সাইন করা সার্টিফিকেট। বিশ্বাস করার আগে দেখুন নিচের SHA-256 ফিঙ্গারপ্রিন্টটি ইনস্ট্যান্সের অ্যাডমিনের দেওয়া ফিঙ্গারপ্রিন্টের সঙ্গে মেলে কি না।"
 
 #. Profile timezone difference text. duration is a localized hours/minutes phrase for how far ahead the target user's local time is.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -2282,6 +2309,11 @@ msgstr ""
 msgid "{name} and {count, plural, one {# other} other {# others}} are waiting"
 msgstr "{name} ও আরও {count, plural, one {#জন} other {#জন}} অপেক্ষা করছেন"
 
+#. Toast when a file chosen for Favorites is not media that Fluxer can show.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} can't be added to Favorites. Choose an image, GIF, video or audio file."
+msgstr "{name} ফেভারিটে যোগ করা যাবে না। একটি ছবি, GIF, ভিডিও বা অডিও ফাইল বেছে নিন।"
+
 #. Default name for a role created by duplicating another role in the community roles settings tab. {name} is the source role name; translate the whole label so "copy" can move or inflect as the language needs.
 #: src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx
 msgid "{name} copy"
@@ -2297,6 +2329,11 @@ msgstr "{name} স্টেজে আছেন।"
 msgid "{name} is ready"
 msgstr "{name} প্রস্তুত"
 
+#. Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} is too large to add to Favorites. The limit is {limit}."
+msgstr "{name} ফেভারিটে যোগ করার জন্য খুব বড়। সীমা হলো {limit}।"
+
 #. Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
 msgid "{name} is too large to restore. The limit is {limit}."
@@ -2311,6 +2348,11 @@ msgstr "{name} অপেক্ষা করছেন"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{name}, asked to go on stage"
 msgstr "{name}, স্টেজে ডাকা হয়েছে"
+
+#. Accessible label of a tile in the Favorites tab whose kept file expired. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "{name}, copy expired"
+msgstr "{name}, কপির মেয়াদ শেষ"
 
 #. Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -2540,6 +2582,16 @@ msgstr "{productName} এই অ্যাপের অডিওর জন্য 
 msgid "{productName} could not connect to the update service. Check your connection and try again."
 msgstr "{productName} আপডেট সার্ভিসের সঙ্গে সংযোগ করতে পারেনি। আপনার সংযোগ দেখে আবার চেষ্টা করুন।"
 
+#. Title of the startup failure screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "{productName} couldn't start"
+msgstr "{productName} চালু করা যায়নি"
+
+#. Title of the crash screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "{productName} crashed"
+msgstr "{productName} ক্র্যাশ করেছে"
+
 #. Invite page notice shown when automated raid protection pauses invites. productName is the Fluxer product name.
 #: src/features/invite/utils/InviteMessageDescriptors.ts
 msgid "{productName} detected a potential raid in this community, so invites are paused."
@@ -2559,10 +2611,6 @@ msgstr "{productName} একটি সম্ভাব্য রেইড শন�
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "{productName} doesn't allow sign-ups or sign-ins from this network."
 msgstr "{productName} এই নেটওয়ার্ক থেকে সাইন আপ বা সাইন ইন করার অনুমতি দেয় না।"
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "{productName} failed to start properly. This could be due to corrupted data or a temporary issue."
-msgstr "{productName} ঠিকমতো চালু হতে পারেনি। নষ্ট ডেটা বা সাময়িক কোনো সমস্যার কারণে এমন হতে পারে।"
 
 #. Banner in a web app installed on iPhone, iPad or Mac. productName is the app name. host is the new domain. Home Screen and Dock are Apple names.
 #: src/features/app/components/layout/app_layout/nagbars/DomainMovedNagbar.tsx
@@ -2796,6 +2844,11 @@ msgstr "{resultCount, plural, one {#টি ফলাফল পাওয়া �
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "{resultCount, plural, one {# result} other {# results}}"
 msgstr "{resultCount, plural, one {#টি ফলাফল} other {#টি ফলাফল}}"
+
+#. Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "{results}, multiple answers allowed"
+msgstr "{results}, একাধিক উত্তর বেছে নেওয়া যায়"
 
 #. Note at the top of the self-assignable role section editor's role picker when no role can be added. {roleName} is the lowest role in the community's role list that can moderate members.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRolePicker.tsx
@@ -3051,6 +3104,11 @@ msgstr "{username} স্টেজ শুরু করেছেন।"
 msgid "{username}'s poll {question} has closed."
 msgstr "{username}-এর পোল {question} শেষ হয়েছে।"
 
+#. Validity period of an instance certificate. Both values are formatted dates.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{validFrom} to {validTo}"
+msgstr "{validFrom} থেকে {validTo}"
+
 #. Download speed in kilobytes per second in the desktop update window. {value} is an already formatted number. Use the local abbreviation.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{value} KB/s"
@@ -3172,8 +3230,8 @@ msgid "<0/> started a call."
 msgstr "<0/> একটি কল শুরু করেছেন।"
 
 #: src/features/channel/components/PollResultMessage.tsx
-msgid "<0/>'s poll <1>{question}</1> has closed."
-msgstr "<0/>-এর পোল <1>{question}</1> শেষ হয়েছে।"
+msgid "<0/>'s poll <1><2><3/></2></1> has closed."
+msgstr "<0/>-এর পোল <1><2><3/></2></1> শেষ হয়েছে।"
 
 #. One row in the list of people who can't be added to a group DM. {name} is their display name and {reasonText} is the already translated reason. Keep the punctuation your language uses between a label and its explanation.
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
@@ -4022,8 +4080,10 @@ msgstr "আসল সাইজ"
 #. Action label for adding the current selection.
 #. Button label in the sticker or favorite media editor that adds the typed tag to the tag list.
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
+#. Submit button in the dialog that adds a link to Favorites.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/expressions/components/modals/TagListField.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
@@ -4040,6 +4100,11 @@ msgstr "এই লাইনের শেষে “;” যোগ করুন।
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "Add \":\" between the property and its value."
 msgstr "প্রপার্টি ও এর মানের মাঝে “:” যোগ করুন।"
+
+#. Title of the one-time prompt on Linux, shown on first launch of the AppImage or tar.gz build, asking whether to create an app menu entry. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add {productName} to your app menu?"
+msgstr "{productName} কি অ্যাপ মেনুতে যোগ করবেন?"
 
 #. Button or menu action label in the linked accounts tab. Keep it concise. Preserve {providerName}; it is the provider name, inserted by code.
 #: src/features/user/components/modals/tabs/LinkedAccountsTab.tsx
@@ -4504,6 +4569,11 @@ msgstr "ইমেইল ও পাসওয়ার্ড যোগ করু�
 msgid "Add emoji"
 msgstr "ইমোজি যোগ করুন"
 
+#. Button next to the poll question field that inserts an emoji into the question.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Add emoji to question"
+msgstr "প্রশ্নে ইমোজি যোগ করুন"
+
 #. Modal or page title for the add-favorite-channels flow.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 msgid "Add favorite channels"
@@ -4525,6 +4595,11 @@ msgstr "বন্ধু যোগ করুন"
 #: src/features/channel/components/direct_message/GroupDMWelcomeSection.tsx
 msgid "Add friends to group"
 msgstr "গ্রুপে বন্ধু যোগ করুন"
+
+#. Menu item, button and dialog title for adding a web link to Favorites.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Add from link"
+msgstr "লিঙ্ক থেকে যোগ করুন"
 
 #. Accessible label of the attach button in the new post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -4675,6 +4750,11 @@ msgstr "ট্যাগ যোগ করুন"
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
 msgid "Add themes and assets from a library file."
 msgstr "একটি লাইব্রেরি ফাইল থেকে থিম ও অ্যাসেট যোগ করুন।"
+
+#. Primary button in the one-time Linux app menu prompt. Creates the app menu entry.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add to app menu"
+msgstr "অ্যাপ মেনুতে যোগ করুন"
 
 #. Textarea right-click context menu item that adds the selected misspelled word to the personal dictionary.
 #: src/features/channel/components/textarea/TextareaContextMenu.tsx
@@ -4925,6 +5005,11 @@ msgstr "১৪ দিন পরে আপনার অ্যাকাউন্�
 msgid "After date"
 msgstr "এই তারিখের পরে"
 
+#. Option when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "After voting"
+msgstr "ভোট দেওয়ার পরে"
+
 #. Shown above the single sign-on button when confirming it's you. Signing in can leave the page, and the person repeats the action afterwards.
 #: src/features/auth/components/modals/SudoSsoReauth.tsx
 msgid "After you sign in, try the action again."
@@ -4974,15 +5059,13 @@ msgstr "অ্যালাইনমেন্টের নিয়ন্ত্�
 
 #. Column header in the notification overrides table. Short label for the All messages option. Standalone word; refers to "all messages".
 #. Date-range filter option meaning no time window is applied. Used on the community members page.
-#. Label for the all-categories tab in the Explore page.
-#. Label for the all-categories tab in the Explore page.
+#. Label for all categories in the Explore tabs and search filters.
 #. Short label in the channel and chat memes picker header. Keep it concise.
 #. Tab label in the DM friends view showing all friends.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/channel/components/guild_members_page/GuildMembersPageDescriptors.ts
 #: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
-#: src/features/discovery/discovery/DiscoveryNavbar.tsx
-#: src/features/discovery/discovery/DiscoverySearchFilters.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 msgid "All"
 msgstr "সব"
@@ -5387,6 +5470,11 @@ msgstr "আগেই মুছে ফেলা হয়েছে"
 msgid "Already have an account?"
 msgstr "আগে থেকেই অ্যাকাউন্ট আছে?"
 
+#. Title of the prompt shown when joining a stage you are already connected to on another device.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Already in this stage"
+msgstr "আপনি ইতিমধ্যে এই স্টেজে আছেন"
+
 #. Status label on a group DM invite embed when the current user is already a member.
 #: src/features/channel/components/InviteEmbed.tsx
 msgid "Already joined"
@@ -5413,6 +5501,11 @@ msgstr "আগেই সেট আপ করা হয়েছে"
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "Also change the communities below to match"
 msgstr "নিচের কমিউনিটিগুলোও এর সঙ্গে মিলিয়ে বদলান"
+
+#. Desktop setting description under the Linux show in app menu toggle. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Also lets fluxer:// links open {productName} and lets the launcher icon show unread badges."
+msgstr "এতে fluxer:// লিংক {productName}-এ খোলে এবং অ্যাপ আইকনে অপঠিত ব্যাজ দেখা যায়।"
 
 #. Toggle-switch label in the moderator delete-message confirmation dialog. When enabled, confirming opens the report flow for the message, and the message is deleted when that flow ends. {productName} is the product name (e.g., Fluxer).
 #: src/features/messaging/commands/MessageCommands.tsx
@@ -5464,7 +5557,9 @@ msgstr "বিকল্প"
 msgid "Alternative marker positioning."
 msgstr "বিকল্প মার্কারের অবস্থান।"
 
+#. Option when creating a poll. The vote counts are shown at any time.
 #. Short label in the display tab. Keep it concise.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/DisplayTab.tsx
 msgid "Always"
 msgstr "সব সময়"
@@ -5760,8 +5855,8 @@ msgstr "অ্যানিমেশন"
 msgid "Animations while unfocused"
 msgstr "ফোকাসে না থাকার সময় অ্যানিমেশন"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Anime & manga"
 msgstr "অ্যানিমে ও মাঙ্গা"
 
@@ -5802,10 +5897,40 @@ msgstr "ঘোষণা"
 msgid "Annual"
 msgstr "বার্ষিক"
 
-#. Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+#. Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
 #: src/features/messaging/components/modals/poll/PollForm.tsx
-msgid "Anonymous voting"
-msgstr "বেনামি ভোট"
+msgid "Anonymous"
+msgstr "বেনামি"
+
+#. Line on an anonymous poll in a community channel that has ended. Moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how people voted, other members can't."
+msgstr "বেনামি পোল। কে কীভাবে ভোট দিয়েছেন তা মডারেটররা দেখতে পান, অন্য সদস্যরা পান না।"
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how you vote, other members can't."
+msgstr "বেনামি পোল। আপনি কীভাবে ভোট দেন তা মডারেটররা দেখতে পান, অন্য সদস্যরা পান না।"
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show to each person once they have voted. Until the poll ends only moderators with the See votes on anonymous polls permission who have voted can see who voted, and after it ends all of them can. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators who vote can see how you voted, other members can't."
+msgstr "বেনামি পোল। যে মডারেটররা ভোট দেন, তাঁরা দেখতে পান আপনি কীভাবে ভোট দিয়েছেন, অন্য সদস্যরা পান না।"
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show only once it has ended. Moderators with the See votes on anonymous polls permission can see who voted after it ends. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators will see how you voted when the poll ends, other members won't."
+msgstr "বেনামি পোল। পোল শেষ হলে মডারেটররা দেখতে পাবেন আপনি কীভাবে ভোট দিয়েছেন, অন্য সদস্যরা পাবেন না।"
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other members and moderators can't see how you vote."
+msgstr "বেনামি পোল। আপনি কীভাবে ভোট দেন তা অন্য সদস্য ও মডারেটররা দেখতে পান না।"
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other people in this group can't see how you vote."
+msgstr "বেনামি পোল। আপনি কীভাবে ভোট দেন তা এই গ্রুপের অন্যরা দেখতে পান না।"
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Another checkbox"
@@ -6051,6 +6176,11 @@ msgstr "অ্যাপ্লিকেশন"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "অ্যাপ্লিকেশন ও বট"
+
+#. Shown in the Explore tab in community settings on a self-hosted instance whose admins paused applications to Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Applications to Explore are paused on this instance."
+msgstr "এই ইনস্ট্যান্সে এক্সপ্লোরের আবেদন আপাতত বন্ধ।"
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -6780,13 +6910,13 @@ msgstr "অ্যানিমেশন স্বয়ংক্রিয়ভ�
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Automatically send GIFs from the picker without confirmation"
-msgstr "পিকার থেকে GIF নিশ্চিত না করেই স্বয়ংক্রিয়ভাবে পাঠান"
+msgid "Automatically send GIFs and favorites from the pickers without confirmation"
+msgstr "পিকার থেকে GIF ও প্রিয় আইটেম নিশ্চিত না করেই স্বয়ংক্রিয়ভাবে পাঠান"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Automatically send GIFs when selected"
-msgstr "বেছে নিলেই GIF স্বয়ংক্রিয়ভাবে পাঠান"
+msgid "Automatically send GIFs and favorites when selected"
+msgstr "বেছে নিলেই GIF ও প্রিয় আইটেম স্বয়ংক্রিয়ভাবে পাঠান"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -8086,6 +8216,7 @@ msgstr "এখানে ফাইল আপলোড করা যাবে ন�
 #. Button that closes the delete channel confirmation without deleting.
 #. Button that closes the device logout confirmation without changes.
 #. Button that closes the regenerate backup codes confirmation without changes.
+#. Button that closes the reset app data confirmation without changing anything.
 #. Generic secondary-button label that dismisses a modal/sheet/form without saving.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
@@ -8122,6 +8253,7 @@ msgstr "এখানে ফাইল আপলোড করা যাবে ন�
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 #: src/features/moderation/components/modals/RemoveTimeoutModal.tsx
 #: src/features/moderation/components/modals/TimeoutMemberModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
 #: src/features/user/components/modals/BouncedEmailChangeModal.tsx
 #: src/features/user/components/modals/EmailChangeModal.tsx
@@ -9113,7 +9245,9 @@ msgstr "আবার দেখুন"
 msgid "Check and pay"
 msgstr "যাচাই করে পেমেন্ট করুন"
 
+#. Button in Favorites settings in an older desktop app that looks for a desktop app update.
 #. Tray menu item. Triggers the auto-updater to look for a new desktop build.
+#: src/features/favorites/components/FavoritesSettings.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Check for updates"
 msgstr "আপডেট আছে কি না দেখুন"
@@ -11401,8 +11535,6 @@ msgstr "পরিসংখ্যানের JSON ক্লিপবোর্ড
 
 #. Generic success toast confirming that content was copied to the clipboard.
 #. Toast shown after copying text to the clipboard succeeds.
-#. Toast shown after copying text to the clipboard succeeds.
-#: src/features/app/components/BootstrapErrorScreen.tsx
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 #: src/features/ui/commands/TextCopyCommands.ts
 msgid "Copied to clipboard"
@@ -11559,6 +11691,11 @@ msgstr "ইমোজির URL কপি করুন"
 #: src/features/voice/components/voice_connection_status/shared.ts
 msgid "Copy endpoint"
 msgstr "এন্ডপয়েন্ট কপি করুন"
+
+#. Shown on a favorite whose kept file expired because it was not sent for a long time. Used on tiles, in lists and in the details line.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Copy expired"
+msgstr "কপির মেয়াদ শেষ"
 
 #. Media context menu action that copies the URL of the file attachment.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
@@ -11726,13 +11863,6 @@ msgstr "রোল ID কপি করুন"
 msgid "Copy setup key"
 msgstr "সেটআপ কী কপি করুন"
 
-#. Button on the crash screen that copies developer diagnostic text.
-#. Button on the crash screen that copies developer diagnostic text.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Copy stack trace"
-msgstr "স্ট্যাক ট্রেস কপি করুন"
-
 #. Menu item label in the screen share menu. Copies stats for nerds data as JSON to the clipboard.
 #: src/features/voice/components/StatsForNerdsCopyDescriptors.ts
 msgid "Copy stats JSON"
@@ -11889,6 +12019,11 @@ msgstr "বন্ধুত্বের অনুরোধ গ্রহণ কর
 msgid "Couldn't accept the friend request. Try again."
 msgstr "বন্ধুত্বের অনুরোধ গ্রহণ করা যায়নি। আবার চেষ্টা করুন।"
 
+#. Toast when uploading a file to Favorites failed. name is the file name.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Couldn't add {name} to Favorites. Try again."
+msgstr "{name} ফেভারিটে যোগ করা যায়নি। আবার চেষ্টা করুন।"
+
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Couldn't add tag"
@@ -11923,6 +12058,11 @@ msgstr "এই ব্যবহারকারীকে ব্লক করা �
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
 msgid "Couldn't block user"
 msgstr "ব্যবহারকারীকে ব্লক করা যায়নি"
+
+#. Toast shown when sending a favorite whose kept file expired, and uploading the copy on this computer again did not work. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Couldn't bring back {name}. Its copy has expired."
+msgstr "{name} ফিরিয়ে আনা যায়নি। এর কপির মেয়াদ শেষ হয়ে গেছে।"
 
 #. Title of the error modal shown when cancelling an outgoing friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -12142,6 +12282,11 @@ msgstr "আপনার গ্রেস পিরিয়ড শেষ কর�
 #: src/features/favorites/commands/FavoritesTransferCommands.tsx
 msgid "Couldn't export your favorites. Try again."
 msgstr "আপনার ফেভারিট এক্সপোর্ট করা যায়নি। আবার চেষ্টা করুন।"
+
+#. Status message shown when forgetting a trusted instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't forget the trusted certificate. Try again."
+msgstr "বিশ্বস্ত সার্টিফিকেটটি ভুলে যাওয়া যায়নি। আবার চেষ্টা করুন।"
 
 #. Body of the error modal shown when generating a group DM invite link fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -12483,6 +12628,11 @@ msgstr "অফার পাঠানো যায়নি। আবার চ�
 msgid "Couldn't send the verification email"
 msgstr "যাচাইয়ের ইমেইল পাঠানো যায়নি"
 
+#. Shown on a crash screen when sending the crash report failed.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Couldn't send, try again later."
+msgstr "পাঠানো যায়নি, পরে আবার চেষ্টা করুন।"
+
 #. Heading when a one-time sign-in link could not sign the person in.
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 msgid "Couldn't sign you in"
@@ -12537,6 +12687,11 @@ msgstr "অ্যাকাউন্ট বদলানো যায়নি। 
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Couldn't take back the offer. It may have moved already."
 msgstr "অফার ফিরিয়ে নেওয়া যায়নি। এটি হয়তো ইতিমধ্যে অন্য কারও কাছে চলে গেছে।"
+
+#. Status message shown when trusting an instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't trust the certificate. Try again."
+msgstr "সার্টিফিকেটটিকে বিশ্বস্ত করা যায়নি। আবার চেষ্টা করুন।"
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -12679,6 +12834,11 @@ msgstr "আপনি যে দেশে আছেন"
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
 msgid "Country: {country}"
 msgstr "দেশ: {country}"
+
+#. Hint under the When the poll ends option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Counts stay hidden until the poll ends."
+msgstr "পোল শেষ না হওয়া পর্যন্ত ভোটের সংখ্যা লুকানো থাকে।"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -15555,6 +15715,11 @@ msgstr "আপনার রোলের আইকনের অবস্থান
 msgid "Draw the unread badge on the {productName} taskbar button in dark gray instead of red."
 msgstr "টাস্কবারে {productName} বাটনের অপঠিত ব্যাজ লালের বদলে গাঢ় ধূসর রঙে দেখান।"
 
+#. Shown over Favorites while someone drags files from their device over it.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Drop files to add them to Favorites"
+msgstr "ফেভারিটে যোগ করতে ফাইলগুলো এখানে ছেড়ে দিন"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Drop item"
@@ -15997,8 +16162,8 @@ msgstr "মেসেজ এডিট করা হচ্ছে"
 msgid "Editor settings"
 msgstr "এডিটরের সেটিংস"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Education"
 msgstr "শিক্ষা"
 
@@ -16641,6 +16806,11 @@ msgstr "ABCD-1234 ফরম্যাটে একটি কোড লিখু�
 msgid "Enter a community name between 1 and 100 characters."
 msgstr "১ থেকে ১০০ অক্ষরের মধ্যে কমিউনিটির একটি নাম লিখুন।"
 
+#. Error under the link field when the text is not a web address.
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
+msgid "Enter a link that starts with http:// or https://."
+msgstr "http:// বা https:// দিয়ে শুরু হওয়া একটি লিঙ্ক লিখুন।"
+
 #. Placeholder of the message composer in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Enter a message"
@@ -16924,8 +17094,8 @@ msgstr "আপনার ইউজারনেম ও রিকভারি ক�
 msgid "Enter your username and this recovery key."
 msgstr "আপনার ইউজারনেম ও এই রিকভারি কী লিখুন।"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Entertainment"
 msgstr "বিনোদন"
 
@@ -17081,6 +17251,11 @@ msgstr "সবাই"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Everyone can listen once it is live."
 msgstr "লাইভ হলেই সবাই শুনতে পারবেন।"
+
+#. Hint under the Always option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Everyone can see the counts while the poll is open."
+msgstr "পোল খোলা থাকার সময় সবাই ভোটের সংখ্যা দেখতে পান।"
 
 #. Shown under the required roles of a self-assignable role section in the editor when none are set.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRoleSectionsEditor.tsx
@@ -17343,6 +17518,11 @@ msgstr "এক্সপ্লোর"
 msgctxt "community-settings-tab"
 msgid "Explore"
 msgstr "এক্সপ্লোর"
+
+#. Title in the Explore tab in community settings while new applications to Explore are paused on the instance.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Explore applications are paused"
+msgstr "এক্সপ্লোরের আবেদন আপাতত বন্ধ"
 
 #. Accessible label for the category tabs in the Explore page.
 #: src/features/discovery/discovery/DiscoveryNavbar.tsx
@@ -17720,10 +17900,6 @@ msgstr "রিপোর্ট পাঠানো যায়নি। আবা
 #: src/features/auth/flow/useForgotPasswordForm.ts
 msgid "Failed to send reset link. Try again."
 msgstr "রিসেট লিঙ্ক পাঠানো যায়নি। আবার চেষ্টা করুন।"
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "Failed to start"
-msgstr "শুরু করা যায়নি"
 
 #. Error text in the camera preview modal when the camera stream cannot be opened. Prompts user to check OS / browser permissions.
 #: src/features/voice/components/modals/CameraPreviewModal.tsx
@@ -18275,6 +18451,11 @@ msgstr "আপনার ব্রাউজার এই সাইন-ইন অ�
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "Fluxer এই কম্পিউটারে কোনো সিকিউরিটি কী খুঁজে পায়নি। আপনার সিকিউরিটি কী সংযুক্ত করে আবার চেষ্টা করুন, অথবা ওয়েব ব্রাউজারে Fluxer খুলে সেখানে আপনার পাসকি ব্যবহার করুন।"
 
+#. Instance selector error shown when the instance certificate failed verification and no details about it are available. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "Fluxer couldn't verify the certificate for {domain}. Check the address and try again."
+msgstr "Fluxer {domain}-এর সার্টিফিকেট যাচাই করতে পারেনি। ঠিকানাটি দেখে আবার চেষ্টা করুন।"
+
 #. Quote from the founder of Fluxer on the Plutonium page, shown above his photo and name. Keep Fluxer Platform AB unchanged. Only shown on fluxer.com.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it."
@@ -18299,6 +18480,11 @@ msgstr "Fluxer প্রতিটি ফেভারিট আপনার ব�
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
 msgid "Fluxer stopped checking whether the browser approved this sign-in. It didn't lose your code."
 msgstr "ব্রাউজার এই সাইন-ইন অনুমোদন করেছে কি না, Fluxer তা দেখা বন্ধ করেছে। আপনার কোড হারায়নি।"
+
+#. Instance selector message shown after the person trusted a replacement certificate that parts of the app already refused. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Fluxer trusts the new certificate now. Restart Fluxer to finish connecting to {domain}."
+msgstr "Fluxer এখন নতুন সার্টিফিকেটটিকে বিশ্বাস করে। {domain}-এ সংযুক্ত হওয়া শেষ করতে Fluxer রিস্টার্ট করুন।"
 
 #. Shown in the modal that applies a shared theme when the theme points at files the app will not load.
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
@@ -18648,6 +18834,11 @@ msgstr "অনুমোদিত IP ভুলে যান"
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Forget subscriptions"
 msgstr "সাবস্ক্রিপশন ভুলে যান"
+
+#. Context menu item that stops trusting the certificate the person trusted for a self-hosted instance. Fluxer asks again the next time it connects.
+#: src/features/auth/flow/instance_selector/InstancePickerRows.tsx
+msgid "Forget trusted certificate"
+msgstr "বিশ্বস্ত সার্টিফিকেট ভুলে যান"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/ToolsMenu.tsx
@@ -19129,10 +19320,10 @@ msgctxt "gamepad-button-name"
 msgid "Gamepad Y / Triangle"
 msgstr "গেমপ্যাড Y / Triangle"
 
-#. Category dropdown option in the "Explore" tab in community settings.
+#. Community category in Explore tabs, search filters and community settings.
 #. Streaming preset label in the stream settings menu. Higher frame rate, optimized for video games.
 #. Video settings label for the motion-focused screen share quality preset.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/user/components/modals/tabs/UserVideoTabState.ts
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Gaming"
@@ -21149,6 +21340,11 @@ msgstr "ব্রাউজারে পুশ-টু-টক শুধু {PRODUC
 msgid "In a call"
 msgstr "কলে আছেন"
 
+#. Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "In a small group, the count changing can give your vote away."
+msgstr "ছোট গ্রুপে ভোটের সংখ্যা বদলালে আপনার ভোট বোঝা যেতে পারে।"
+
 #: src/features/user/components/profile/VoiceActivityCard.tsx
 msgid "In a stage"
 msgstr ""
@@ -21273,6 +21469,11 @@ msgstr "PDF ও প্রিন্ট করা কপিতে আমার ট
 #: src/features/moderation/components/pages/ReportPage.tsx
 msgid "Include the community ID."
 msgstr "কমিউনিটির ID দিন।"
+
+#. Short note under the Send crash report button that says what a crash report contains.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Includes the error, app version and browser, never your messages."
+msgstr "এতে ত্রুটি, অ্যাপের ভার্সন ও ব্রাউজার থাকে, আপনার মেসেজ কখনো থাকে না।"
 
 #. Note under the Operator Pass price when buying one pass. The price includes tax and is paid once, it never renews.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassPriceBlock.tsx
@@ -21967,6 +22168,16 @@ msgstr "এই ইনস্ট্যান্স কি একটি কমি�
 msgid "ISO 8601"
 msgstr "ISO 8601"
 
+#. Label for the issuer of an instance certificate, the name of whoever signed it.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued by"
+msgstr "ইস্যু করেছে"
+
+#. Label for the subject of an instance certificate, the name the certificate was issued to.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued to"
+msgstr "যাকে ইস্যু করা হয়েছে"
+
 #. Body of the confirmation before the buyer redeems one of their own gifts. duration is the gift length such as "1 month of Plutonium".
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "It adds {duration} to your account, and you can't send it to anyone afterwards."
@@ -22441,6 +22652,11 @@ msgstr "ছেড়ে দেওয়ার পরে অল্প কিছ�
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Keep window dimensions and placement between reloads"
 msgstr "রিলোডের মধ্যে উইন্ডোর মাপ ও অবস্থান একই রাখুন"
+
+#. Shown in the favorite editor for a file Fluxer keeps. date is the day the file expires if it is not sent, such as 12 Mar 2027.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Kept until {date}, sending it keeps it longer"
+msgstr "{date} পর্যন্ত রাখা হবে, পাঠালে আরও বেশি দিন থাকবে"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -23038,10 +23254,12 @@ msgstr "লিঙ্ক"
 #. Channel type option in the create channel modal.
 #. Column heading in the downloaded spreadsheet of gift links. The gift link.
 #. Fallback name of a new favorite link.
+#. Form field label for the address of a link to add to Favorites.
 #. Label for the has:link option in the mobile content-type filter sheet.
 #. Type of a favorite, shown in its details line.
 #: src/features/channel/utils/ChannelCreateModalUtils.ts
 #: src/features/channel/utils/ChannelUtils.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/favorites/utils/FavoriteAutofill.ts
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -24327,6 +24545,11 @@ msgstr "“{pinMessagesPermissionLabel}” অনুমতি থাকা স�
 msgid "Members with the \"{mentionEveryonePermissionLabel}\" permission can always mention roles, regardless of this setting."
 msgstr "“{mentionEveryonePermissionLabel}” অনুমতি থাকা সদস্যরা এই সেটিং যা-ই হোক, সব সময় রোল মেনশন করতে পারেন।"
 
+#. Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted."
+msgstr "“বেনামি পোলের ভোট দেখা” অনুমতি থাকা সদস্যরা এই চ্যানেলের বেনামি পোলে কে ভোট দিয়েছেন তা দেখতে পান। পোস্ট করার সময় যে সেটিং ছিল, পোলগুলো সেটিই রাখে।"
+
 #. Description text in the message history threshold content. Preserve {readMessageHistoryPermissionLabel}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "Members without the {readMessageHistoryPermissionLabel} permission can view messages sent after this date."
@@ -25022,6 +25245,11 @@ msgstr "{communityName}-এ মডারেশনের জন্য টু-ফ�
 msgid "Moderator"
 msgstr "মডারেটর"
 
+#. Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Moderators can see anonymous votes"
+msgstr "মডারেটররা বেনামি ভোট দেখতে পান"
+
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Month"
@@ -25099,7 +25327,9 @@ msgid "More media actions"
 msgstr "মিডিয়ার আরও অ্যাকশন"
 
 #. Generic overflow-menu trigger aria-label / tooltip ("…" or kebab menu).
+#. Title of the collapsed section with the less common poll settings, such as when results are shown.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "More options"
 msgstr "আরও অপশন"
 
@@ -25331,8 +25561,8 @@ msgstr "সদস্য তালিকায় রোলটি ওপরে �
 msgid "Moved the role up in the role list"
 msgstr "রোল তালিকায় রোলটি ওপরে সরানো হয়েছে"
 
-#. Category dropdown option in the "Explore" tab in community settings. "TV" is the abbreviation for television.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. "TV" is short for television.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Movies & TV"
 msgstr "সিনেমা ও টিভি"
 
@@ -25351,8 +25581,8 @@ msgstr "মাল্টি-ফ্যাক্টর"
 msgid "Multi-line"
 msgstr "একাধিক লাইন"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Music"
 msgstr "মিউজিক"
 
@@ -27038,6 +27268,7 @@ msgstr "তালিকায় নেই।"
 #. Button that dismisses the optional passkey offer.
 #. Quiet secondary button that skips one macOS permission for now.
 #. Secondary button on the voice-session-restore nagbar. Dismisses the reconnect prompt.
+#. Secondary button that closes the one-time Linux app menu prompt without creating the entry.
 #. Secondary button that closes the one-time recovery kit prompt.
 #. Secondary button that closes the passkey update modal after an attempt failed.
 #. Setup wizard option that leaves the push relay off.
@@ -27052,6 +27283,7 @@ msgstr "তালিকায় নেই।"
 #: src/features/auth/state/NewDeviceMonitoring.tsx
 #: src/features/gift/components/ChatGiftSendBar.tsx
 #: src/features/permissions/system/components/MacPermissionPrompt.tsx
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 #: src/features/user/components/RecoveryKitReminderGate.tsx
 msgid "Not now"
@@ -27817,8 +28049,10 @@ msgstr "{productName} খুলুন"
 msgid "Open {productName} in your browser"
 msgstr "ব্রাউজারে {productName} খুলুন"
 
+#. Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer. Preserve {title}; it is inserted by code.
 #. Button or menu action label in the channel and chat gif picker grid item. Keep it concise. Preserve {title}; it is inserted by code.
 #: src/features/channel/components/pickers/gif/GifPickerGridItem.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Open {title}"
 msgstr "{title} খুলুন"
 
@@ -28566,9 +28800,9 @@ msgstr "আগে {date}-এ {user} ব্যান করেছিলেন"
 msgid "Originally banned on {date}"
 msgstr "আগে {date}-এ ব্যান করা হয়েছিল"
 
-#. Catch-all category dropdown option in the "Explore" tab in community settings.
+#. Catch-all community category in Explore tabs, search filters and community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "অন্যান্য"
@@ -29212,6 +29446,11 @@ msgstr "আপনাকে মেসেজ পাঠানোর আগে আ�
 msgid "People need to be your friend before they can message you. They can still send you a friend request."
 msgstr "আপনাকে মেসেজ পাঠানোর আগে মানুষকে আপনার বন্ধু হতে হবে। তাঁরা তবুও আপনাকে বন্ধুত্বের অনুরোধ পাঠাতে পারবেন।"
 
+#. Hint under the After voting option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "People see the counts once they vote."
+msgstr "প্রত্যেকে ভোট দেওয়ার পরে ভোটের সংখ্যা দেখতে পান।"
+
 #. Text under the title of the start stage dialog. Explains where the stage topic shows up.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "People see the topic in the channel list and on the stage."
@@ -29826,15 +30065,10 @@ msgstr "পোল শেষ হয়েছে"
 msgid "Poll closed: {question}"
 msgstr "পোল শেষ হয়েছে: {question}"
 
-#. Notification body shown for a message that is a poll. {question} is the poll question.
-#: src/features/notification/utils/MessageNotificationPreview.ts
+#. One-line summary of a message that is a poll, in notifications, reply previews and the direct message list. {question} is the poll question.
+#: src/features/messaging/utils/PollUtils.ts
 msgid "Poll: {question}"
 msgstr "পোল: {question}"
-
-#. Shown when the server refuses to send a poll because polls are not turned on for this account.
-#: src/features/messaging/state/PollsRollout.ts
-msgid "Polls aren't available for your account."
-msgstr "আপনার অ্যাকাউন্টে পোল পাওয়া যাচ্ছে না।"
 
 #. Button label in a popped-out voice window titlebar that restores the content into the main app window.
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
@@ -30264,6 +30498,11 @@ msgstr "আগের চ্যানেল"
 msgid "Previous hour"
 msgstr "গত ১ ঘণ্টা"
 
+#. Label for the SHA-256 fingerprint of the instance certificate the person trusted before it changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Previously trusted fingerprint"
+msgstr "আগে বিশ্বস্ত ফিঙ্গারপ্রিন্ট"
+
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Pricing"
@@ -30523,6 +30762,11 @@ msgstr "যাঁকে রিপোর্ট করছেন তাঁর ই�
 msgid "PTT"
 msgstr "PTT"
 
+#. Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Public"
+msgstr "সর্বজনীন"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Public bot"
@@ -30532,6 +30776,26 @@ msgstr "পাবলিক বট"
 #: src/features/discovery/components/modals/DiscoveryGuildPreviewModal.tsx
 msgid "Public community"
 msgstr "পাবলিক কমিউনিটি"
+
+#. Line on a public poll that has ended. Everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how people voted."
+msgstr "সর্বজনীন পোল। এই চ্যানেলের সবাই দেখতে পান কে কীভাবে ভোট দিয়েছেন।"
+
+#. Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how you vote."
+msgstr "সর্বজনীন পোল। এই চ্যানেলের সবাই দেখতে পান আপনি কীভাবে ভোট দেন।"
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show only once it has ended. Until then members do not see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel will see how you voted when the poll ends."
+msgstr "সর্বজনীন পোল। পোল শেষ হলে এই চ্যানেলের সবাই দেখতে পাবেন আপনি কীভাবে ভোট দিয়েছেন।"
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show to each person once they have voted. Until the poll ends only members who have voted see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. People in this channel who vote can see how you voted."
+msgstr "সর্বজনীন পোল। এই চ্যানেলে যাঁরা ভোট দেন, তাঁরা দেখতে পান আপনি কীভাবে ভোট দিয়েছেন।"
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -31468,8 +31732,12 @@ msgstr "প্রয়োগ করতে আবার চালু করু�
 msgid "Release delay"
 msgstr "রিলিজ ডিলে"
 
+#. Button on the crash screen that reloads the app.
+#. Button on the crash screen that reloads the app.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Troubleshooting menu item. Reloads the renderer process. Keep short.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Reload"
@@ -31494,9 +31762,7 @@ msgstr "ওয়েব আপডেট ব্যবহার করতে {prod
 msgid "Reload {productName} to use web update {version}"
 msgstr "ওয়েব আপডেট {version} ব্যবহার করতে {productName} রিলোড করুন"
 
-#. Button on the crash screen that reloads the current app.
 #: src/app/AppBootstrap.tsx
-#: src/features/app/components/ErrorFallback.tsx
 msgid "Reload app"
 msgstr "অ্যাপ রিলোড করুন"
 
@@ -31513,6 +31779,13 @@ msgstr "ইঞ্জিনের পরিবর্তন প্রয়োগ 
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Reload to update"
 msgstr "আপডেট করতে রিলোড করুন"
+
+#. Crash screen text when a crash report can be sent.
+#. Crash screen text when a crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Reloading usually fixes it. Sending a report helps us find the cause."
+msgstr "সাধারণত রিলোড করলেই ঠিক হয়ে যায়। রিপোর্ট পাঠালে আমরা কারণ খুঁজে পেতে পারি।"
 
 #. Description text in the text to speech.
 #: src/features/user/components/modals/tabs/notifications_tab/TextToSpeech.tsx
@@ -32312,6 +32585,12 @@ msgstr "প্রোফাইল রিপোর্ট করুন"
 msgid "Report sent"
 msgstr "রিপোর্ট পাঠানো হয়েছে"
 
+#. Shown on a crash screen after a crash report was sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgctxt "crash-report"
+msgid "Report sent"
+msgstr "রিপোর্ট পাঠানো হয়েছে"
+
 #. Button or menu action label in the moderation report step selection. Keep it concise. Keep the tone plain and specific.
 #: src/features/moderation/components/report/ReportStepSelection.tsx
 msgid "Report type"
@@ -32496,11 +32775,13 @@ msgid "Resent"
 msgstr "আবার পাঠানো হয়েছে"
 
 #. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 #: src/features/input/components/KeybindRecorder.tsx
 #: src/features/messaging/components/modals/ImageCropModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 msgid "Reset"
 msgstr "রিসেট করুন"
 
@@ -32539,10 +32820,8 @@ msgid "Reset and restart"
 msgstr "রিসেট করে রিস্টার্ট করুন"
 
 #. Confirm dialog title for the destructive reset action.
-#. Destructive button on the crash screen. Clears local app data except preserved drafts.
-#. Destructive button on the startup failure screen. Clears local app data except preserved drafts.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
+#. Text button on a crash screen that opens a confirmation to clear local app data except preserved drafts.
+#: src/features/platform/crash_reports/CrashScreen.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data"
 msgstr "অ্যাপের ডেটা রিসেট করুন"
@@ -32551,6 +32830,11 @@ msgstr "অ্যাপের ডেটা রিসেট করুন"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data and restart"
 msgstr "অ্যাপের ডেটা রিসেট করে রিস্টার্ট করুন"
+
+#. Title of the confirmation shown before clearing local app data from a crash screen.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "Reset app data?"
+msgstr "অ্যাপের ডেটা রিসেট করবেন?"
 
 #. Confirmation title before resetting theme data in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -32855,8 +33139,10 @@ msgstr "এই পরিবর্তন কার্যকর করতে {prod
 msgid "Restart {productName}?"
 msgstr "{productName} রিস্টার্ট করবেন?"
 
+#. Button in the instance selector that restarts the desktop app after trusting a replacement certificate.
 #. Confirm button that restarts the desktop app.
 #. Short label in the desktop settings tab. Keep it concise.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
 #: src/features/theme_settings/components/DesktopWindowSection.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Restart now"
@@ -32914,6 +33200,31 @@ msgstr "{total, number} টির মধ্যে {done, number} টি ফি�
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
 msgid "Resubscribe"
 msgstr "আবার সাবস্ক্রাইব করুন"
+
+#. Summary next to More options when creating a poll. The vote counts are shown at any time.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results always shown"
+msgstr "ফলাফল সব সময় দেখা যায়"
+
+#. Line on a poll whose vote counts are shown to each person once they have voted.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show after you vote."
+msgstr "ভোট দেওয়ার পরে ফলাফল দেখা যাবে।"
+
+#. Line on a poll whose vote counts are shown to everyone once the poll has ended.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show when the poll ends."
+msgstr "পোল শেষ হলে ফলাফল দেখা যাবে।"
+
+#. Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown after voting"
+msgstr "ভোট দেওয়ার পরে ফলাফল দেখা যায়"
+
+#. Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown when the poll ends"
+msgstr "পোল শেষ হলে ফলাফল দেখা যায়"
 
 #. Button that resumes copying favorites to this computer.
 #: src/features/favorites/components/FavoritesSettings.tsx
@@ -33577,8 +33888,8 @@ msgstr "আপনার তথ্য আগে থেকে পূরণ কর�
 msgid "Scheduled maintenance nagbar"
 msgstr "নির্ধারিত রক্ষণাবেক্ষণের ন্যাগবার"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Science & technology"
 msgstr "বিজ্ঞান ও প্রযুক্তি"
 
@@ -34322,15 +34633,15 @@ msgstr "এই চ্যানেল দেখতে পারবেন। {ever
 msgid "See votes on anonymous polls"
 msgstr "বেনামি পোলের ভোট দেখা"
 
-#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this."
-msgstr "এই চ্যানেলের বেনামি পোলে কোন উত্তরে কে ভোট দিয়েছেন তা দেখা। \"মেসেজ ম্যানেজ করা\" অনুমতি থাকা সদস্যরা এটি সবসময় দেখতে পান।"
+msgid "See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on."
+msgstr "“মডারেটররা বেনামি ভোট দেখতে পান” চালু থাকলে এই চ্যানেলের বেনামি পোলে কে কোন উত্তরে ভোট দিয়েছেন তা দেখা।"
 
-#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this."
-msgstr "বেনামি পোলে কোন উত্তরে কে ভোট দিয়েছেন তা দেখা। \"মেসেজ ম্যানেজ করা\" অনুমতি থাকা সদস্যরা এটি সবসময় দেখতে পান।"
+msgid "See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on."
+msgstr "যে চ্যানেলে “মডারেটররা বেনামি ভোট দেখতে পান” চালু আছে, সেখানে বেনামি পোলে কে কোন উত্তরে ভোট দিয়েছেন তা দেখা।"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
@@ -34721,6 +35032,11 @@ msgstr "পাঠানোর বাটন"
 msgid "Send code"
 msgstr "কোড পাঠান"
 
+#. Button on a crash screen that sends one crash report to the developers of the app. Pressing it is the consent to send.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Send crash report"
+msgstr "ক্র্যাশ রিপোর্ট পাঠান"
+
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "Send DSA report"
 msgstr "DSA রিপোর্ট পাঠান"
@@ -34887,6 +35203,11 @@ msgstr "পাঠানো:"
 #: src/features/app/components/dialogs/shared/UseForwardDestinations.ts
 msgid "Sending messages is disabled in this community"
 msgstr "এই কমিউনিটিতে মেসেজ পাঠানো বন্ধ আছে"
+
+#. Disabled button label on a crash screen while a crash report is being sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Sending…"
+msgstr "পাঠানো হচ্ছে…"
 
 #. Description for the stereo microphone switch in the voice settings.
 #: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
@@ -35520,6 +35841,11 @@ msgstr "এই ইনস্ট্যান্সের কনফিগারে�
 msgid "Several people are typing..."
 msgstr "কয়েকজন টাইপ করছেন…"
 
+#. Label for the SHA-256 fingerprint of an instance certificate. Keep SHA-256 as written.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "SHA-256 fingerprint"
+msgstr "SHA-256 ফিঙ্গারপ্রিন্ট"
+
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -35983,6 +36309,11 @@ msgstr "বন্ধ থাকলে আইকন দেখান"
 msgid "Show in all communities"
 msgstr "সব কমিউনিটিতে দেখান"
 
+#. Desktop setting toggle label on Linux for the AppImage and tar.gz builds. Adds or removes the app menu entry that the app writes for itself.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Show in app menu"
+msgstr "অ্যাপ মেনুতে দেখান"
+
 #. Desktop app menu item that shows the copy of a favorite in the folder on this computer.
 #. Opens the folder containing a downloaded file.
 #: src/features/app/components/layout/NativeDownloads.tsx
@@ -36175,7 +36506,9 @@ msgid "Show requests"
 msgstr ""
 
 #. Button that shows the poll results before you vote.
+#. Label of the choice of when the vote counts of a poll are shown, when creating a poll.
 #: src/features/channel/components/Poll.tsx
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "Show results"
 msgstr "ফলাফল দেখুন"
 
@@ -36549,6 +36882,11 @@ msgstr "সাইন-ইনের তথ্য"
 msgctxt "security-settings-section"
 msgid "Sign-in details"
 msgstr "সাইন-ইনের তথ্য"
+
+#. Title shown in place of a sign-in step that crashed.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Sign-in didn't load"
+msgstr "সাইন ইন লোড হয়নি"
 
 #. Accessible label for the stepped sign-in panel.
 #: src/features/auth/flow/AuthLoginLayout.tsx
@@ -37020,19 +37358,16 @@ msgstr "কেউ আপনাকে {premiumProductName} উপহার দি
 msgid "Someone is claiming this gift right now. Try again in a moment."
 msgstr ""
 
+#. Startup failure screen text when no crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Something stopped the app from loading. Trying again usually fixes it."
+msgstr "কোনো কারণে অ্যাপটি লোড হতে পারেনি। সাধারণত আবার চেষ্টা করলেই ঠিক হয়ে যায়।"
+
 #. Generic error modal title for an unexpected failure.
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Something went wrong"
 msgstr "কিছু একটা সমস্যা হয়েছে"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. An update is available that may fix this issue."
-msgstr "কিছু একটা সমস্যা হয়েছে এবং অ্যাপটি ক্র্যাশ করেছে। একটি আপডেট আছে, যেটি এই সমস্যা ঠিক করতে পারে।"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. Try reloading or resetting the app."
-msgstr "কিছু একটা সমস্যা হয়েছে এবং অ্যাপটি ক্র্যাশ করেছে। অ্যাপটি রিলোড বা রিসেট করে দেখুন।"
 
 #: src/features/channel/components/guild_members_page/MembersTableEmptyState.tsx
 msgid "Something went wrong loading members. Try again later."
@@ -37076,6 +37411,11 @@ msgstr "আপনার রিফান্ড দিতে সমস্যা �
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Something went wrong while loading the activity log."
 msgstr "অডিট লগ লোড করতে সমস্যা হয়েছে।"
+
+#. Text shown in place of a sign-in step that crashed when no crash report can be sent.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Something went wrong while loading this step. Reloading usually fixes it."
+msgstr "এই ধাপটি লোড করার সময় কিছু সমস্যা হয়েছে। সাধারণত রিলোড করলেই ঠিক হয়ে যায়।"
 
 #. Body of the error modal shown when opening the billing customer portal from the premium-expired nagbar fails.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
@@ -37149,6 +37489,11 @@ msgstr "কিছু একটা সমস্যা হয়েছে। প�
 #: src/features/auth/components/pages/AuthorizeIPPage.tsx
 msgid "Something went wrong. Reload the page or sign in again."
 msgstr "কিছু একটা সমস্যা হয়েছে। পেজটি রিলোড করুন বা আবার সাইন ইন করুন।"
+
+#. Crash screen text when no crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "Something went wrong. Reloading usually fixes it."
+msgstr "কিছু সমস্যা হয়েছে। সাধারণত রিলোড করলেই ঠিক হয়ে যায়।"
 
 #. Description text in the pin failed modal.
 #: src/features/messaging/components/alerts/PinFailedModal.tsx
@@ -37553,6 +37898,11 @@ msgstr ""
 #: src/features/voice/components/compact_voice_call_view/shared.ts
 msgid "Stage. {statusText}."
 msgstr ""
+
+#. Body of the prompt shown when joining a stage you are already connected to on another device. Stages allow only one connection per user.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Stages allow one device at a time. Switching moves you here and disconnects your other device."
+msgstr "স্টেজে একবারে শুধু একটি ডিভাইস যুক্ত থাকতে পারে। এই ডিভাইসে চলে এলে আপনি এখান থেকে যুক্ত হবেন এবং অন্য ডিভাইসটির সংযোগ বিচ্ছিন্ন হবে।"
 
 #. Error shown when someone tries to join a stage channel while stages are turned off for the community.
 #. Toast shown when stage channels are turned off for the community or the instance.
@@ -38248,8 +38598,8 @@ msgstr "ভিডিও স্ট্রিম করা"
 msgid "Stream volume"
 msgstr "স্ট্রিমের ভলিউম"
 
-#. Category dropdown option in the "Explore" tab in community settings. Communities run by a streamer, video maker or artist for their audience.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. Communities run by a streamer, video maker or artist for their audience.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Streamers, video makers and artists"
 msgstr "স্ট্রিমার, ভিডিও নির্মাতা ও শিল্পী"
 
@@ -39301,14 +39651,6 @@ msgstr "এই ইনস্ট্যান্সের অ্যাডমিন�
 msgid "The API is on a different origin than this page, so setup requests are sent without your session. Check the public origin and port this instance is configured with, then reload."
 msgstr "API এই পেজের থেকে আলাদা অরিজিনে আছে, তাই সেটআপের অনুরোধগুলো আপনার সেশন ছাড়াই পাঠানো হচ্ছে। এই ইনস্ট্যান্সে কনফিগার করা পাবলিক অরিজিন ও পোর্ট দেখে নিন, তারপর রিলোড করুন।"
 
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app crashed"
-msgstr "অ্যাপটি ক্র্যাশ করেছে"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app has crashed. Checking for updates that might fix this issue…"
-msgstr "অ্যাপটি ক্র্যাশ করেছে। এই সমস্যা ঠিক করতে পারে এমন আপডেট খোঁজা হচ্ছে…"
-
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
 msgid "The badge on your Fluxer profile shows when you got your pass, like \"Operator Pass since November 2026\". You can hide it, or just its date, in your settings at any time."
@@ -39341,6 +39683,26 @@ msgstr "বটটি যোগ করা হয়েছে।"
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "The camera preview is still stopping. Try streaming again in a moment."
 msgstr "ক্যামেরার প্রিভিউ এখনো বন্ধ হচ্ছে। একটু পরে আবার স্ট্রিম করে দেখুন।"
+
+#. Instance selector message shown when the instance certificate fails a check that cannot be overridden, such as a weak key. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} can't be trusted. Ask the instance's admin to check it."
+msgstr "{domain}-এর সার্টিফিকেট বিশ্বাস করা যাবে না। ইনস্ট্যান্সের অ্যাডমিনকে এটি পরীক্ষা করতে বলুন।"
+
+#. Instance selector message shown when an instance whose certificate the person trusted now presents a different certificate. The new fingerprint and a button to trust it follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} changed since you trusted it, so Fluxer stopped connecting. If the instance's admin replaced it, check the new SHA-256 fingerprint with them before you trust it. If they didn't, someone may be intercepting the connection."
+msgstr "আপনি বিশ্বাস করার পর {domain}-এর সার্টিফিকেট বদলে গেছে, তাই Fluxer সংযোগ বন্ধ করেছে। ইনস্ট্যান্সের অ্যাডমিন এটি বদলে থাকলে বিশ্বাস করার আগে তাঁর সঙ্গে নতুন SHA-256 ফিঙ্গারপ্রিন্ট মিলিয়ে নিন। তিনি না বদলে থাকলে হয়তো কেউ সংযোগে আড়ি পাতছে।"
+
+#. Instance selector message shown when the instance certificate is outside its validity period. There is no way to trust it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} has expired or isn't valid yet, so Fluxer can't trust it. Check the date and time on this device, or ask the instance's admin to renew the certificate."
+msgstr "{domain}-এর সার্টিফিকেটের মেয়াদ শেষ হয়ে গেছে বা এখনও শুরু হয়নি, তাই Fluxer এটিকে বিশ্বাস করতে পারছে না। এই ডিভাইসের তারিখ ও সময় দেখুন, অথবা ইনস্ট্যান্সের অ্যাডমিনকে সার্টিফিকেট নবায়ন করতে বলুন।"
+
+#. Instance selector message shown when the instance certificate does not list the address the person entered. There is no way to trust it. Domain is interpolated twice.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} was issued for a different address, so Fluxer can't trust it. Ask the instance's admin for a certificate that covers {domain}."
+msgstr "{domain}-এর সার্টিফিকেট অন্য একটি ঠিকানার জন্য ইস্যু করা হয়েছে, তাই Fluxer এটিকে বিশ্বাস করতে পারছে না। ইনস্ট্যান্সের অ্যাডমিনের কাছে এমন একটি সার্টিফিকেট চান যা {domain}-কে কভার করে।"
 
 #: src/features/channel/components/ChannelLayout.tsx
 msgid "The channel you're looking for may have been deleted or you may not have access to it."
@@ -40071,6 +40433,11 @@ msgstr "এই অ্যাকাউন্ট বা আপনি যে নে�
 msgid "This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
 msgstr "এটি আর ফেরানো যাবে না। বট ব্যবহারকারীসহ এর সঙ্গে যুক্ত সব ডেটা চিরতরে মুছে ফেলা হবে।"
 
+#. Body of the one-time Linux app menu prompt. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "This also lets fluxer:// links open {productName} and lets the launcher icon show unread badges. You can change this later in settings."
+msgstr "এতে fluxer:// লিংক {productName}-এ খুলবে এবং অ্যাপ আইকনে অপঠিত ব্যাজ দেখা যাবে। আপনি এটি পরে সেটিংসে বদলাতে পারেন।"
+
 #. Error modal body shown when an animated image has too many frames or pixels to crop in the browser.
 #: src/features/messaging/components/modals/ImageCropModal.tsx
 msgid "This animation is too long or too large to crop. Try a shorter or smaller file."
@@ -40395,6 +40762,11 @@ msgstr "এতে সংবেদনশীল কনটেন্ট আছে।
 #: src/features/channel/components/channel_view/DMChannelView.tsx
 msgid "This conversation is no longer available."
 msgstr "এই কথোপকথন আর পাওয়া যাচ্ছে না।"
+
+#. Tooltip and toast on a favorite whose kept file expired. It cannot be sent until the file is uploaded again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "This copy has expired. You can remove it or upload it again."
+msgstr "এই কপির মেয়াদ শেষ হয়ে গেছে। আপনি এটি সরাতে বা আবার আপলোড করতে পারেন।"
 
 #. Problem shown in the quick CSS editor on a line with a CSS syntax error.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -40960,21 +41332,6 @@ msgstr "এই প্ল্যানটি উপলব্ধ নয়। এ�
 msgid "This poll has ended."
 msgstr "এই পোল শেষ হয়ে গেছে।"
 
-#. Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous, but you can see who voted."
-msgstr "এই পোলটি বেনামি, কিন্তু আপনি দেখতে পারেন কে ভোট দিয়েছেন।"
-
-#. Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous."
-msgstr "এই পোলটি বেনামি।"
-
-#. Note on an anonymous poll in a community, shown to members who cannot see who voted. Members with the permission to see votes on anonymous polls can.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous. Moderators can still see who voted."
-msgstr "এই পোলটি বেনামি। তবে মডারেটররা দেখতে পান কে ভোট দিয়েছেন।"
-
 #. Toast shown when someone picks more than one answer on a poll that allows one.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "This poll only allows one answer."
@@ -41084,6 +41441,11 @@ msgstr "এই সাইন-ইন লিঙ্কের মেয়াদ শ�
 #: src/features/auth/flow/auth_login_core/useDesktopHandoffFlow.ts
 msgid "This sign-in request expired or was cancelled in the {productName} app. Start again from the app."
 msgstr "এই সাইন-ইন অনুরোধের মেয়াদ শেষ হয়ে গেছে বা {productName} অ্যাপে বাতিল করা হয়েছে। অ্যাপ থেকে আবার শুরু করুন।"
+
+#. Body of the confirmation shown before clearing local app data from a crash screen. Drafts are kept.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "This signs you out on this device and clears local settings. Your account and messages are not affected."
+msgstr "এতে এই ডিভাইসে আপনি সাইন আউট হয়ে যাবেন এবং লোকাল সেটিংস মুছে যাবে। আপনার অ্যাকাউন্ট ও মেসেজে কোনো প্রভাব পড়বে না।"
 
 #. Error shown when the gateway this session is connected to does not support stage channels yet, for example during an update.
 #: src/features/voice/engine/media_engine_facade/shared.ts
@@ -41804,6 +42166,11 @@ msgstr "মোট পার্সিং সময়:"
 msgid "TOTP"
 msgstr "TOTP"
 
+#. Status text in the security key PIN modal shown after the PIN is sent, while the app waits for the user to touch the key. Keep the tone plain and specific.
+#: src/features/auth/components/modals/PasskeyPinModal.tsx
+msgid "Touch your security key to continue."
+msgstr "চালিয়ে যেতে আপনার সিকিউরিটি কী স্পর্শ করুন।"
+
 #. Subtitle under the activity-log page title.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Track moderator actions across the community."
@@ -41971,6 +42338,16 @@ msgstr "সব লিঙ্ক বিশ্বস্ত করুন"
 msgid "Trust domain"
 msgstr "ডোমেইন বিশ্বস্ত করুন"
 
+#. Button in the instance selector that trusts the replacement certificate shown above it, after the instance certificate changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust the new certificate"
+msgstr "নতুন সার্টিফিকেট বিশ্বস্ত করুন"
+
+#. Button in the instance selector that trusts the certificate shown above it for this instance only.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust this certificate"
+msgstr "এই সার্টিফিকেট বিশ্বস্ত করুন"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Trusted domains"
@@ -41985,6 +42362,11 @@ msgstr "বিশ্বস্ত ডোমেইন সরানো হয়ে
 #: src/features/theme_settings/components/TrustedSitesSettings.tsx
 msgid "Trusted sites"
 msgstr "বিশ্বস্ত সাইট"
+
+#. Note above the button that trusts an instance certificate, explaining what trusting it does. The certificate can be the instance certificate itself or the root certificate that signs it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trusting it lets Fluxer connect to {domain} with this certificate. Fluxer won't trust it for any other address and tells you if it changes."
+msgstr "বিশ্বস্ত করলে Fluxer এই সার্টিফিকেট দিয়ে {domain}-এ সংযুক্ত হতে পারবে। অন্য কোনো ঠিকানার জন্য Fluxer এটিকে বিশ্বাস করবে না, আর এটি বদলালে আপনাকে জানাবে।"
 
 #. Hint under the empty search state in the thread browser.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -42127,6 +42509,11 @@ msgstr "এর বদলে সিকিউরিটি কী / পাসকি
 #: src/features/messaging/components/alerts/MessageSendFailedModal.tsx
 msgid "Try sending your message again."
 msgstr "মেসেজটি আবার পাঠানোর চেষ্টা করুন।"
+
+#. Startup failure screen text when a crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Trying again usually fixes it. Sending a report helps us find the cause."
+msgstr "সাধারণত আবার চেষ্টা করলেই ঠিক হয়ে যায়। রিপোর্ট পাঠালে আমরা কারণ খুঁজে পেতে পারি।"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -42828,9 +43215,7 @@ msgstr "অজানা কমিউনিটি"
 msgid "Unknown device"
 msgstr "অজানা ডিভাইস"
 
-#. Fallback diagnostic text on the crash screen when an Error object has no message.
 #. Fallback error text shown when LaTeX rendering fails without an error message.
-#: src/features/app/components/ErrorFallback.tsx
 #: src/features/messaging/components/markdown/renderers/common/CodeElements.tsx
 msgid "Unknown error"
 msgstr "অজানা ত্রুটি"
@@ -43355,11 +43740,6 @@ msgstr "Wayland-এ সিস্টেম-জুড়ে কিবোর্ড 
 msgid "Update {productName} to view this message."
 msgstr "এই মেসেজটি দেখতে {productName} আপডেট করুন।"
 
-#. Button on the crash screen that applies a found app update.
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Update app"
-msgstr "অ্যাপ আপডেট করুন"
-
 #. Tooltip and accessible label on the channel header updater icon in the desktop app when a new desktop version must be downloaded by hand. Clicking it opens the download.
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Update available"
@@ -43395,6 +43775,11 @@ msgstr "চালিয়ে যেতে আপডেট দরকার"
 #: src/features/app/components/dialogs/components/MobileSettingsView.tsx
 msgid "Update service worker"
 msgstr "সার্ভিস ওয়ার্কার আপডেট করুন"
+
+#. Note in Favorites settings in an older desktop app that cannot keep copies of favorites yet, under the heading Copies on this computer.
+#: src/features/favorites/components/FavoritesSettings.tsx
+msgid "Update the desktop app to keep a copy of every favorite in a folder you choose."
+msgstr "আপনার বেছে নেওয়া ফোল্ডারে প্রতিটি ফেভারিটের একটি কপি রাখতে ডেস্কটপ অ্যাপ আপডেট করুন।"
 
 #. Short label in the timeout member sheet. Keep it concise.
 #: src/features/moderation/components/modals/TimeoutMemberSheet.tsx
@@ -43498,6 +43883,11 @@ msgstr "এমন একটি কাস্টম সাউন্ড আপল�
 msgid "Upload a file"
 msgstr "ফাইল আপলোড করুন"
 
+#. Button on a favorite whose kept file expired. It opens a file picker to upload the same file again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Upload again"
+msgstr "আবার আপলোড করুন"
+
 #. Helper text under the role icon label in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleIconField.tsx
 msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
@@ -43521,6 +43911,11 @@ msgstr "ব্যাকগ্রাউন্ড আপলোড করুন"
 msgid "Upload banner"
 msgstr "ব্যানার আপলোড করুন"
 
+#. Toast after someone cancelled an upload of files to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Upload cancelled"
+msgstr "আপলোড বাতিল করা হয়েছে"
+
 #. Button or menu action label in the background image gallery modal. Keep it concise.
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upload custom background"
@@ -43541,9 +43936,11 @@ msgid "Upload emoji"
 msgstr "ইমোজি আপলোড করুন"
 
 #. Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.
+#. Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
 #. Plus menu item that opens the system file picker to attach a file.
 #: src/features/channel/components/textarea/MobileTextareaPlusBottomSheet.tsx
 #: src/features/channel/components/textarea/TextareaPlusMenu.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Upload file"
 msgstr "ফাইল আপলোড করুন"
 
@@ -43655,9 +44052,24 @@ msgstr "শুধু আপলোড করা ভিডিও ফাইল"
 msgid "Uploading {count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {#টি ফাইল} other {#টি ফাইল}} আপলোড হচ্ছে"
 
+#. Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {done, number} of {total, number} ({percent, number, percent})"
+msgstr "{total, number} টির মধ্যে {done, number} টি আপলোড হচ্ছে ({percent, number, percent})"
+
+#. Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {name} ({percent, number, percent})"
+msgstr "{name} আপলোড হচ্ছে ({percent, number, percent})"
+
 #: src/features/emoji/components/modals/EmojiUploadModal.tsx
 msgid "Uploading emojis"
 msgstr "ইমোজি আপলোড হচ্ছে"
+
+#. Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading files to Favorites"
+msgstr "ফেভারিটে ফাইল আপলোড হচ্ছে"
 
 #. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -44321,6 +44733,11 @@ msgstr "আসল অবস্থা ব্যবহার হচ্ছে"
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Using actual verification state"
 msgstr "আসল যাচাইয়ের অবস্থা ব্যবহার হচ্ছে"
+
+#. Label for the validity period of an instance certificate. The value is a date range.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Valid"
+msgstr "মেয়াদ"
 
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
@@ -45185,6 +45602,11 @@ msgstr "ভলিউম বাড়ান"
 msgid "Vote"
 msgstr "ভোট দিন"
 
+#. Label of the choice between public and anonymous votes when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Votes"
+msgstr "ভোট"
+
 #. Body of the dialog that asks the poll author to confirm ending their poll early.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "Voting stops right away and everyone sees the final results."
@@ -45638,6 +46060,11 @@ msgstr "আমরা প্রথমবার এই চ্যানেলটি
 msgid "We're indexing this channel for the first time. This might take a little while..."
 msgstr "আমরা প্রথমবার এই চ্যানেলটি ইনডেক্স করছি। এতে কিছুটা সময় লাগতে পারে…"
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused. 'Learn more' links to a help article about the new Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "We're rebuilding Explore so communities can be listed without a manual review. The new Explore will make it easier to get noticed and let our team focus on other work. <0>Learn more</0>"
+msgstr "আমরা এক্সপ্লোর নতুন করে তৈরি করছি, যাতে কোনো ম্যানুয়াল পর্যালোচনা ছাড়াই কমিউনিটি তালিকাভুক্ত হতে পারে। নতুন এক্সপ্লোরে সবার নজরে আসা সহজ হবে এবং আমাদের টিম অন্য কাজে মন দিতে পারবে। <0>আরও জানুন</0>"
+
 #. Shown when the privacy policy changed and the person must review it. The tag wraps a link to the privacy policy.
 #: src/features/auth/components/modals/TermsAcceptanceModal.tsx
 msgid "We've made significant changes to our <0>privacy policy</0>. Review it before continuing to use {productName}."
@@ -45984,6 +46411,11 @@ msgstr "প্রিভিউ চালু থাকলে {productName} আপ�
 msgid "When streaming privacy is on"
 msgstr "স্ট্রিমিংয়ের গোপনীয়তা চালু থাকলে"
 
+#. Option when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "When the poll ends"
+msgstr "পোল শেষ হলে"
+
 #. Empty state body in the friends list Online tab.
 #: src/features/channel/components/friends/views/FriendsList.tsx
 msgid "When they come online, they'll appear right here."
@@ -46300,6 +46732,7 @@ msgstr "এররসহ"
 msgid "With reduced motion on, stickers only animate on interaction. Choose \"Always animate\" to override."
 msgstr "কম মোশন চালু থাকলে স্টিকার শুধু ইন্টারঅ্যাক্ট করলে অ্যানিমেট হয়। এটি বদলাতে “সব সময় অ্যানিমেট করুন” বেছে নিন।"
 
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Withdraw"
 msgstr "প্রত্যাহার করুন"
@@ -46760,6 +47193,11 @@ msgstr "এই চ্যানেলে ফাইল যোগ করতে প�
 #: src/features/user/components/modals/UserProfileModal.tsx
 msgid "You can't befriend yourself"
 msgstr "নিজের সঙ্গে বন্ধুত্ব করা যায় না"
+
+#. Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "You can't change these after posting."
+msgstr "পোস্ট করার পরে এগুলো আর বদলাতে পারবেন না।"
 
 #. Note under a setup wizard choice that becomes permanent once the first account exists.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
@@ -47723,6 +48161,11 @@ msgstr "আপনার উত্তর"
 msgid "Your application is pending review. You can still update your listing details or withdraw the application."
 msgstr "আপনার আবেদন পর্যালোচনার অপেক্ষায় আছে। আপনি এখনো তালিকার তথ্য আপডেট করতে বা আবেদন প্রত্যাহার করতে পারেন।"
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community whose application is still waiting for review.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your application is still pending. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "আপনার আবেদন এখনো পর্যালোচনার অপেক্ষায় আছে। আপনি এটি প্রত্যাহার করতে পারেন, কিন্তু আবেদন বন্ধ থাকা অবস্থায় আবার আবেদন করতে পারবেন না।"
+
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Fluxer Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Your badge and wall listing go too. You keep #operators through your Visionary."
@@ -47814,6 +48257,11 @@ msgstr "আপনার কমিউনিটি এক্সপ্লোরে 
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Your community needs at least {minMemberCount, plural, one {# member} other {# members}} before it can be listed in Explore."
 msgstr "এক্সপ্লোরে তালিকাভুক্ত হওয়ার আগে আপনার কমিউনিটিতে অন্তত {minMemberCount, plural, one {#জন সদস্য} other {#জন সদস্য}} থাকতে হবে।"
+
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community that is already listed.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your community stays listed in Explore. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "আপনার কমিউনিটি এক্সপ্লোরে তালিকাভুক্ত থাকবে। আপনি এটি প্রত্যাহার করতে পারেন, কিন্তু আবেদন বন্ধ থাকা অবস্থায় আবার আবেদন করতে পারবেন না।"
 
 #. Explains the public Operator Pass count. Each valid pass counts once per account, including purchases passed on. The badge is the Operator badge and the wall is the Operators' wall.
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts

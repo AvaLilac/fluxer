@@ -56,7 +56,7 @@ A permission lets a member do one thing in a guild, such as send a message or ba
 | 1 &lt;&lt; 53 | UPDATE_RTC_REGION | Change the voice region of a voice channel |
 | 1 &lt;&lt; 54 | VIEW_CHANNEL_MEMBERS<sup>1</sup> | View the member list of a channel |
 | 1 &lt;&lt; 55 | MODERATE_STAGE<sup>1</sup> | Be a [stage moderator](/http-api/stage-instances/#stage-moderators) without editing or deleting the channel |
-| 1 &lt;&lt; 56 | SEE_VOTES_ON_ANONYMOUS_POLLS<sup>1</sup> | See who voted on [anonymous polls](/http-api/polls/#anonymous-polls) |
+| 1 &lt;&lt; 56 | SEE_VOTES_ON_ANONYMOUS_POLLS<sup>1</sup> | See who voted on [anonymous polls](/http-api/polls/#anonymous-polls) sent while the channel let moderators see votes |
 
 <sup>1</sup> The bit is [feature-gated](#feature-gated-permission-bits)
 
@@ -75,7 +75,7 @@ You can only write a gated bit when your request declares the feature it needs, 
 
 When you can't write a gated bit, Fluxer keeps that bit at its stored value and writes the rest of the mask. A new role created with `permissions` starts with the bit cleared. One created without `permissions` copies the everyone role's mask, gated bits included. Callers that can't write the thread bits also don't see them in role masks, overwrite masks or `permissions` values.
 
-The everyone role of a new guild has `REQUEST_TO_SPEAK` and `SEND_POLLS`. An existing guild gets `REQUEST_TO_SPEAK` on the everyone role when instance staff turn on stage channels for it, unless a channel overwrite already denies the bit to that role. When polls arrived, every existing role that had `SEND_MESSAGES` also got `SEND_POLLS`.
+The everyone role of a new guild has `REQUEST_TO_SPEAK` and `SEND_POLLS`. When stage channels arrived, the everyone role of every existing guild on Fluxer's own instance also got `REQUEST_TO_SPEAK`, unless a channel overwrite denied the bit to that role. On a self-hosted instance, a guild created before stage channels keeps its everyone role as it was. When polls arrived, every existing role that had `SEND_MESSAGES` also got `SEND_POLLS`.
 
 ## Elevated permissions
 

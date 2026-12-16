@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Accessibility from '@app/features/accessibility/state/Accessibility';
 import {Endpoints} from '@app/features/app/constants/Endpoints';
 import {ResettableStates} from '@app/features/app/state/ResettableStates';
 import MemesPicker from '@app/features/emoji/state/MemesPicker';
@@ -22,6 +23,7 @@ import {openFavoritesPicker} from '@app/features/favorites/utils/OpenFavoritesPi
 import SessionManager from '@app/features/platform/state/AuthSession';
 import {http} from '@app/features/platform/transport/RestTransport';
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
 import {ME} from '@fluxer/constants/src/AppConstants';
@@ -339,6 +341,10 @@ export async function favorite(
 	}
 }
 
+function canPutBack(item: FavoriteItem): boolean {
+	return item.source.type !== 'upload';
+}
+
 function insertPutBack(item: FavoriteItem): string {
 	const nonce = newNonce();
 	FavoriteItems.insertOptimistic(nonce, {...item.wire, id: nonce});
@@ -379,6 +385,10 @@ export async function unfavorite(i18n: I18n, item: FavoriteItem): Promise<void> 
 		ToastCommands.error(i18n._(COULD_NOT_REMOVE_DESCRIPTOR));
 		return;
 	}
+	if (!canPutBack(item)) {
+		ToastCommands.success(i18n._(REMOVED_DESCRIPTOR));
+		return;
+	}
 	showUndoToast(i18n._(REMOVED_DESCRIPTOR), i18n, () => void putBackMany(i18n, [item]));
 }
 
@@ -408,9 +418,12 @@ export async function unfavoriteMany(i18n: I18n, items: ReadonlyArray<FavoriteIt
 		ToastCommands.error(i18n._(COULD_NOT_REMOVE_MANY_DESCRIPTOR, {count: failed.length}));
 	}
 	const removed = confirmed.filter((item) => !failed.includes(item));
-	if (removed.length > 0) {
+	const restorable = removed.filter(canPutBack);
+	if (removed.length > 0 && restorable.length === 0) {
+		ToastCommands.success(i18n._(REMOVED_MANY_DESCRIPTOR, {count: removed.length}));
+	} else if (removed.length > 0) {
 		showUndoToast(i18n._(REMOVED_MANY_DESCRIPTOR, {count: removed.length}), i18n, () => {
-			void putBackMany(i18n, removed);
+			void putBackMany(i18n, restorable);
 		});
 	}
 	return failed.map((item) => item.id);
@@ -506,6 +519,43 @@ export async function restoreFile(
 	return outcome;
 }
 
+export type UploadOutcome = 'added' | 'existing' | 'too_large' | 'unsupported' | 'blocked' | 'cancelled' | 'failed';
+
+export async function uploadFile(
+	file: File,
+	options: {maxBytes: number; signal: AbortSignal; onProgress: (loaded: number) => void},
+): Promise<UploadOutcome> {
+	if (file.size > options.maxBytes) return 'too_large';
+	const contentType = file.type || 'application/octet-stream';
+	try {
+		const response = await http.post<FavoriteItemWire>(Endpoints.USER_FAVORITES_UPLOAD(ME), {
+			raw: file,
+			headers: {
+				'Content-Type': contentType,
+				[HttpHeaders.X_FILENAME]: encodeURIComponent(file.name),
+			},
+			signal: options.signal,
+			onProgress: (event) => options.onProgress(event.loaded),
+		});
+		FavoriteItems.upsertItems([response.body], null);
+		scheduleCacheWrite();
+		return response.status === 201 ? 'added' : 'existing';
+	} catch (error) {
+		if (options.signal.aborted) return 'cancelled';
+		logger.error(`Failed to upload ${file.name} to favorites:`, error);
+		switch (errorCodeOf(error)) {
+			case APIErrorCodes.FILE_SIZE_TOO_LARGE:
+				return 'too_large';
+			case APIErrorCodes.MEDIA_METADATA_ERROR:
+				return 'unsupported';
+			case APIErrorCodes.CONTENT_BLOCKED:
+				return 'blocked';
+			default:
+				return 'failed';
+		}
+	}
+}
+
 function errorCodeOf(error: unknown): string | null {
 	const body = (error as {body?: {code?: unknown}} | null)?.body;
 	return typeof body?.code === 'string' ? body.code : null;
@@ -555,4 +605,12 @@ export async function fetchAllWires(): Promise<Array<FavoriteItemWire>> {
 
 export function recordUse(item: FavoriteItem): void {
 	MemesPicker.recordMemeUse(item.id);
+}
+
+export function send(item: FavoriteItem, options: {shiftKey: boolean; autoSend?: boolean; onClose?: () => void}): void {
+	if (item.isUnavailable) return;
+	const {shiftKey, onClose} = options;
+	const autoSend = options.autoSend ?? Accessibility.autoSendKlipyGifs !== shiftKey;
+	ComponentBus.dispatch('FAVORITE_ITEM_SELECT', {item, autoSend});
+	if (!shiftKey) onClose?.();
 }

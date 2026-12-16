@@ -164,11 +164,13 @@ import {
 	FAVORITES_BUCKET_COLUMNS,
 	FAVORITES_FILE_COLUMNS,
 	FAVORITES_KEY_COLUMNS,
+	FAVORITES_SOURCE_COLUMNS,
 	FAVORITES_STATE_COLUMNS,
 	type FavoriteItemRow,
 	type FavoritesBucketRow,
 	type FavoritesFileRow,
 	type FavoritesKeyRow,
+	type FavoritesSourceRow,
 	type FavoritesStateRow,
 } from '@app/api/database/types/FavoritesTypes';
 import {
@@ -249,7 +251,9 @@ import {
 	type MessageReactionRow,
 	type MessageRow,
 	POLL_EXPIRY_COLUMNS,
+	POLL_VOTE_BY_USER_COLUMNS,
 	type PollExpiryRow,
+	type PollVoteByUserRow,
 	REPLY_BY_REFERENCED_MESSAGE_COLUMNS,
 	type ReplyByReferencedMessageRow,
 } from '@app/api/database/types/MessageTypes';
@@ -872,6 +876,12 @@ export const MessagePollState = defineTable<
 	primaryKey: ['channel_id', 'bucket', 'message_id'],
 	partitionKey: ['channel_id', 'bucket'],
 });
+export const PollVotesByUser = defineTable<PollVoteByUserRow, 'user_id' | 'channel_id' | 'message_id', 'user_id'>({
+	name: 'poll_votes_by_user',
+	columns: POLL_VOTE_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'channel_id', 'message_id'],
+	partitionKey: ['user_id'],
+});
 export const PollExpiries = defineTable<PollExpiryRow, 'minute_bucket' | 'expires_at' | 'message_id', 'minute_bucket'>({
 	name: 'poll_expiries',
 	columns: POLL_EXPIRY_COLUMNS,
@@ -1425,6 +1435,16 @@ export const FavoritesFiles = defineTable<FavoritesFileRow, 'user_id' | 'attachm
 	name: 'favorites_files',
 	columns: FAVORITES_FILE_COLUMNS,
 	primaryKey: ['user_id', 'attachment_id'],
+});
+export const FavoritesSources = defineTable<
+	FavoritesSourceRow,
+	'attachment_id' | 'user_id' | 'item_id',
+	'attachment_id'
+>({
+	name: 'favorites_sources',
+	columns: FAVORITES_SOURCE_COLUMNS,
+	primaryKey: ['attachment_id', 'user_id', 'item_id'],
+	partitionKey: ['attachment_id'],
 });
 export const FavoritesState = defineTable<FavoritesStateRow, 'user_id'>({
 	name: 'favorites_state',

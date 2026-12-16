@@ -1398,6 +1398,11 @@ msgstr "{count, plural, one {# dan} two {# dneva} few {# dnevi} other {# dni}}"
 msgid "{count, plural, one {# error} other {# errors}}"
 msgstr "{count, plural, one {# napaka} two {# napaki} few {# napake} other {# napak}}"
 
+#. Toast after an upload to Favorites where some files were favorites already.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {# file was already in your Favorites} other {# files were already in your Favorites}}"
+msgstr "{count, plural, one {# datoteka je bila že med priljubljenimi} two {# datoteki sta bili že med priljubljenimi} few {# datoteke so bile že med priljubljenimi} other {# datotek je bilo že med priljubljenimi}}"
+
 #. Attachment summary in the forward modal message preview when the message has no images or videos. count is the number of attached files.
 #: src/features/messaging/components/modals/ForwardMessagePreview.tsx
 msgid "{count, plural, one {# file} other {# files}}"
@@ -1644,6 +1649,11 @@ msgstr "{count, plural, one {# l.} two {# l.} few {# l.} other {# l.}}"
 msgid "{count, plural, one {+# more badge, show all} other {+# more badges, show all}}"
 msgstr "{count, plural, one {+# značka, pokaži vse} two {+# znački, pokaži vse} few {+# značke, pokaži vse} other {+# značk, pokaži vse}}"
 
+#. Toast after files were uploaded to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{count, plural, one {Added # file to Favorites} other {Added # files to Favorites}}"
+msgstr "{count, plural, one {Med priljubljene je dodana # datoteka} two {Med priljubljene sta dodani # datoteki} few {Med priljubljene so dodane # datoteke} other {Med priljubljene je dodanih # datotek}}"
+
 #. Checkout button in the gift purchase dialog when more than one gift is chosen. count is 2 or more and total is the formatted price of all of them.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "{count, plural, one {Buy # gift for {total}} other {Buy # gifts for {total}}}"
@@ -1796,14 +1806,6 @@ msgid "{count, plural, one {You're already connected to this voice channel from 
 msgstr "{count, plural, one {S tem glasovnim kanalom je že povezana # tvoja druga naprava. Kaj želiš narediti?} two {S tem glasovnim kanalom sta že povezani # tvoji drugi napravi. Kaj želiš narediti?} few {S tem glasovnim kanalom so že povezane # tvoje druge naprave. Kaj želiš narediti?} other {S tem glasovnim kanalom je že povezanih # tvojih drugih naprav. Kaj želiš narediti?}}"
 
 #: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on # other device. What would you like to do?} other {You're already in this stage on # other devices. What would you like to do?}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
-msgid "{count, plural, one {You're already in this stage on another device. Switch to this device or cancel.} other {You're already using all # allowed connections for this stage. Switch to this device or cancel.}}"
-msgstr ""
-
-#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
 msgid "{count, plural, one {You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other {You're already using all # allowed connections for this voice channel. Switch to this device or cancel.}}"
 msgstr "{count, plural, =1 {Edino dovoljeno povezavo s tem glasovnim kanalom že uporabljaš. Preklopi na to napravo ali prekliči.} one {Uporabljaš že # dovoljeno povezavo s tem glasovnim kanalom. Preklopi na to napravo ali prekliči.} two {Uporabljaš že obe # dovoljeni povezavi s tem glasovnim kanalom. Preklopi na to napravo ali prekliči.} few {Uporabljaš že vse # dovoljene povezave s tem glasovnim kanalom. Preklopi na to napravo ali prekliči.} other {Uporabljaš že vseh # dovoljenih povezav s tem glasovnim kanalom. Preklopi na to napravo ali prekliči.}}"
 
@@ -1870,10 +1872,35 @@ msgstr "{displayName} je zdaj med tvojimi prijatelji!"
 msgid "{displayName} sent you a friend request"
 msgstr "{displayName} ti pošilja prošnjo za prijateljstvo"
 
+#. Instance selector error shown when the address responded to the discovery request with something other than JSON, such as a web page. Domain is interpolated. Keep /.well-known/fluxer and JSON as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} didn't return JSON for /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} za /.well-known/fluxer ni vrnil JSON. Preveri, ali naslov vodi do instance Fluxer."
+
+#. Instance selector error shown when the address responded to the discovery request with an HTTP error such as 404. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} doesn't serve /.well-known/fluxer. Check that the address points to a Fluxer instance."
+msgstr "{domain} ne streže /.well-known/fluxer. Preveri, ali naslov vodi do instance Fluxer."
+
+#. Instance selector error shown when the discovery document at the address declares an API on a different address that does not point back to it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} points to an API at another address that doesn't point back. Check the instance's public origin setting."
+msgstr "{domain} kaže na API na drugem naslovu, ki ne kaže nazaj. Preveri nastavitev javnega naslova instance."
+
+#. Instance selector error shown when the address responded to the discovery request with a redirect, which Fluxer never follows. Domain is interpolated. Keep /.well-known/fluxer as written.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "{domain} redirected the request. Fluxer needs /.well-known/fluxer to respond directly."
+msgstr "{domain} je preusmeril zahtevo. Fluxer potrebuje, da /.well-known/fluxer odgovori neposredno."
+
 #. Instance selector error shown when the instance speaks a protocol generation this client does not know. Domain is interpolated.
 #: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
 msgid "{domain} runs a newer version of Fluxer than this app. Update Fluxer, then try again."
 msgstr "{domain} uporablja novejšo različico Fluxerja kot ta aplikacija. Posodobi Fluxer in poskusi znova."
+
+#. Instance selector message shown when the instance presents a certificate that no authority on this device vouches for, usually one the instance signed itself. The fingerprint and a button to trust the certificate follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{domain} uses a certificate this device doesn't trust, such as one the instance signed itself. Before you trust it, check that the SHA-256 fingerprint below matches the one the instance's admin gives you."
+msgstr "{domain} uporablja certifikat, ki mu ta naprava ne zaupa, na primer takšnega, ki ga je instanca podpisala sama. Preden mu zaupaš, preveri, ali se spodnji prstni odtis SHA-256 ujema s tistim, ki ti ga da skrbnik instance."
 
 #. Profile timezone difference text. duration is a localized hours/minutes phrase for how far ahead the target user's local time is.
 #: src/features/user/components/popouts/UserProfileShared.tsx
@@ -2286,6 +2313,11 @@ msgstr ""
 msgid "{name} and {count, plural, one {# other} other {# others}} are waiting"
 msgstr "{name} in še {count, plural, one {# oseba čakata} two {# osebi čakajo} few {# osebe čakajo} other {# oseb čakajo}}"
 
+#. Toast when a file chosen for Favorites is not media that Fluxer can show.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} can't be added to Favorites. Choose an image, GIF, video or audio file."
+msgstr "Datoteke {name} ni mogoče dodati med priljubljene. Izberi sliko, GIF, video ali zvočno datoteko."
+
 #. Default name for a role created by duplicating another role in the community roles settings tab. {name} is the source role name; translate the whole label so "copy" can move or inflect as the language needs.
 #: src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx
 msgid "{name} copy"
@@ -2301,6 +2333,11 @@ msgstr "{name} je na odru."
 msgid "{name} is ready"
 msgstr "Instanca {name} je pripravljena"
 
+#. Toast when a file chosen for Favorites is over the upload limit. limit is a size such as 25 MB.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "{name} is too large to add to Favorites. The limit is {limit}."
+msgstr "Datoteka {name} je prevelika za dodajanje med priljubljene. Omejitev je {limit}."
+
 #. Toast shown when the local copy of a favorite is over the upload limit. limit is a size such as 25 MB.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
 msgid "{name} is too large to restore. The limit is {limit}."
@@ -2315,6 +2352,11 @@ msgstr "{name} čaka"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{name}, asked to go on stage"
 msgstr "{name}, ima povabilo na oder"
+
+#. Accessible label of a tile in the Favorites tab whose kept file expired. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "{name}, copy expired"
+msgstr "{name}, kopija je potekla"
 
 #. Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -2544,6 +2586,16 @@ msgstr "Aplikacija {productName} ne more vzpostaviti varne ločene poti za zvok 
 msgid "{productName} could not connect to the update service. Check your connection and try again."
 msgstr "Aplikacija {productName} se ni mogla povezati s storitvijo za posodobitve. Preveri povezavo in poskusi znova."
 
+#. Title of the startup failure screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "{productName} couldn't start"
+msgstr "Aplikacija {productName} se ni mogla zagnati"
+
+#. Title of the crash screen. productName is the app name, such as Fluxer.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "{productName} crashed"
+msgstr "Aplikacija {productName} se je zrušila"
+
 #. Invite page notice shown when automated raid protection pauses invites. productName is the Fluxer product name.
 #: src/features/invite/utils/InviteMessageDescriptors.ts
 msgid "{productName} detected a potential raid in this community, so invites are paused."
@@ -2563,10 +2615,6 @@ msgstr "Storitev {productName} je zaznala morebiten množični napad, zato se no
 #: src/features/auth/flow/AccountRestrictionScreen.tsx
 msgid "{productName} doesn't allow sign-ups or sign-ins from this network."
 msgstr "Storitev {productName} ne dovoli registracije ali prijave iz tega omrežja."
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "{productName} failed to start properly. This could be due to corrupted data or a temporary issue."
-msgstr "Aplikacija {productName} se ni pravilno zagnala. Vzrok so lahko poškodovani podatki ali začasna težava."
 
 #. Banner in a web app installed on iPhone, iPad or Mac. productName is the app name. host is the new domain. Home Screen and Dock are Apple names.
 #: src/features/app/components/layout/app_layout/nagbars/DomainMovedNagbar.tsx
@@ -2800,6 +2848,11 @@ msgstr "{resultCount, plural, one {Na voljo je # rezultat} two {Na voljo sta # r
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "{resultCount, plural, one {# result} other {# results}}"
 msgstr "{resultCount, plural, one {# rezultat} two {# rezultata} few {# rezultati} other {# rezultatov}}"
+
+#. Summary next to More options when creating a poll that allows more than one answer. {results} is a summary such as "Results shown when the poll ends".
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "{results}, multiple answers allowed"
+msgstr "{results}, dovoljenih več odgovorov"
 
 #. Note at the top of the self-assignable role section editor's role picker when no role can be added. {roleName} is the lowest role in the community's role list that can moderate members.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRolePicker.tsx
@@ -3055,6 +3108,11 @@ msgstr "Uporabnik {username} je odprl oder."
 msgid "{username}'s poll {question} has closed."
 msgstr "Anketa {question} uporabnika {username} se je končala."
 
+#. Validity period of an instance certificate. Both values are formatted dates.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "{validFrom} to {validTo}"
+msgstr "od {validFrom} do {validTo}"
+
 #. Download speed in kilobytes per second in the desktop update window. {value} is an already formatted number. Use the local abbreviation.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{value} KB/s"
@@ -3176,8 +3234,8 @@ msgid "<0/> started a call."
 msgstr "Uporabnik <0/> je začel klic."
 
 #: src/features/channel/components/PollResultMessage.tsx
-msgid "<0/>'s poll <1>{question}</1> has closed."
-msgstr "Anketa <1>{question}</1> uporabnika <0/> se je končala."
+msgid "<0/>'s poll <1><2><3/></2></1> has closed."
+msgstr "Anketa <1><2><3/></2></1> uporabnika <0/> se je končala."
 
 #. One row in the list of people who can't be added to a group DM. {name} is their display name and {reasonText} is the already translated reason. Keep the punctuation your language uses between a label and its explanation.
 #: src/features/channel/components/modals/UnaddableRecipientsConfirmModal.tsx
@@ -4026,8 +4084,10 @@ msgstr "Dejanska velikost"
 #. Action label for adding the current selection.
 #. Button label in the sticker or favorite media editor that adds the typed tag to the tag list.
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
+#. Submit button in the dialog that adds a link to Favorites.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/expressions/components/modals/TagListField.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
@@ -4044,6 +4104,11 @@ msgstr "Na konec te vrstice dodaj „;“."
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "Add \":\" between the property and its value."
 msgstr "Med lastnost in njeno vrednost dodaj „:“."
+
+#. Title of the one-time prompt on Linux, shown on first launch of the AppImage or tar.gz build, asking whether to create an app menu entry. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add {productName} to your app menu?"
+msgstr "Želiš dodati {productName} v meni aplikacij?"
 
 #. Button or menu action label in the linked accounts tab. Keep it concise. Preserve {providerName}; it is the provider name, inserted by code.
 #: src/features/user/components/modals/tabs/LinkedAccountsTab.tsx
@@ -4508,6 +4573,11 @@ msgstr "Dodaj e-poštni naslov in geslo"
 msgid "Add emoji"
 msgstr "Dodaj emoji"
 
+#. Button next to the poll question field that inserts an emoji into the question.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Add emoji to question"
+msgstr "Dodaj emoji v vprašanje"
+
 #. Modal or page title for the add-favorite-channels flow.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 msgid "Add favorite channels"
@@ -4529,6 +4599,11 @@ msgstr "Dodaj prijatelje"
 #: src/features/channel/components/direct_message/GroupDMWelcomeSection.tsx
 msgid "Add friends to group"
 msgstr "Dodaj prijatelje v skupino"
+
+#. Menu item, button and dialog title for adding a web link to Favorites.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Add from link"
+msgstr "Dodaj iz povezave"
 
 #. Accessible label of the attach button in the new post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -4679,6 +4754,11 @@ msgstr "Dodaj oznake"
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
 msgid "Add themes and assets from a library file."
 msgstr "Dodaj teme in sredstva iz datoteke knjižnice."
+
+#. Primary button in the one-time Linux app menu prompt. Creates the app menu entry.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "Add to app menu"
+msgstr "Dodaj v meni aplikacij"
 
 #. Textarea right-click context menu item that adds the selected misspelled word to the personal dictionary.
 #: src/features/channel/components/textarea/TextareaContextMenu.tsx
@@ -4929,6 +5009,11 @@ msgstr "Po 14 dneh bo tvoj račun trajno izbrisan"
 msgid "After date"
 msgstr "Po datumu"
 
+#. Option when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "After voting"
+msgstr "Po glasovanju"
+
 #. Shown above the single sign-on button when confirming it's you. Signing in can leave the page, and the person repeats the action afterwards.
 #: src/features/auth/components/modals/SudoSsoReauth.tsx
 msgid "After you sign in, try the action again."
@@ -4978,15 +5063,13 @@ msgstr "Kontrolniki za poravnavo so na voljo samo na širših zaslonih"
 
 #. Column header in the notification overrides table. Short label for the All messages option. Standalone word; refers to "all messages".
 #. Date-range filter option meaning no time window is applied. Used on the community members page.
-#. Label for the all-categories tab in the Explore page.
-#. Label for the all-categories tab in the Explore page.
+#. Label for all categories in the Explore tabs and search filters.
 #. Short label in the channel and chat memes picker header. Keep it concise.
 #. Tab label in the DM friends view showing all friends.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/channel/components/guild_members_page/GuildMembersPageDescriptors.ts
 #: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
-#: src/features/discovery/discovery/DiscoveryNavbar.tsx
-#: src/features/discovery/discovery/DiscoverySearchFilters.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 msgid "All"
 msgstr "Vse"
@@ -5391,6 +5474,11 @@ msgstr "Že izbrisano"
 msgid "Already have an account?"
 msgstr "Že imaš račun?"
 
+#. Title of the prompt shown when joining a stage you are already connected to on another device.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Already in this stage"
+msgstr "Ta oder že imaš odprt"
+
 #. Status label on a group DM invite embed when the current user is already a member.
 #: src/features/channel/components/InviteEmbed.tsx
 msgid "Already joined"
@@ -5417,6 +5505,11 @@ msgstr "Že nastavljeno"
 #: src/features/user/components/modals/PrivacySetupModal.tsx
 msgid "Also change the communities below to match"
 msgstr "Spremeni tudi spodnje skupnosti, da se ujemajo"
+
+#. Desktop setting description under the Linux show in app menu toggle. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Also lets fluxer:// links open {productName} and lets the launcher icon show unread badges."
+msgstr "Tako se povezave fluxer:// odpirajo v {productName}, ikona aplikacije pa lahko kaže značko za neprebrana sporočila."
 
 #. Toggle-switch label in the moderator delete-message confirmation dialog. When enabled, confirming opens the report flow for the message, and the message is deleted when that flow ends. {productName} is the product name (e.g., Fluxer).
 #: src/features/messaging/commands/MessageCommands.tsx
@@ -5468,7 +5561,9 @@ msgstr "Alternativno"
 msgid "Alternative marker positioning."
 msgstr "Alternativni položaj oznake."
 
+#. Option when creating a poll. The vote counts are shown at any time.
 #. Short label in the display tab. Keep it concise.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/DisplayTab.tsx
 msgid "Always"
 msgstr "Vedno"
@@ -5764,8 +5859,8 @@ msgstr "Animacije"
 msgid "Animations while unfocused"
 msgstr "Animacije, ko okno ni v ospredju"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Anime & manga"
 msgstr "Anime in manga"
 
@@ -5806,10 +5901,40 @@ msgstr "Obvestila"
 msgid "Annual"
 msgstr "Letno"
 
-#. Switch that makes a poll anonymous. In a community only members with the permission to see votes on anonymous polls can see who voted. In a group chat nobody can.
+#. Option when creating a poll. Other members only see the vote counts, not who voted for which answer.
 #: src/features/messaging/components/modals/poll/PollForm.tsx
-msgid "Anonymous voting"
-msgstr "Anonimno glasovanje"
+msgid "Anonymous"
+msgstr "Anonimna"
+
+#. Line on an anonymous poll in a community channel that has ended. Moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how people voted, other members can't."
+msgstr "Anonimna anketa. Moderatorji vidijo, kdo je kako glasoval, drugi člani ne."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators can see how you vote, other members can't."
+msgstr "Anonimna anketa. Moderatorji vidijo, kako glasuješ, drugi člani ne."
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show to each person once they have voted. Until the poll ends only moderators with the See votes on anonymous polls permission who have voted can see who voted, and after it ends all of them can. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators who vote can see how you voted, other members can't."
+msgstr "Anonimna anketa. Moderatorji, ki glasujejo, vidijo tvoj glas, drugi člani ne."
+
+#. Line on an open poll, and in the poll composer, for an anonymous poll in a community channel whose results show only once it has ended. Moderators with the See votes on anonymous polls permission can see who voted after it ends. Other members only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Moderators will see how you voted when the poll ends, other members won't."
+msgstr "Anonimna anketa. Ko se anketa konča, bodo moderatorji videli tvoj glas, drugi člani ne."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other members and moderators can't see how you vote."
+msgstr "Anonimna anketa. Drugi člani in moderatorji ne vidijo, kako glasuješ."
+
+#. Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Anonymous poll. Other people in this group can't see how you vote."
+msgstr "Anonimna anketa. Drugi v tej skupini ne vidijo, kako glasuješ."
 
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Another checkbox"
@@ -6055,6 +6180,11 @@ msgstr "Aplikacije"
 #: src/features/user/components/settings_utils/search_index/ApplicationsIndex.ts
 msgid "Applications & bots"
 msgstr "Aplikacije in boti"
+
+#. Shown in the Explore tab in community settings on a self-hosted instance whose admins paused applications to Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Applications to Explore are paused on this instance."
+msgstr "Prijave v razdelek Razišči so na tej instanci začasno ustavljene."
 
 #. Short label in the entrance sound section. Keep it concise.
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
@@ -6784,13 +6914,13 @@ msgstr "Samodejno pošlji animacije"
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Automatically send GIFs from the picker without confirmation"
-msgstr "GIF-e iz izbirnika pošlji samodejno brez potrditve"
+msgid "Automatically send GIFs and favorites from the pickers without confirmation"
+msgstr "GIF-e in priljubljene iz izbirnikov pošlji samodejno brez potrditve"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Automatically send GIFs when selected"
-msgstr "Samodejno pošlji GIF-e ob izbiri"
+msgid "Automatically send GIFs and favorites when selected"
+msgstr "Samodejno pošlji GIF-e in priljubljene ob izbiri"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -8090,6 +8220,7 @@ msgstr "Tukaj ni mogoče nalagati datotek"
 #. Button that closes the delete channel confirmation without deleting.
 #. Button that closes the device logout confirmation without changes.
 #. Button that closes the regenerate backup codes confirmation without changes.
+#. Button that closes the reset app data confirmation without changing anything.
 #. Generic secondary-button label that dismisses a modal/sheet/form without saving.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
@@ -8126,6 +8257,7 @@ msgstr "Tukaj ni mogoče nalagati datotek"
 #: src/features/moderation/components/modals/BanMemberModal.tsx
 #: src/features/moderation/components/modals/RemoveTimeoutModal.tsx
 #: src/features/moderation/components/modals/TimeoutMemberModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
 #: src/features/user/components/modals/BouncedEmailChangeModal.tsx
 #: src/features/user/components/modals/EmailChangeModal.tsx
@@ -9117,7 +9249,9 @@ msgstr "Preveri znova"
 msgid "Check and pay"
 msgstr "Preveri in plačaj"
 
+#. Button in Favorites settings in an older desktop app that looks for a desktop app update.
 #. Tray menu item. Triggers the auto-updater to look for a new desktop build.
+#: src/features/favorites/components/FavoritesSettings.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Check for updates"
 msgstr "Preveri posodobitve"
@@ -11405,8 +11539,6 @@ msgstr "JSON s statistiko je kopiran v odložišče"
 
 #. Generic success toast confirming that content was copied to the clipboard.
 #. Toast shown after copying text to the clipboard succeeds.
-#. Toast shown after copying text to the clipboard succeeds.
-#: src/features/app/components/BootstrapErrorScreen.tsx
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
 #: src/features/ui/commands/TextCopyCommands.ts
 msgid "Copied to clipboard"
@@ -11563,6 +11695,11 @@ msgstr "Kopiraj URL emojija"
 #: src/features/voice/components/voice_connection_status/shared.ts
 msgid "Copy endpoint"
 msgstr "Kopiraj končno točko"
+
+#. Shown on a favorite whose kept file expired because it was not sent for a long time. Used on tiles, in lists and in the details line.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Copy expired"
+msgstr "Kopija je potekla"
 
 #. Media context menu action that copies the URL of the file attachment.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
@@ -11730,13 +11867,6 @@ msgstr "Kopiraj ID vloge"
 msgid "Copy setup key"
 msgstr "Kopiraj ključ za nastavitev"
 
-#. Button on the crash screen that copies developer diagnostic text.
-#. Button on the crash screen that copies developer diagnostic text.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Copy stack trace"
-msgstr "Kopiraj sled sklada"
-
 #. Menu item label in the screen share menu. Copies stats for nerds data as JSON to the clipboard.
 #: src/features/voice/components/StatsForNerdsCopyDescriptors.ts
 msgid "Copy stats JSON"
@@ -11893,6 +12023,11 @@ msgstr "Prošnje za prijateljstvo ni bilo mogoče sprejeti"
 msgid "Couldn't accept the friend request. Try again."
 msgstr "Prošnje za prijateljstvo ni bilo mogoče sprejeti. Poskusi znova."
 
+#. Toast when uploading a file to Favorites failed. name is the file name.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Couldn't add {name} to Favorites. Try again."
+msgstr "Datoteke {name} ni bilo mogoče dodati med priljubljene. Poskusi znova."
+
 #. Error modal title shown when a custom Explore tag cannot be added.
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Couldn't add tag"
@@ -11927,6 +12062,11 @@ msgstr "Tega uporabnika ni bilo mogoče blokirati. Poskusi znova."
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
 msgid "Couldn't block user"
 msgstr "Uporabnika ni bilo mogoče blokirati"
+
+#. Toast shown when sending a favorite whose kept file expired, and uploading the copy on this computer again did not work. name is the item name.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Couldn't bring back {name}. Its copy has expired."
+msgstr "{name} ni bilo mogoče vrniti. Kopija je potekla."
 
 #. Title of the error modal shown when cancelling an outgoing friend request fails.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -12146,6 +12286,11 @@ msgstr "Obdobja odloga ni bilo mogoče končati"
 #: src/features/favorites/commands/FavoritesTransferCommands.tsx
 msgid "Couldn't export your favorites. Try again."
 msgstr "Priljubljenega ni bilo mogoče izvoziti. Poskusi znova."
+
+#. Status message shown when forgetting a trusted instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't forget the trusted certificate. Try again."
+msgstr "Zaupanja vrednega certifikata ni bilo mogoče pozabiti. Poskusi znova."
 
 #. Body of the error modal shown when generating a group DM invite link fails.
 #: src/features/channel/components/alerts/GroupDmRecipientErrorModalUtils.tsx
@@ -12487,6 +12632,11 @@ msgstr "Ponudbe ni bilo mogoče poslati. Poskusi znova."
 msgid "Couldn't send the verification email"
 msgstr "Potrditvenega e-poštnega sporočila ni bilo mogoče poslati"
 
+#. Shown on a crash screen when sending the crash report failed.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Couldn't send, try again later."
+msgstr "Pošiljanje ni uspelo, poskusi znova pozneje."
+
 #. Heading when a one-time sign-in link could not sign the person in.
 #: src/features/auth/components/pages/SignInLinkPage.tsx
 msgid "Couldn't sign you in"
@@ -12541,6 +12691,11 @@ msgstr "Zamenjava računa ni uspela. Poskusi znova."
 #: src/features/premium/components/operator_pass/OperatorPassHoldingsSection.tsx
 msgid "Couldn't take back the offer. It may have moved already."
 msgstr "Ponudbe ni bilo mogoče umakniti. Prepustnica je morda že predana."
+
+#. Status message shown when trusting an instance certificate from the instance selector fails.
+#: src/features/auth/flow/InstanceSelector.tsx
+msgid "Couldn't trust the certificate. Try again."
+msgstr "Certifikata ni bilo mogoče označiti kot zaupanja vrednega. Poskusi znova."
 
 #. Toast when turning on the Operator Pass that comes with Visionary failed.
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
@@ -12683,6 +12838,11 @@ msgstr "Država, v kateri si"
 #: src/features/user/utils/MessagingPausedHelpEmail.ts
 msgid "Country: {country}"
 msgstr "Država: {country}"
+
+#. Hint under the When the poll ends option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Counts stay hidden until the poll ends."
+msgstr "Število glasov ostane skrito, dokler se anketa ne konča."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/MyProfileIndex.ts
@@ -15559,6 +15719,11 @@ msgstr "Povleci, da premakneš ikono vloge, za povečavo pa uporabi kolesce miš
 msgid "Draw the unread badge on the {productName} taskbar button in dark gray instead of red."
 msgstr "Značko neprebranega na gumbu aplikacije {productName} v opravilni vrstici prikaži temno sivo namesto rdeče."
 
+#. Shown over Favorites while someone drags files from their device over it.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Drop files to add them to Favorites"
+msgstr "Spusti datoteke, da jih dodaš med priljubljene"
+
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Drop item"
@@ -16001,8 +16166,8 @@ msgstr "Urejanje sporočila"
 msgid "Editor settings"
 msgstr "Nastavitve urejevalnika"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Education"
 msgstr "Izobraževanje"
 
@@ -16645,6 +16810,11 @@ msgstr "Vnesi kodo v obliki ABCD-1234."
 msgid "Enter a community name between 1 and 100 characters."
 msgstr "Vnesi ime skupnosti, dolgo od 1 do 100 znakov."
 
+#. Error under the link field when the text is not a web address.
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
+msgid "Enter a link that starts with http:// or https://."
+msgstr "Vnesi povezavo, ki se začne s http:// ali https://."
+
 #. Placeholder of the message composer in the new forum post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Enter a message"
@@ -16928,8 +17098,8 @@ msgstr "Vnesi uporabniško ime in obnovitveni ključ iz kompleta za obnovitev, n
 msgid "Enter your username and this recovery key."
 msgstr "Vnesi uporabniško ime in ta obnovitveni ključ."
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Entertainment"
 msgstr "Zabava"
 
@@ -17085,6 +17255,11 @@ msgstr "Vsi"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Everyone can listen once it is live."
 msgstr "Ko bo v živo, bodo lahko poslušali vsi."
+
+#. Hint under the Always option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Everyone can see the counts while the poll is open."
+msgstr "Vsi vidijo število glasov, dokler je anketa odprta."
 
 #. Shown under the required roles of a self-assignable role section in the editor when none are set.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRoleSectionsEditor.tsx
@@ -17347,6 +17522,11 @@ msgstr "Razišči"
 msgctxt "community-settings-tab"
 msgid "Explore"
 msgstr "Razišči"
+
+#. Title in the Explore tab in community settings while new applications to Explore are paused on the instance.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Explore applications are paused"
+msgstr "Prijave v razdelek Razišči so začasno ustavljene"
 
 #. Accessible label for the category tabs in the Explore page.
 #: src/features/discovery/discovery/DiscoveryNavbar.tsx
@@ -17724,10 +17904,6 @@ msgstr "Prijave ni bilo mogoče poslati. Poskusi znova."
 #: src/features/auth/flow/useForgotPasswordForm.ts
 msgid "Failed to send reset link. Try again."
 msgstr "Povezave za ponastavitev ni bilo mogoče poslati. Poskusi znova."
-
-#: src/features/app/components/BootstrapErrorScreen.tsx
-msgid "Failed to start"
-msgstr "Zagon ni uspel"
 
 #. Error text in the camera preview modal when the camera stream cannot be opened. Prompts user to check OS / browser permissions.
 #: src/features/voice/components/modals/CameraPreviewModal.tsx
@@ -18279,6 +18455,11 @@ msgstr "Fluxer se ni mogel povezati z instanco {instanceName}, da bi preveril, a
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "Fluxer v tem računalniku ni našel varnostnega ključa. Priklopi varnostni ključ in poskusi znova ali odpri Fluxer v spletnem brskalniku in tam uporabi ključ za dostop."
 
+#. Instance selector error shown when the instance certificate failed verification and no details about it are available. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
+msgid "Fluxer couldn't verify the certificate for {domain}. Check the address and try again."
+msgstr "Fluxer ni mogel preveriti certifikata za {domain}. Preveri naslov in poskusi znova."
+
 #. Quote from the founder of Fluxer on the Plutonium page, shown above his photo and name. Keep Fluxer Platform AB unchanged. Only shown on fluxer.com.
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Fluxer is made by Fluxer Platform AB, a small independent company in Sweden. We have no venture capital, and we won't take any. Fluxer is paid for by the people who use it and choose to support it."
@@ -18303,6 +18484,11 @@ msgstr "Fluxer shrani vsak priljubljeni element kot datoteko v mapo, ki jo izber
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
 msgid "Fluxer stopped checking whether the browser approved this sign-in. It didn't lose your code."
 msgstr "Fluxer je nehal preverjati, ali je brskalnik odobril to prijavo. Tvoja koda ni izgubljena."
+
+#. Instance selector message shown after the person trusted a replacement certificate that parts of the app already refused. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Fluxer trusts the new certificate now. Restart Fluxer to finish connecting to {domain}."
+msgstr "Fluxer zdaj zaupa novemu certifikatu. Znova zaženi Fluxer, da dokončaš povezovanje z {domain}."
 
 #. Shown in the modal that applies a shared theme when the theme points at files the app will not load.
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
@@ -18652,6 +18838,11 @@ msgstr "Pozabi pooblaščene naslove IP"
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Forget subscriptions"
 msgstr "Pozabi naročnine"
+
+#. Context menu item that stops trusting the certificate the person trusted for a self-hosted instance. Fluxer asks again the next time it connects.
+#: src/features/auth/flow/instance_selector/InstancePickerRows.tsx
+msgid "Forget trusted certificate"
+msgstr "Pozabi zaupanja vreden certifikat"
 
 #. Developer tools debug menu label. Internal-only surface for developers; translators may keep this terse.
 #: src/features/channel/components/channel_header_components/developer_tools/ToolsMenu.tsx
@@ -19133,10 +19324,10 @@ msgctxt "gamepad-button-name"
 msgid "Gamepad Y / Triangle"
 msgstr "Gumb Y / trikotnik na igralnem ploščku"
 
-#. Category dropdown option in the "Explore" tab in community settings.
+#. Community category in Explore tabs, search filters and community settings.
 #. Streaming preset label in the stream settings menu. Higher frame rate, optimized for video games.
 #. Video settings label for the motion-focused screen share quality preset.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/user/components/modals/tabs/UserVideoTabState.ts
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Gaming"
@@ -21153,6 +21344,11 @@ msgstr "V brskalniku način Pritisni in govori deluje samo, ko je zavihek {PRODU
 msgid "In a call"
 msgstr "V klicu"
 
+#. Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "In a small group, the count changing can give your vote away."
+msgstr "V majhni skupini lahko sprememba števila glasov izda, kako si glasoval."
+
 #: src/features/user/components/profile/VoiceActivityCard.tsx
 msgid "In a stage"
 msgstr ""
@@ -21277,6 +21473,11 @@ msgstr "V PDF in natis vključi moje rezervne kode za dvofaktorsko preverjanje"
 #: src/features/moderation/components/pages/ReportPage.tsx
 msgid "Include the community ID."
 msgstr "Navedi ID skupnosti."
+
+#. Short note under the Send crash report button that says what a crash report contains.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Includes the error, app version and browser, never your messages."
+msgstr "Vsebuje napako, različico aplikacije in brskalnik, nikoli tvojih sporočil."
 
 #. Note under the Operator Pass price when buying one pass. The price includes tax and is paid once, it never renews.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassPriceBlock.tsx
@@ -21971,6 +22172,16 @@ msgstr "Je ta instanca za eno skupnost ali za več?"
 msgid "ISO 8601"
 msgstr "ISO 8601"
 
+#. Label for the issuer of an instance certificate, the name of whoever signed it.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued by"
+msgstr "Izdajatelj"
+
+#. Label for the subject of an instance certificate, the name the certificate was issued to.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Issued to"
+msgstr "Izdano za"
+
 #. Body of the confirmation before the buyer redeems one of their own gifts. duration is the gift length such as "1 month of Plutonium".
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "It adds {duration} to your account, and you can't send it to anyone afterwards."
@@ -22445,6 +22656,11 @@ msgstr "Po spustu tipke še kratek čas oddajaj."
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Keep window dimensions and placement between reloads"
 msgstr "Ohrani velikost in položaj okna med ponovnimi nalaganji"
+
+#. Shown in the favorite editor for a file Fluxer keeps. date is the day the file expires if it is not sent, such as 12 Mar 2027.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Kept until {date}, sending it keeps it longer"
+msgstr "Shranjeno do {date}, s pošiljanjem se hrani dlje"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -23042,10 +23258,12 @@ msgstr "povezava"
 #. Channel type option in the create channel modal.
 #. Column heading in the downloaded spreadsheet of gift links. The gift link.
 #. Fallback name of a new favorite link.
+#. Form field label for the address of a link to add to Favorites.
 #. Label for the has:link option in the mobile content-type filter sheet.
 #. Type of a favorite, shown in its details line.
 #: src/features/channel/utils/ChannelCreateModalUtils.ts
 #: src/features/channel/utils/ChannelUtils.tsx
+#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/favorites/utils/FavoriteAutofill.ts
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -24331,6 +24549,11 @@ msgstr "Člani z dovoljenjem „{pinMessagesPermissionLabel}“ lahko pripenjajo
 msgid "Members with the \"{mentionEveryonePermissionLabel}\" permission can always mention roles, regardless of this setting."
 msgstr "Člani z dovoljenjem „{mentionEveryonePermissionLabel}“ lahko vedno omenjajo vloge ne glede na to nastavitev."
 
+#. Description under the Moderators can see anonymous votes switch in channel settings. "See votes on anonymous polls" is the name of a permission and must match its translation.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Members with the See votes on anonymous polls permission can see who voted on anonymous polls in this channel. Polls keep the setting they had when they were posted."
+msgstr "Člani z dovoljenjem »Ogled glasov v anonimnih anketah« vidijo, kdo je glasoval v anonimnih anketah v tem kanalu. Ankete obdržijo nastavitev, ki je veljala ob objavi."
+
 #. Description text in the message history threshold content. Preserve {readMessageHistoryPermissionLabel}; it is inserted by code. Keep the tone plain and specific.
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/MessageHistoryThresholdContent.tsx
 msgid "Members without the {readMessageHistoryPermissionLabel} permission can view messages sent after this date."
@@ -25026,6 +25249,11 @@ msgstr "Dejanja moderiranja v skupnosti {communityName} zahtevajo dvofaktorsko p
 msgid "Moderator"
 msgstr "Moderator"
 
+#. Switch in channel settings. When on, members with the See votes on anonymous polls permission can see who voted on anonymous polls posted in this channel.
+#: src/features/channel/components/modals/channel_tabs/channel_overview_tab/AnonymousVotesSwitch.tsx
+msgid "Moderators can see anonymous votes"
+msgstr "Moderatorji vidijo anonimne glasove"
+
 #. Short label in the authentication date of birth field. Keep the tone plain and specific.
 #: src/features/auth/flow/DateOfBirthField.tsx
 msgid "Month"
@@ -25103,7 +25331,9 @@ msgid "More media actions"
 msgstr "Več dejanj za predstavnost"
 
 #. Generic overflow-menu trigger aria-label / tooltip ("…" or kebab menu).
+#. Title of the collapsed section with the less common poll settings, such as when results are shown.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "More options"
 msgstr "Več možnosti"
 
@@ -25335,8 +25565,8 @@ msgstr "Vloga je premaknjena više na seznamu članov"
 msgid "Moved the role up in the role list"
 msgstr "Vloga je premaknjena više na seznamu vlog"
 
-#. Category dropdown option in the "Explore" tab in community settings. "TV" is the abbreviation for television.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. "TV" is short for television.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Movies & TV"
 msgstr "Filmi in TV"
 
@@ -25355,8 +25585,8 @@ msgstr "Večfaktorsko"
 msgid "Multi-line"
 msgstr "Večvrstično"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Music"
 msgstr "Glasba"
 
@@ -27042,6 +27272,7 @@ msgstr "Ni na seznamu."
 #. Button that dismisses the optional passkey offer.
 #. Quiet secondary button that skips one macOS permission for now.
 #. Secondary button on the voice-session-restore nagbar. Dismisses the reconnect prompt.
+#. Secondary button that closes the one-time Linux app menu prompt without creating the entry.
 #. Secondary button that closes the one-time recovery kit prompt.
 #. Secondary button that closes the passkey update modal after an attempt failed.
 #. Setup wizard option that leaves the push relay off.
@@ -27056,6 +27287,7 @@ msgstr "Ni na seznamu."
 #: src/features/auth/state/NewDeviceMonitoring.tsx
 #: src/features/gift/components/ChatGiftSendBar.tsx
 #: src/features/permissions/system/components/MacPermissionPrompt.tsx
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
 #: src/features/user/components/RecoveryKitReminderGate.tsx
 msgid "Not now"
@@ -27821,8 +28053,10 @@ msgstr "Odpri {productName}"
 msgid "Open {productName} in your browser"
 msgstr "Odpri {productName} v brskalniku"
 
+#. Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer. Preserve {title}; it is inserted by code.
 #. Button or menu action label in the channel and chat gif picker grid item. Keep it concise. Preserve {title}; it is inserted by code.
 #: src/features/channel/components/pickers/gif/GifPickerGridItem.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Open {title}"
 msgstr "Odpri {title}"
 
@@ -28570,9 +28804,9 @@ msgstr "Prepoved dostopa je prvotno izdal uporabnik {user} dne {date}"
 msgid "Originally banned on {date}"
 msgstr "Prepoved dostopa je bila prvotno izdana {date}"
 
-#. Catch-all category dropdown option in the "Explore" tab in community settings.
+#. Catch-all community category in Explore tabs, search filters and community settings.
 #. Collapsible group heading in the "Colors and fonts" list in Settings > Themes, for tokens that fit no other group.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Other"
 msgstr "Drugo"
@@ -29216,6 +29450,11 @@ msgstr "Ljudje v tvojih skupnostih morajo biti tvoji prijatelji, preden ti lahko
 msgid "People need to be your friend before they can message you. They can still send you a friend request."
 msgstr "Ljudje morajo biti tvoji prijatelji, preden ti lahko pišejo. Še vedno ti lahko pošljejo prošnjo za prijateljstvo."
 
+#. Hint under the After voting option of Show results when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "People see the counts once they vote."
+msgstr "Vsak vidi število glasov, ko glasuje."
+
 #. Text under the title of the start stage dialog. Explains where the stage topic shows up.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "People see the topic in the channel list and on the stage."
@@ -29830,15 +30069,10 @@ msgstr "Anketa je končana"
 msgid "Poll closed: {question}"
 msgstr "Anketa je končana: {question}"
 
-#. Notification body shown for a message that is a poll. {question} is the poll question.
-#: src/features/notification/utils/MessageNotificationPreview.ts
+#. One-line summary of a message that is a poll, in notifications, reply previews and the direct message list. {question} is the poll question.
+#: src/features/messaging/utils/PollUtils.ts
 msgid "Poll: {question}"
 msgstr "Anketa: {question}"
-
-#. Shown when the server refuses to send a poll because polls are not turned on for this account.
-#: src/features/messaging/state/PollsRollout.ts
-msgid "Polls aren't available for your account."
-msgstr "Ankete za tvoj račun niso na voljo."
 
 #. Button label in a popped-out voice window titlebar that restores the content into the main app window.
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
@@ -30268,6 +30502,11 @@ msgstr "Prejšnji kanali"
 msgid "Previous hour"
 msgstr "Zadnja ura"
 
+#. Label for the SHA-256 fingerprint of the instance certificate the person trusted before it changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Previously trusted fingerprint"
+msgstr "Prej zaupanja vreden prstni odtis"
+
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts
 msgid "Pricing"
@@ -30527,6 +30766,11 @@ msgstr "Za osebo, ki jo prijavljaš, navedi ID uporabnika ali uporabniško ime."
 msgid "PTT"
 msgstr "PTT"
 
+#. Option when creating a poll. Everyone who can see the poll can see who voted for each answer.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Public"
+msgstr "Javna"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Public bot"
@@ -30536,6 +30780,26 @@ msgstr "Javni bot"
 #: src/features/discovery/components/modals/DiscoveryGuildPreviewModal.tsx
 msgid "Public community"
 msgstr "Javna skupnost"
+
+#. Line on a public poll that has ended. Everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how people voted."
+msgstr "Javna anketa. Vsi v tem kanalu vidijo, kdo je kako glasoval."
+
+#. Line on a poll, and in the poll composer, saying that everyone who can see the poll in this channel can see who voted for what.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel can see how you vote."
+msgstr "Javna anketa. Vsi v tem kanalu vidijo, kako glasuješ."
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show only once it has ended. Until then members do not see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. Everyone in this channel will see how you voted when the poll ends."
+msgstr "Javna anketa. Ko se anketa konča, bodo vsi v tem kanalu videli tvoj glas."
+
+#. Line on an open poll, and in the poll composer, for a public poll whose results show to each person once they have voted. Until the poll ends only members who have voted see who voted for what, and after it ends everyone who can see the poll in this channel can.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Public poll. People in this channel who vote can see how you voted."
+msgstr "Javna anketa. Tisti v tem kanalu, ki glasujejo, vidijo tvoj glas."
 
 #. Confirm button on the alert shown before publishing a message from an announcement channel.
 #. Link-style button in the prompt under a new announcement channel message. Publishes the message to the communities that follow the channel.
@@ -31472,8 +31736,12 @@ msgstr "Znova zaženi za uveljavitev"
 msgid "Release delay"
 msgstr "Zakasnitev spusta"
 
+#. Button on the crash screen that reloads the app.
+#. Button on the crash screen that reloads the app.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Troubleshooting menu item. Reloads the renderer process. Keep short.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Reload"
@@ -31498,9 +31766,7 @@ msgstr "Za uporabo spletne posodobitve znova naloži {productName}"
 msgid "Reload {productName} to use web update {version}"
 msgstr "Za uporabo spletne posodobitve {version} znova naloži {productName}"
 
-#. Button on the crash screen that reloads the current app.
 #: src/app/AppBootstrap.tsx
-#: src/features/app/components/ErrorFallback.tsx
 msgid "Reload app"
 msgstr "Znova naloži aplikacijo"
 
@@ -31517,6 +31783,13 @@ msgstr "Za uveljavitev spremembe pogona znova naloži"
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Reload to update"
 msgstr "Za posodobitev znova naloži"
+
+#. Crash screen text when a crash report can be sent.
+#. Crash screen text when a crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Reloading usually fixes it. Sending a report helps us find the cause."
+msgstr "Ponovno nalaganje običajno pomaga. Poročilo nam pomaga najti vzrok."
 
 #. Description text in the text to speech.
 #: src/features/user/components/modals/tabs/notifications_tab/TextToSpeech.tsx
@@ -32316,6 +32589,12 @@ msgstr "Prijavi profil"
 msgid "Report sent"
 msgstr "Prijava je poslana"
 
+#. Shown on a crash screen after a crash report was sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgctxt "crash-report"
+msgid "Report sent"
+msgstr "Poročilo je poslano"
+
 #. Button or menu action label in the moderation report step selection. Keep it concise. Keep the tone plain and specific.
 #: src/features/moderation/components/report/ReportStepSelection.tsx
 msgid "Report type"
@@ -32500,11 +32779,13 @@ msgid "Resent"
 msgstr "Poslano znova"
 
 #. Button that resets the theme color to the default indigo in the setup wizard branding step.
+#. Destructive button that clears local app data except preserved drafts and reloads the app.
 #: src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx
 #: src/features/app/components/floating/ColorPickerPopover.tsx
 #: src/features/app/components/setup/SetupBrandingFields.tsx
 #: src/features/input/components/KeybindRecorder.tsx
 #: src/features/messaging/components/modals/ImageCropModal.tsx
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
 msgid "Reset"
 msgstr "Ponastavi"
 
@@ -32543,10 +32824,8 @@ msgid "Reset and restart"
 msgstr "Ponastavi in znova zaženi"
 
 #. Confirm dialog title for the destructive reset action.
-#. Destructive button on the crash screen. Clears local app data except preserved drafts.
-#. Destructive button on the startup failure screen. Clears local app data except preserved drafts.
-#: src/features/app/components/BootstrapErrorScreen.tsx
-#: src/features/app/components/ErrorFallback.tsx
+#. Text button on a crash screen that opens a confirmation to clear local app data except preserved drafts.
+#: src/features/platform/crash_reports/CrashScreen.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data"
 msgstr "Ponastavi podatke aplikacije"
@@ -32555,6 +32834,11 @@ msgstr "Ponastavi podatke aplikacije"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Reset app data and restart"
 msgstr "Ponastavi podatke aplikacije in znova zaženi"
+
+#. Title of the confirmation shown before clearing local app data from a crash screen.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "Reset app data?"
+msgstr "Želiš ponastaviti podatke aplikacije?"
 
 #. Confirmation title before resetting theme data in Settings > Themes.
 #: src/features/theme_settings/components/ShareAndBackUpSection.tsx
@@ -32859,8 +33143,10 @@ msgstr "Za uveljavitev te spremembe znova zaženi {productName}, ker namizja Lin
 msgid "Restart {productName}?"
 msgstr "Želiš znova zagnati {productName}?"
 
+#. Button in the instance selector that restarts the desktop app after trusting a replacement certificate.
 #. Confirm button that restarts the desktop app.
 #. Short label in the desktop settings tab. Keep it concise.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
 #: src/features/theme_settings/components/DesktopWindowSection.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Restart now"
@@ -32918,6 +33204,31 @@ msgstr "Obnavljanje {done, number} od {total, number}"
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
 msgid "Resubscribe"
 msgstr "Znova se naroči"
+
+#. Summary next to More options when creating a poll. The vote counts are shown at any time.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results always shown"
+msgstr "Rezultati vedno vidni"
+
+#. Line on a poll whose vote counts are shown to each person once they have voted.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show after you vote."
+msgstr "Rezultati se prikažejo, ko glasuješ."
+
+#. Line on a poll whose vote counts are shown to everyone once the poll has ended.
+#: src/features/messaging/components/poll/PollPrivacyLine.tsx
+msgid "Results show when the poll ends."
+msgstr "Rezultati se prikažejo, ko se anketa konča."
+
+#. Summary next to More options when creating a poll. Each person sees the vote counts once they have voted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown after voting"
+msgstr "Rezultati vidni po glasovanju"
+
+#. Summary next to More options when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Results shown when the poll ends"
+msgstr "Rezultati vidni, ko se anketa konča"
 
 #. Button that resumes copying favorites to this computer.
 #: src/features/favorites/components/FavoritesSettings.tsx
@@ -33581,8 +33892,8 @@ msgstr "Skeniraj, da odpreš stran za obnovitev z že izpolnjenimi podatki."
 msgid "Scheduled maintenance nagbar"
 msgstr "Obvestilna vrstica o načrtovanem vzdrževanju"
 
-#. Category dropdown option in the "Explore" tab in community settings.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Science & technology"
 msgstr "Znanost in tehnologija"
 
@@ -34326,15 +34637,15 @@ msgstr "Ogled tega kanala. Če to zavrneš za {everyoneMention}, kanal postane z
 msgid "See votes on anonymous polls"
 msgstr "Ogled glasov v anonimnih anketah"
 
-#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls in this channel. Members with \"Manage messages\" can always see this."
-msgstr "Ogled, kdo je glasoval za kateri odgovor v anonimnih anketah v tem kanalu. Člani z dovoljenjem »Upravljanje sporočil« to vedno vidijo."
+msgid "See who voted for each answer on anonymous polls in this channel, if \"Moderators can see anonymous votes\" is on."
+msgstr "Ogled, kdo je glasoval za kateri odgovor v anonimnih anketah v tem kanalu, če je vklopljeno »Moderatorji vidijo anonimne glasove«."
 
-#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.
+#. Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
-msgid "See who voted for each answer on anonymous polls. Members with \"Manage messages\" can always see this."
-msgstr "Ogled, kdo je glasoval za kateri odgovor v anonimnih anketah. Člani z dovoljenjem »Upravljanje sporočil« to vedno vidijo."
+msgid "See who voted for each answer on anonymous polls, in channels where \"Moderators can see anonymous votes\" is on."
+msgstr "Ogled, kdo je glasoval za kateri odgovor v anonimnih anketah, v kanalih, kjer je vklopljeno »Moderatorji vidijo anonimne glasove«."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
@@ -34725,6 +35036,11 @@ msgstr "Gumb za pošiljanje"
 msgid "Send code"
 msgstr "Pošlji kodo"
 
+#. Button on a crash screen that sends one crash report to the developers of the app. Pressing it is the consent to send.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Send crash report"
+msgstr "Pošlji poročilo o zrušitvi"
+
 #: src/features/moderation/components/report/ReportStepDetails.tsx
 msgid "Send DSA report"
 msgstr "Pošlji prijavo po DSA"
@@ -34891,6 +35207,11 @@ msgstr "Pošiljanje:"
 #: src/features/app/components/dialogs/shared/UseForwardDestinations.ts
 msgid "Sending messages is disabled in this community"
 msgstr "Pošiljanje sporočil je v tej skupnosti onemogočeno"
+
+#. Disabled button label on a crash screen while a crash report is being sent.
+#: src/features/platform/crash_reports/CrashScreen.tsx
+msgid "Sending…"
+msgstr "Pošiljanje…"
 
 #. Description for the stereo microphone switch in the voice settings.
 #: src/features/voice/utils/noise_suppression/NoiseSuppressionLabels.ts
@@ -35524,6 +35845,11 @@ msgstr "Nastavitev je v konfiguraciji te instance označena kot dokončana, zato
 msgid "Several people are typing..."
 msgstr "Več oseb tipka …"
 
+#. Label for the SHA-256 fingerprint of an instance certificate. Keep SHA-256 as written.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "SHA-256 fingerprint"
+msgstr "Prstni odtis SHA-256"
+
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
@@ -35987,6 +36313,11 @@ msgstr "Pokaži ikono, ko je mapa strnjena"
 msgid "Show in all communities"
 msgstr "Pokaži v vseh skupnostih"
 
+#. Desktop setting toggle label on Linux for the AppImage and tar.gz builds. Adds or removes the app menu entry that the app writes for itself.
+#: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
+msgid "Show in app menu"
+msgstr "Pokaži v meniju aplikacij"
+
 #. Desktop app menu item that shows the copy of a favorite in the folder on this computer.
 #. Opens the folder containing a downloaded file.
 #: src/features/app/components/layout/NativeDownloads.tsx
@@ -36179,7 +36510,9 @@ msgid "Show requests"
 msgstr ""
 
 #. Button that shows the poll results before you vote.
+#. Label of the choice of when the vote counts of a poll are shown, when creating a poll.
 #: src/features/channel/components/Poll.tsx
+#: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "Show results"
 msgstr "Pokaži rezultate"
 
@@ -36553,6 +36886,11 @@ msgstr "Podatki za prijavo"
 msgctxt "security-settings-section"
 msgid "Sign-in details"
 msgstr "Podatki za prijavo"
+
+#. Title shown in place of a sign-in step that crashed.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Sign-in didn't load"
+msgstr "Prijava se ni naložila"
 
 #. Accessible label for the stepped sign-in panel.
 #: src/features/auth/flow/AuthLoginLayout.tsx
@@ -37024,19 +37362,16 @@ msgstr "Nekdo ti je podaril {premiumProductName}. Tvoje ugodnosti ostanejo aktiv
 msgid "Someone is claiming this gift right now. Try again in a moment."
 msgstr ""
 
+#. Startup failure screen text when no crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Something stopped the app from loading. Trying again usually fixes it."
+msgstr "Nekaj je preprečilo nalaganje aplikacije. Ponoven poskus običajno pomaga."
+
 #. Generic error modal title for an unexpected failure.
 #: src/features/auth/flow/HandoffCodeDisplay.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Something went wrong"
 msgstr "Prišlo je do napake"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. An update is available that may fix this issue."
-msgstr "Prišlo je do napake in aplikacija se je zrušila. Na voljo je posodobitev, ki bi lahko odpravila to težavo."
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Something went wrong and the app crashed. Try reloading or resetting the app."
-msgstr "Prišlo je do napake in aplikacija se je zrušila. Poskusi znova naložiti ali ponastaviti aplikacijo."
 
 #: src/features/channel/components/guild_members_page/MembersTableEmptyState.tsx
 msgid "Something went wrong loading members. Try again later."
@@ -37080,6 +37415,11 @@ msgstr "Pri izdaji vračila je prišlo do napake. Če se to ponavlja, se obrni n
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Something went wrong while loading the activity log."
 msgstr "Pri nalaganju dnevnika dejavnosti je prišlo do napake."
+
+#. Text shown in place of a sign-in step that crashed when no crash report can be sent.
+#: src/features/auth/flow/AuthRouteLoadError.tsx
+msgid "Something went wrong while loading this step. Reloading usually fixes it."
+msgstr "Pri nalaganju tega koraka je šlo nekaj narobe. Ponovno nalaganje običajno pomaga."
 
 #. Body of the error modal shown when opening the billing customer portal from the premium-expired nagbar fails.
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
@@ -37153,6 +37493,11 @@ msgstr "Prišlo je do napake. Znova naloži stran ali zahtevaj novo potrditveno 
 #: src/features/auth/components/pages/AuthorizeIPPage.tsx
 msgid "Something went wrong. Reload the page or sign in again."
 msgstr "Prišlo je do napake. Znova naloži stran ali se znova prijavi."
+
+#. Crash screen text when no crash report can be sent.
+#: src/features/app/components/ErrorFallback.tsx
+msgid "Something went wrong. Reloading usually fixes it."
+msgstr "Nekaj je šlo narobe. Ponovno nalaganje običajno pomaga."
 
 #. Description text in the pin failed modal.
 #: src/features/messaging/components/alerts/PinFailedModal.tsx
@@ -37557,6 +37902,11 @@ msgstr ""
 #: src/features/voice/components/compact_voice_call_view/shared.ts
 msgid "Stage. {statusText}."
 msgstr ""
+
+#. Body of the prompt shown when joining a stage you are already connected to on another device. Stages allow only one connection per user.
+#: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
+msgid "Stages allow one device at a time. Switching moves you here and disconnects your other device."
+msgstr "Odri dovoljujejo samo eno napravo naenkrat. Ob preklopu se povežeš prek te naprave, druga pa se odklopi."
 
 #. Error shown when someone tries to join a stage channel while stages are turned off for the community.
 #. Toast shown when stage channels are turned off for the community or the instance.
@@ -38252,8 +38602,8 @@ msgstr "Pretakanje videa"
 msgid "Stream volume"
 msgstr "Glasnost prenosa"
 
-#. Category dropdown option in the "Explore" tab in community settings. Communities run by a streamer, video maker or artist for their audience.
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
+#. Community category in Explore tabs, search filters and community settings. Communities run by a streamer, video maker or artist for their audience.
+#: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 msgid "Streamers, video makers and artists"
 msgstr "Pretakalci, avtorji videov in umetniki"
 
@@ -39305,14 +39655,6 @@ msgstr "Skrbniki te instance bodo pregledali tvojo prijavo. Ne bomo razkrili, da
 msgid "The API is on a different origin than this page, so setup requests are sent without your session. Check the public origin and port this instance is configured with, then reload."
 msgstr "API je na drugem izvoru kot ta stran, zato se zahteve za nastavitev pošiljajo brez tvoje seje. Preveri javni izvor in vrata, ki sta nastavljena za to instanco, nato znova naloži stran."
 
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app crashed"
-msgstr "Aplikacija se je zrušila"
-
-#: src/features/app/components/ErrorFallback.tsx
-msgid "The app has crashed. Checking for updates that might fix this issue…"
-msgstr "Aplikacija se je zrušila. Iščemo posodobitve, ki bi lahko odpravile to težavo …"
-
 #. Text under the heading The Operator badge on a slide in the Operator Pass checkout dialog. The quoted example is the text on the badge, translate it the way the app shows it in your language. Operator badge is a name, keep Operator in English. Never add a word that says how long the badge lasts.
 #: src/features/premium/components/operator_pass/checkout/OperatorPassShowcaseSlides.ts
 msgid "The badge on your Fluxer profile shows when you got your pass, like \"Operator Pass since November 2026\". You can hide it, or just its date, in your settings at any time."
@@ -39345,6 +39687,26 @@ msgstr "Bot je dodan."
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "The camera preview is still stopping. Try streaming again in a moment."
 msgstr "Predogled kamere se še ustavlja. Čez trenutek znova poskusi s pretakanjem."
+
+#. Instance selector message shown when the instance certificate fails a check that cannot be overridden, such as a weak key. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} can't be trusted. Ask the instance's admin to check it."
+msgstr "Certifikatu za {domain} ni mogoče zaupati. Prosi skrbnika instance, naj ga preveri."
+
+#. Instance selector message shown when an instance whose certificate the person trusted now presents a different certificate. The new fingerprint and a button to trust it follow. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} changed since you trusted it, so Fluxer stopped connecting. If the instance's admin replaced it, check the new SHA-256 fingerprint with them before you trust it. If they didn't, someone may be intercepting the connection."
+msgstr "Certifikat za {domain} se je spremenil, odkar je bil označen kot zaupanja vreden, zato je Fluxer prekinil povezovanje. Če ga je zamenjal skrbnik instance, z njim preveri nov prstni odtis SHA-256, preden mu zaupaš. Če ga ni, morda nekdo prestreza povezavo."
+
+#. Instance selector message shown when the instance certificate is outside its validity period. There is no way to trust it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} has expired or isn't valid yet, so Fluxer can't trust it. Check the date and time on this device, or ask the instance's admin to renew the certificate."
+msgstr "Certifikat za {domain} je potekel ali še ni veljaven, zato mu Fluxer ne more zaupati. Preveri datum in čas v tej napravi ali prosi skrbnika instance, naj certifikat obnovi."
+
+#. Instance selector message shown when the instance certificate does not list the address the person entered. There is no way to trust it. Domain is interpolated twice.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "The certificate for {domain} was issued for a different address, so Fluxer can't trust it. Ask the instance's admin for a certificate that covers {domain}."
+msgstr "Certifikat za {domain} je bil izdan za drug naslov, zato mu Fluxer ne more zaupati. Prosi skrbnika instance za certifikat, ki velja za {domain}."
 
 #: src/features/channel/components/ChannelLayout.tsx
 msgid "The channel you're looking for may have been deleted or you may not have access to it."
@@ -40075,6 +40437,11 @@ msgstr "Ta račun ali omrežje, ki ga uporabljaš, ima prepovedan dostop do skup
 msgid "This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
 msgstr "Tega dejanja ni mogoče razveljaviti. Vsi povezani podatki, vključno z uporabnikom bota, bodo trajno izbrisani."
 
+#. Body of the one-time Linux app menu prompt. fluxer:// is the link scheme and must stay as written. {productName} is Fluxer.
+#: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+msgid "This also lets fluxer:// links open {productName} and lets the launcher icon show unread badges. You can change this later in settings."
+msgstr "Tako se bodo povezave fluxer:// odpirale v {productName}, ikona aplikacije pa bo lahko kazala značko za neprebrana sporočila. To lahko pozneje spremeniš v nastavitvah."
+
 #. Error modal body shown when an animated image has too many frames or pixels to crop in the browser.
 #: src/features/messaging/components/modals/ImageCropModal.tsx
 msgid "This animation is too long or too large to crop. Try a shorter or smaller file."
@@ -40399,6 +40766,11 @@ msgstr "To vsebuje občutljivo vsebino."
 #: src/features/channel/components/channel_view/DMChannelView.tsx
 msgid "This conversation is no longer available."
 msgstr "Ta pogovor ni več na voljo."
+
+#. Tooltip and toast on a favorite whose kept file expired. It cannot be sent until the file is uploaded again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "This copy has expired. You can remove it or upload it again."
+msgstr "Ta kopija je potekla. Lahko jo odstranite ali znova naložite."
 
 #. Problem shown in the quick CSS editor on a line with a CSS syntax error.
 #: src/features/theme_settings/editor/CssLint.ts
@@ -40964,21 +41336,6 @@ msgstr "Ta paket ni na voljo. Obrni se na skrbnike te instance."
 msgid "This poll has ended."
 msgstr "Ta anketa se je končala."
 
-#. Note on an anonymous poll in a community, shown to members who can see who voted because they have the permission for it.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous, but you can see who voted."
-msgstr "Ta anketa je anonimna, vendar ti vidiš, kdo je glasoval."
-
-#. Note on an anonymous poll in a direct message or group chat. Nobody can see who voted, only the vote counts.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous."
-msgstr "Ta anketa je anonimna."
-
-#. Note on an anonymous poll in a community, shown to members who cannot see who voted. Members with the permission to see votes on anonymous polls can.
-#: src/features/channel/components/Poll.tsx
-msgid "This poll is anonymous. Moderators can still see who voted."
-msgstr "Ta anketa je anonimna. Moderatorji kljub temu vidijo, kdo je glasoval."
-
 #. Toast shown when someone picks more than one answer on a poll that allows one.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "This poll only allows one answer."
@@ -41088,6 +41445,11 @@ msgstr "Ta povezava za prijavo je potekla ali je bila že uporabljena."
 #: src/features/auth/flow/auth_login_core/useDesktopHandoffFlow.ts
 msgid "This sign-in request expired or was cancelled in the {productName} app. Start again from the app."
 msgstr "Ta zahteva za prijavo je potekla ali je bila preklicana v aplikaciji {productName}. Začni znova v aplikaciji."
+
+#. Body of the confirmation shown before clearing local app data from a crash screen. Drafts are kept.
+#: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+msgid "This signs you out on this device and clears local settings. Your account and messages are not affected."
+msgstr "S tem se odjaviš v tej napravi in počistiš lokalne nastavitve. Tvoj račun in sporočila ostanejo nespremenjeni."
 
 #. Error shown when the gateway this session is connected to does not support stage channels yet, for example during an update.
 #: src/features/voice/engine/media_engine_facade/shared.ts
@@ -41808,6 +42170,11 @@ msgstr "Skupni čas razčlenjevanja:"
 msgid "TOTP"
 msgstr "TOTP"
 
+#. Status text in the security key PIN modal shown after the PIN is sent, while the app waits for the user to touch the key. Keep the tone plain and specific.
+#: src/features/auth/components/modals/PasskeyPinModal.tsx
+msgid "Touch your security key to continue."
+msgstr "Za nadaljevanje se dotakni varnostnega ključa."
+
 #. Subtitle under the activity-log page title.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "Track moderator actions across the community."
@@ -41975,6 +42342,16 @@ msgstr "Zaupaj vsem povezavam"
 msgid "Trust domain"
 msgstr "Zaupaj domeni"
 
+#. Button in the instance selector that trusts the replacement certificate shown above it, after the instance certificate changed.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust the new certificate"
+msgstr "Zaupaj novemu certifikatu"
+
+#. Button in the instance selector that trusts the certificate shown above it for this instance only.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trust this certificate"
+msgstr "Zaupaj temu certifikatu"
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Trusted domains"
@@ -41989,6 +42366,11 @@ msgstr "Zaupanja vredne domene so počiščene."
 #: src/features/theme_settings/components/TrustedSitesSettings.tsx
 msgid "Trusted sites"
 msgstr "Zaupanja vredna spletna mesta"
+
+#. Note above the button that trusts an instance certificate, explaining what trusting it does. The certificate can be the instance certificate itself or the root certificate that signs it. Domain is interpolated.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Trusting it lets Fluxer connect to {domain} with this certificate. Fluxer won't trust it for any other address and tells you if it changes."
+msgstr "Če mu zaupaš, se lahko Fluxer z {domain} poveže s tem certifikatom. Za noben drug naslov mu Fluxer ne bo zaupal in te bo obvestil, če se spremeni."
 
 #. Hint under the empty search state in the thread browser.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -42131,6 +42513,11 @@ msgstr "Raje uporabi varnostni ključ ali ključ za dostop"
 #: src/features/messaging/components/alerts/MessageSendFailedModal.tsx
 msgid "Try sending your message again."
 msgstr "Poskusi znova poslati sporočilo."
+
+#. Startup failure screen text when a crash report can be sent.
+#: src/features/app/components/BootstrapErrorScreen.tsx
+msgid "Trying again usually fixes it. Sending a report helps us find the cause."
+msgstr "Ponoven poskus običajno pomaga. Poročilo nam pomaga najti vzrok."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -42832,9 +43219,7 @@ msgstr "Neznana skupnost"
 msgid "Unknown device"
 msgstr "Neznana naprava"
 
-#. Fallback diagnostic text on the crash screen when an Error object has no message.
 #. Fallback error text shown when LaTeX rendering fails without an error message.
-#: src/features/app/components/ErrorFallback.tsx
 #: src/features/messaging/components/markdown/renderers/common/CodeElements.tsx
 msgid "Unknown error"
 msgstr "Neznana napaka"
@@ -43359,11 +43744,6 @@ msgstr "Za sistemske bližnjice v Waylandu posodobi aplikacijo {productName}."
 msgid "Update {productName} to view this message."
 msgstr "Za ogled tega sporočila posodobi aplikacijo {productName}."
 
-#. Button on the crash screen that applies a found app update.
-#: src/features/app/components/ErrorFallback.tsx
-msgid "Update app"
-msgstr "Posodobi aplikacijo"
-
 #. Tooltip and accessible label on the channel header updater icon in the desktop app when a new desktop version must be downloaded by hand. Clicking it opens the download.
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Update available"
@@ -43399,6 +43779,11 @@ msgstr "Za nadaljevanje je potrebna posodobitev"
 #: src/features/app/components/dialogs/components/MobileSettingsView.tsx
 msgid "Update service worker"
 msgstr "Posodobi service worker"
+
+#. Note in Favorites settings in an older desktop app that cannot keep copies of favorites yet, under the heading Copies on this computer.
+#: src/features/favorites/components/FavoritesSettings.tsx
+msgid "Update the desktop app to keep a copy of every favorite in a folder you choose."
+msgstr "Posodobi namizno aplikacijo, da bo hranila kopijo vsakega priljubljenega elementa v mapi, ki jo izbereš."
 
 #. Short label in the timeout member sheet. Keep it concise.
 #: src/features/moderation/components/modals/TimeoutMemberSheet.tsx
@@ -43502,6 +43887,11 @@ msgstr "Naloži zvok po meri, ki se samodejno predvaja, ko se pridružiš glasov
 msgid "Upload a file"
 msgstr "Naloži datoteko"
 
+#. Button on a favorite whose kept file expired. It opens a file picker to upload the same file again.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Upload again"
+msgstr "Znova naloži"
+
 #. Helper text under the role icon label in the community role editor.
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleIconField.tsx
 msgid "Upload an image or pick an emoji. Members get the icon of their highest role that has one."
@@ -43525,6 +43915,11 @@ msgstr "Naloži ozadje"
 msgid "Upload banner"
 msgstr "Naloži pasico"
 
+#. Toast after someone cancelled an upload of files to Favorites.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Upload cancelled"
+msgstr "Nalaganje je preklicano"
+
 #. Button or menu action label in the background image gallery modal. Keep it concise.
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upload custom background"
@@ -43545,9 +43940,11 @@ msgid "Upload emoji"
 msgstr "Naloži emoji"
 
 #. Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.
+#. Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
 #. Plus menu item that opens the system file picker to attach a file.
 #: src/features/channel/components/textarea/MobileTextareaPlusBottomSheet.tsx
 #: src/features/channel/components/textarea/TextareaPlusMenu.tsx
+#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Upload file"
 msgstr "Naloži datoteko"
 
@@ -43659,9 +44056,24 @@ msgstr "Samo naložene videodatoteke"
 msgid "Uploading {count, plural, one {# file} other {# files}}"
 msgstr "Nalaganje {count, plural, one {# datoteke} two {# datotek} few {# datotek} other {# datotek}}"
 
+#. Progress toast while several files are uploaded to Favorites. done is the file being sent, percent is how much of all files is sent.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {done, number} of {total, number} ({percent, number, percent})"
+msgstr "Nalaganje {done, number} od {total, number} ({percent, number, percent})"
+
+#. Progress toast while one file is uploaded to Favorites. percent is how much is sent, such as 40%.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading {name} ({percent, number, percent})"
+msgstr "Nalaganje {name} ({percent, number, percent})"
+
 #: src/features/emoji/components/modals/EmojiUploadModal.tsx
 msgid "Uploading emojis"
 msgstr "Nalaganje emojijev"
+
+#. Read out by screen readers when an upload to Favorites starts, in place of the progress that keeps changing.
+#: src/features/favorites/commands/FavoritesUploadCommands.tsx
+msgid "Uploading files to Favorites"
+msgstr "Nalaganje datotek med priljubljene"
 
 #. Channel overview settings tab label, control, or validation message (name, topic, slowmode, voice region, mature content gate).
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -44325,6 +44737,11 @@ msgstr "Uporablja se dejansko stanje"
 #: src/features/devtools/components/NagbarControls.ts
 msgid "Using actual verification state"
 msgstr "Uporablja se dejansko stanje preverjanja"
+
+#. Label for the validity period of an instance certificate. The value is a date range.
+#: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
+msgid "Valid"
+msgstr "Veljavnost"
 
 #. Short label in the connection add connection modal.
 #: src/features/connection/components/modals/AddConnectionModal.tsx
@@ -45189,6 +45606,11 @@ msgstr ""
 msgid "Vote"
 msgstr "Glasuj"
 
+#. Label of the choice between public and anonymous votes when creating a poll.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "Votes"
+msgstr "Glasovi"
+
 #. Body of the dialog that asks the poll author to confirm ending their poll early.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "Voting stops right away and everyone sees the final results."
@@ -45642,6 +46064,11 @@ msgstr "Ta kanal indeksiramo prvič. To lahko traja nekaj časa. Rezultati bodo 
 msgid "We're indexing this channel for the first time. This might take a little while..."
 msgstr "Ta kanal indeksiramo prvič. To lahko nekoliko traja …"
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused. 'Learn more' links to a help article about the new Explore.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "We're rebuilding Explore so communities can be listed without a manual review. The new Explore will make it easier to get noticed and let our team focus on other work. <0>Learn more</0>"
+msgstr "Razdelek Razišči prenavljamo, da bodo skupnosti lahko navedene brez ročnega pregleda. V novem razdelku Razišči bo lažje opaziti tvojo skupnost, naša ekipa pa se bo lahko posvetila drugemu delu. <0>Več o tem</0>"
+
 #. Shown when the privacy policy changed and the person must review it. The tag wraps a link to the privacy policy.
 #: src/features/auth/components/modals/TermsAcceptanceModal.tsx
 msgid "We've made significant changes to our <0>privacy policy</0>. Review it before continuing to use {productName}."
@@ -45988,6 +46415,11 @@ msgstr "Ko so predogledi omogočeni, {productName} občasno naloži sličice JPE
 msgid "When streaming privacy is on"
 msgstr "Ko je zasebnost med prenosom vklopljena"
 
+#. Option when creating a poll. The vote counts are shown once the poll has ended.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "When the poll ends"
+msgstr "Ko se anketa konča"
+
 #. Empty state body in the friends list Online tab.
 #: src/features/channel/components/friends/views/FriendsList.tsx
 msgid "When they come online, they'll appear right here."
@@ -46304,6 +46736,7 @@ msgstr "Z napako"
 msgid "With reduced motion on, stickers only animate on interaction. Choose \"Always animate\" to override."
 msgstr "Ko je zmanjšano gibanje vklopljeno, se nalepke animirajo samo ob interakciji. Če želiš to preglasiti, izberi „Vedno animiraj“."
 
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Withdraw"
 msgstr "Odstopi"
@@ -46764,6 +47197,11 @@ msgstr "V tem kanalu ne moreš pripenjati datotek."
 #: src/features/user/components/modals/UserProfileModal.tsx
 msgid "You can't befriend yourself"
 msgstr "Sebe ne moreš dodati med prijatelje"
+
+#. Small note at the bottom of the poll creation form. The poll settings are fixed once the poll is posted.
+#: src/features/messaging/components/modals/poll/PollForm.tsx
+msgid "You can't change these after posting."
+msgstr "Po objavi tega ne moreš več spremeniti."
 
 #. Note under a setup wizard choice that becomes permanent once the first account exists.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
@@ -47727,6 +48165,11 @@ msgstr "Tvoji odgovori"
 msgid "Your application is pending review. You can still update your listing details or withdraw the application."
 msgstr "Tvoja prijava čaka na pregled. Podatke o vnosu lahko še vedno posodobiš ali prijavo umakneš."
 
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community whose application is still waiting for review.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your application is still pending. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "Tvoja prijava še vedno čaka na pregled. Lahko jo umakneš, vendar se, dokler so prijave ustavljene, ne moreš znova prijaviti."
+
 #. Sentence in the Operator Pass withdrawal dialogs, shown instead of the usual one when the withdrawal ends the last Operator Pass on the account and you have Visionary. The badge is the Operator badge on the profile and the wall listing is the spot on the Operators' wall. #operators is the channel name in Fluxer Labs and Visionary is a plan name, keep both as is. Visionary keeps access to #operators under section 13 of the Operator Pass terms.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Your badge and wall listing go too. You keep #operators through your Visionary."
@@ -47818,6 +48261,11 @@ msgstr "Tvoja skupnost je navedena v razdelku Razišči. Spodaj lahko posodobiš
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 msgid "Your community needs at least {minMemberCount, plural, one {# member} other {# members}} before it can be listed in Explore."
 msgstr "Tvoja skupnost potrebuje vsaj {minMemberCount, plural, one {# člana} two {# člana} few {# člane} other {# članov}}, preden je lahko navedena v razdelku Razišči."
+
+#. Shown in the Explore tab in community settings while applications to Explore are paused, for a community that is already listed.
+#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryPausedSlate.tsx
+msgid "Your community stays listed in Explore. You can withdraw it, but you can't apply again while applications are paused."
+msgstr "Tvoja skupnost ostaja navedena v razdelku Razišči. Lahko jo umakneš, vendar se, dokler so prijave ustavljene, ne moreš znova prijaviti."
 
 #. Explains the public Operator Pass count. Each valid pass counts once per account, including purchases passed on. The badge is the Operator badge and the wall is the Operators' wall.
 #: src/features/premium/utils/OperatorPassRecognitionMessages.ts

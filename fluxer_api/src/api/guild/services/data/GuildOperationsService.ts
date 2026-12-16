@@ -57,7 +57,6 @@ import {
 	voiceLikeChannelConnectionLimit,
 	voiceLikeChannelUserLimit,
 } from '@app/api/stage/StageChannelFields';
-import {guildHasStageChannels} from '@app/api/stage/StageChannelsGate';
 import {
 	Channels,
 	ChannelsByGuild,
@@ -756,7 +755,7 @@ export class GuildOperationsService {
 		const desired = new Set(desiredFeatures);
 		const next = new Set(previousFeatures);
 		for (const feature of desired) {
-			if (previousFeatures.has(feature)) continue;
+			if (previousFeatures.has(feature) || feature === GuildFeatures.STAGE_CHANNELS) continue;
 			if (!USER_TOGGLEABLE_GUILD_FEATURES.has(feature)) {
 				throw InputValidationError.fromCode('features', ValidationErrorCodes.GUILD_FEATURE_NOT_TOGGLEABLE, {
 					feature,
@@ -999,6 +998,7 @@ export class GuildOperationsService {
 					voice_connection_limit: bitrate !== null ? VOICE_CHANNEL_CONNECTION_LIMIT_DEFAULT : null,
 					rtc_region: null,
 					rtc_p2p: null,
+					moderators_see_anonymous_votes: null,
 					last_message_id: null,
 					last_pin_timestamp: null,
 					permission_overwrites: null,
@@ -1106,7 +1106,7 @@ export class GuildOperationsService {
 				throw new GuildTemplateInvalidError();
 			}
 			seenChannelKeys.add(channelKey);
-			const fluxerType = mapOtherPlatformTemplateChannelType(channel.type, guildHasStageChannels([]));
+			const fluxerType = mapOtherPlatformTemplateChannelType(channel.type);
 			if (fluxerType == null) {
 				skippedOtherPlatformChannelTypes.add(channel.type);
 				continue;
@@ -1232,6 +1232,7 @@ export class GuildOperationsService {
 					voice_connection_limit: voiceLikeChannelConnectionLimit(fluxerType, channel.voice_connection_limit),
 					rtc_region: null,
 					rtc_p2p: null,
+					moderators_see_anonymous_votes: null,
 					last_message_id: null,
 					last_pin_timestamp: null,
 					permission_overwrites: permissionOverwrites,
@@ -1297,6 +1298,7 @@ export class GuildOperationsService {
 					voice_connection_limit: null,
 					rtc_region: null,
 					rtc_p2p: null,
+					moderators_see_anonymous_votes: null,
 					last_message_id: null,
 					last_pin_timestamp: null,
 					permission_overwrites: null,

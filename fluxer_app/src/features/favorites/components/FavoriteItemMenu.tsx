@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Channels from '@app/features/channel/state/Channels';
 import * as FavoriteItemCommands from '@app/features/favorites/commands/FavoriteItemCommands';
 import {
 	ADD_TO_FAVORITES_DESCRIPTOR,
@@ -12,6 +13,7 @@ import {
 	RESTORE_DESCRIPTOR,
 	SEND_DESCRIPTOR,
 	SHOW_IN_FOLDER_DESCRIPTOR,
+	UPLOAD_AGAIN_DESCRIPTOR,
 } from '@app/features/favorites/components/FavoritesMessages';
 import {useFavoriteToggle} from '@app/features/favorites/hooks/useFavoriteToggle';
 import type {FavoriteItem} from '@app/features/favorites/models/FavoriteItem';
@@ -20,6 +22,7 @@ import {fetchableFileUrl} from '@app/features/favorites/utils/FavoritesFiles';
 import {type FavoriteTarget, favoriteItemLink} from '@app/features/favorites/utils/FavoriteTargets';
 import {createDownloadHandler} from '@app/features/messaging/utils/FileDownloadUtils';
 import {goToMessage} from '@app/features/messaging/utils/MessageNavigator';
+import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {isApplePlatform} from '@app/features/platform/utils/PlatformHelpers';
 import {copyMediaLinkToClipboard} from '@app/features/ui/action_menu/items/MediaMenuData';
@@ -28,6 +31,7 @@ import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {formatKeyHintText} from '@app/features/ui/keybind_hint/KeybindHint';
 import type {MenuGroupType} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
+import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import type {I18n} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
@@ -42,6 +46,7 @@ import {
 	StarIcon,
 	TagIcon,
 	TrashIcon,
+	UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 
@@ -68,6 +73,12 @@ interface FavoriteMenuEntry {
 	danger?: boolean;
 }
 
+function canOpenChannel(channelId: string): boolean {
+	const channel = Channels.getChannel(channelId);
+	if (!channel) return false;
+	return !channel.guildId || Permission.can(Permissions.VIEW_CHANNEL, channel);
+}
+
 function downloadType(item: FavoriteItem): 'image' | 'gif' | 'video' | 'audio' | 'file' {
 	if (item.kind === 'gif') return item.contentType.startsWith('video/') ? 'video' : 'gif';
 	if (item.kind === 'video' || item.kind === 'audio') return item.kind;
@@ -78,7 +89,7 @@ function downloadType(item: FavoriteItem): 'image' | 'gif' | 'video' | 'audio' |
 function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions): Array<FavoriteMenuEntry> {
 	const entries: Array<FavoriteMenuEntry> = [];
 	const hasLocal = FavoritesCopies.hasLocalCopy(item.id);
-	if (actions.onSend && !item.isUnavailable) {
+	if (actions.onSend && (!item.isUnavailable || FavoritesCopies.sendsFromLocalCopy(item))) {
 		entries.push({
 			key: 'send',
 			group: 1,
@@ -115,7 +126,7 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 		});
 	}
 	const origin = item.sourceMessageLink;
-	if (origin) {
+	if (origin && canOpenChannel(origin.channelId)) {
 		entries.push({
 			key: 'jump',
 			group: 2,
@@ -150,7 +161,15 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			},
 		});
 	}
-	if (FavoritesCopies.canRestore(item)) {
+	if (item.copyExpired && !FavoritesCopies.sendsFromLocalCopy(item)) {
+		entries.push({
+			key: 'upload-again',
+			group: 2,
+			label: i18n._(UPLOAD_AGAIN_DESCRIPTOR),
+			icon: <UploadSimpleIcon weight="bold" size={20} data-flx="favorites.favorite-item-menu.upload-icon" />,
+			onClick: () => void FavoritesCopies.uploadAgain(item),
+		});
+	} else if (FavoritesCopies.canRestore(item)) {
 		entries.push({
 			key: 'restore',
 			group: 2,

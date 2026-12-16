@@ -4,6 +4,7 @@ import {makePublicAttachmentUrl, publicAttachmentUrl} from '@app/api/attachment/
 import {type AttachmentID, createAttachmentID, userIdToChannelId} from '@app/api/BrandedTypes';
 import {makeAttachmentCdnKey} from '@app/api/channel/services/message/MessageHelpers';
 import type {FavoriteItemRow} from '@app/api/database/types/FavoritesTypes';
+import {sourceAttachmentId} from '@app/api/favorites/FavoritesKeys';
 import type {
 	FavoriteItemResponse,
 	FavoriteItemStatus,
@@ -17,7 +18,7 @@ export const FavoritesSurface = {
 	GIFS: 2,
 } as const;
 
-type FavoriteSourceType = 'attachment' | 'embed' | 'provider' | 'url';
+type FavoriteSourceType = 'attachment' | 'embed' | 'provider' | 'url' | 'upload';
 
 export function hasSurface(row: Pick<FavoriteItemRow, 'surfaces'>, surface: number): boolean {
 	return (row.surfaces & surface) !== 0;
@@ -63,6 +64,12 @@ export function hasStoredFile(row: Pick<FavoriteItemRow, 'stored_attachment_id' 
 	return row.stored_attachment_id !== null && !!row.stored_filename;
 }
 
+export function referencedAttachmentId(row: FavoriteItemRow): AttachmentID | null {
+	if (row.kind === 'link' || hasStoredFile(row)) return null;
+	const attachmentId = sourceAttachmentId(row);
+	return attachmentId === null ? null : createAttachmentID(attachmentId);
+}
+
 export function storedFileKey(row: FavoriteItemRow): string | null {
 	if (!hasStoredFile(row)) return null;
 	return makeAttachmentCdnKey(userIdToChannelId(row.user_id), row.stored_attachment_id!, row.stored_filename!);
@@ -81,10 +88,13 @@ function itemUrl(row: FavoriteItemRow): string {
 	return storedFileUrl(row) ?? sourceUrl(row);
 }
 
-function sendAs(row: FavoriteItemRow): 'attachment' | 'link' {
-	if (row.kind === 'link' || row.kind === 'sticker') return 'link';
-	if (hasStoredFile(row)) return 'attachment';
-	return row.source_type === 'attachment' ? 'attachment' : 'link';
+export function isGifvItem(row: Pick<FavoriteItemRow, 'is_gifv' | 'kind'>): boolean {
+	return row.is_gifv === true || row.kind === 'gif';
+}
+
+function proxyUrl(row: FavoriteItemRow): string | null {
+	if (row.proxy_url) return publicAttachmentUrl(row.proxy_url);
+	return storedFileUrl(row);
 }
 
 function itemSize(row: FavoriteItemRow): number {
@@ -100,7 +110,7 @@ export function mapFavoriteItemToResponse(row: FavoriteItemRow): FavoriteItemRes
 		alt_text: row.alt_text ?? null,
 		tags: row.tags ?? [],
 		url: itemUrl(row),
-		proxy_url: row.proxy_url ? publicAttachmentUrl(row.proxy_url) : null,
+		proxy_url: proxyUrl(row),
 		width: row.width ?? null,
 		height: row.height ?? null,
 		duration: row.duration ?? null,
@@ -108,7 +118,7 @@ export function mapFavoriteItemToResponse(row: FavoriteItemRow): FavoriteItemRes
 		content_hash: row.content_hash ?? null,
 		placeholder: row.placeholder ?? null,
 		nsfw: row.nsfw === true,
-		is_gifv: row.is_gifv === true,
+		is_gifv: isGifvItem(row),
 		media: parseMediaFormats(row.media_formats),
 		source: {
 			type: row.source_type as FavoriteSourceType,
@@ -121,9 +131,11 @@ export function mapFavoriteItemToResponse(row: FavoriteItemRow): FavoriteItemRes
 			slug: row.provider_slug ?? null,
 			url: row.source_url ? sourceUrl(row) : null,
 		},
-		send_as: sendAs(row),
+		send_as: 'link',
 		status: row.status as FavoriteItemStatus,
 		stored: hasStoredFile(row),
+		kept_until: hasStoredFile(row) ? (row.stored_expires_at?.toISOString() ?? null) : null,
+		copy_expired: !hasStoredFile(row) && row.stored_expires_at !== null,
 		size: itemSize(row),
 		favorited_at: row.favorited_at.toISOString(),
 		last_used_at: row.last_used_at?.toISOString() ?? null,
@@ -152,7 +164,7 @@ export function mapFavoriteItemToFavoriteMeme(row: FavoriteItemRow): FavoriteMem
 		height: row.height ?? null,
 		duration: row.duration ?? null,
 		url: itemUrl(row),
-		is_gifv: row.is_gifv === true,
+		is_gifv: isGifvItem(row),
 		gif_slug: row.provider_slug ?? null,
 		gif_provider: row.provider ?? null,
 		media: parseMediaFormats(row.media_formats),

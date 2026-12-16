@@ -2910,7 +2910,6 @@ type InstanceConfigResponse struct {
 		SingleCommunityEnabled bool    `json:"single_community_enabled"`
 		SingleCommunityGuildId *string `json:"single_community_guild_id"`
 	} `json:"policy"`
-	Polls        PollsConfigResponse     `json:"polls"`
 	PushRelay    PushRelayConfigResponse `json:"push_relay"`
 	Registration struct {
 		AdminRegistrationUrlsEnabled bool `json:"admin_registration_urls_enabled"`
@@ -3241,7 +3240,6 @@ type InstanceConfigUpdateRequest struct {
 		// SingleCommunityName Name of the community created when this change turns on single_community_enabled, or the product name when left out
 		SingleCommunityName *string `json:"single_community_name,omitempty"`
 	} `json:"policy,omitempty"`
-	Polls        *PollsConfigUpdateRequest     `json:"polls,omitempty"`
 	PushRelay    *PushRelayConfigUpdateRequest `json:"push_relay,omitempty"`
 	Registration *struct {
 		// AdminRegistrationUrlsEnabled Whether registration links that admins made still create accounts
@@ -3565,48 +3563,6 @@ type PendingRegistrationResponse struct {
 	Username          string              `json:"username"`
 }
 
-// PollsConfigResponse defines model for PollsConfigResponse.
-type PollsConfigResponse struct {
-	// Enabled Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds
-	Enabled bool `json:"enabled"`
-
-	// ExcludedUserIds People who can never use polls, checked before the included lists
-	ExcludedUserIds []string `json:"excluded_user_ids"`
-
-	// IncludedGuildIds Communities whose members can always use polls
-	IncludedGuildIds []string `json:"included_guild_ids"`
-
-	// IncludedUserIds People who can always use polls
-	IncludedUserIds []string `json:"included_user_ids"`
-
-	// UserBasisPoints Share of people who can use polls, in basis points where 10000 is everyone
-	UserBasisPoints int `json:"user_basis_points"`
-
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
-	UserSalt string `json:"user_salt"`
-}
-
-// PollsConfigUpdateRequest defines model for PollsConfigUpdateRequest.
-type PollsConfigUpdateRequest struct {
-	// Enabled Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// ExcludedUserIds People who can never use polls, checked before the included lists
-	ExcludedUserIds *[]string `json:"excluded_user_ids,omitempty"`
-
-	// IncludedGuildIds Communities whose members can always use polls
-	IncludedGuildIds *[]string `json:"included_guild_ids,omitempty"`
-
-	// IncludedUserIds People who can always use polls
-	IncludedUserIds *[]string `json:"included_user_ids,omitempty"`
-
-	// UserBasisPoints Share of people who can use polls, in basis points where 10000 is everyone
-	UserBasisPoints *int `json:"user_basis_points,omitempty"`
-
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
-	UserSalt *string `json:"user_salt,omitempty"`
-}
-
 // PremiumCurrency defines model for PremiumCurrency.
 type PremiumCurrency = string
 
@@ -3716,12 +3672,6 @@ type StageChannelsConfigResponse struct {
 	// CountsMs Interval between stage count updates in small guilds
 	CountsMs int `json:"counts_ms"`
 
-	// Enabled Whether stage channels can be created, started and joined on this instance
-	Enabled bool `json:"enabled"`
-
-	// Everyone Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone
-	Everyone bool `json:"everyone"`
-
 	// GuildAudienceMax Most listeners across all stages of one guild
 	GuildAudienceMax int `json:"guild_audience_max"`
 
@@ -3758,9 +3708,6 @@ type StageChannelsConfigResponse struct {
 	// ShardSize Listeners per shard room
 	ShardSize int `json:"shard_size"`
 
-	// ShardsEnabled Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay
-	ShardsEnabled bool `json:"shards_enabled"`
-
 	// TokenBatchMs Longest wait before a listener token batch is sent
 	TokenBatchMs int `json:"token_batch_ms"`
 
@@ -3787,12 +3734,6 @@ type StageChannelsConfigUpdateRequest struct {
 
 	// CountsMs Interval between stage count updates in small guilds
 	CountsMs *int `json:"counts_ms,omitempty"`
-
-	// Enabled Whether stage channels can be created, started and joined on this instance
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Everyone Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone
-	Everyone *bool `json:"everyone,omitempty"`
 
 	// GuildAudienceMax Most listeners across all stages of one guild
 	GuildAudienceMax *int `json:"guild_audience_max,omitempty"`
@@ -3829,9 +3770,6 @@ type StageChannelsConfigUpdateRequest struct {
 
 	// ShardSize Listeners per shard room
 	ShardSize *int `json:"shard_size,omitempty"`
-
-	// ShardsEnabled Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay
-	ShardsEnabled *bool `json:"shards_enabled,omitempty"`
 
 	// TokenBatchMs Longest wait before a listener token batch is sent
 	TokenBatchMs *int `json:"token_batch_ms,omitempty"`

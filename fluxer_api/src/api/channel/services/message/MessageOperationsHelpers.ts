@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {createHash} from 'node:crypto';
-import {Readable} from 'node:stream';
-import type {ReadableStream as WebReadableStream} from 'node:stream/web';
 import type {ChannelID, MessageID, UserID} from '@app/api/BrandedTypes';
 import {
 	createAttachmentID,
@@ -18,10 +16,10 @@ import {MESSAGE_NONCE_TTL, makeAttachmentCdnKey} from '@app/api/channel/services
 import type {FavoriteItemRow} from '@app/api/database/types/FavoritesTypes';
 import type {MessageAttachment} from '@app/api/database/types/MessageTypes';
 import type {FavoriteMemeRepository} from '@app/api/favorite_meme/FavoriteMemeRepository';
-import {storedFileKey} from '@app/api/favorites/FavoriteItem';
+import {isGifvItem, storedFileKey} from '@app/api/favorites/FavoriteItem';
 import {favoritesActiveForUser, favoritesIsTruth} from '@app/api/favorites/FavoritesConfig';
 import {getFavorites} from '@app/api/favorites/FavoritesModule';
-import {sourceStorageKey, uploadCapped} from '@app/api/favorites/FavoritesService';
+import {FavoriteSourceGoneError, sourceStorageKey, streamFavoriteSource} from '@app/api/favorites/FavoritesService';
 import type {IMediaService} from '@app/api/infrastructure/IMediaService';
 import type {ISnowflakeService} from '@app/api/infrastructure/ISnowflakeService';
 import {type IStorageService, isStorageObjectMissing} from '@app/api/infrastructure/IStorageService';
@@ -36,7 +34,6 @@ import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
 import {MessageAttachmentFlags} from '@fluxer/constants/src/ChannelConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {UnknownMessageError} from '@fluxer/errors/src/domains/channel/UnknownMessageError';
-import {FileSizeTooLargeError} from '@fluxer/errors/src/domains/core/FileSizeTooLargeError';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import {ThrottledError} from '@fluxer/errors/src/domains/core/ThrottledError';
 import {FavoriteItemUnavailableError} from '@fluxer/errors/src/domains/favorites/FavoriteItemUnavailableError';
@@ -57,13 +54,6 @@ const ANIMATION_PROBE_CONTENT_TYPES = new Set(['image/webp', 'image/apng', 'imag
 const MESSAGE_NONCE_CLAIM_TTL_SECONDS = 10;
 const MESSAGE_NONCE_WAIT_MS = 30_000;
 const MESSAGE_NONCE_POLL_MS = 100;
-
-class FavoriteSourceGoneError extends Error {
-	constructor() {
-		super('The source of the favorite is gone');
-		this.name = 'FavoriteSourceGoneError';
-	}
-}
 
 function favoritesFallbackFilename(item: FavoriteItemRow): string {
 	const extension = (item.content_type && mime.getExtension(item.content_type)) || 'bin';
@@ -255,6 +245,7 @@ export class MessageOperationsHelpers {
 		}
 		const needsAnimationProbe =
 			!favoriteMeme.isGifv &&
+			favoriteMeme.gifProvider === null &&
 			favoriteMeme.contentType !== 'image/gif' &&
 			favoriteMeme.contentType !== 'image/apng' &&
 			ANIMATION_PROBE_CONTENT_TYPES.has(favoriteMeme.contentType);
@@ -326,7 +317,9 @@ export class MessageOperationsHelpers {
 					newContentType: item.content_type ?? undefined,
 				});
 			} else {
-				await this.streamFavoritesSource(
+				await streamFavoriteSource(
+					this.deps.storageService,
+					this.deps.mediaService,
 					item,
 					destKey,
 					resolveAttachmentMaxFileSize(getLimitConfigService().getConfigSnapshot(), {user}),
@@ -349,7 +342,7 @@ export class MessageOperationsHelpers {
 		}
 		const contentType = metadata?.content_type ?? item.content_type ?? 'application/octet-stream';
 		let flags = 0;
-		if (item.is_gifv || metadata?.animated === true || contentType === 'image/gif') {
+		if (isGifvItem(item) || metadata?.animated === true || contentType === 'image/gif') {
 			flags |= MessageAttachmentFlags.IS_ANIMATED;
 		}
 		if (item.nsfw === true || metadata?.nsfw === true) flags |= MessageAttachmentFlags.CONTAINS_EXPLICIT_MEDIA;
@@ -370,25 +363,6 @@ export class MessageOperationsHelpers {
 			nsfw: flags & MessageAttachmentFlags.CONTAINS_EXPLICIT_MEDIA ? true : null,
 			waveform: null,
 		};
-	}
-
-	private async streamFavoritesSource(item: FavoriteItemRow, destKey: string, maxBytes: number): Promise<void> {
-		const url = item.source_url;
-		if (!url) throw new FavoriteSourceGoneError();
-		const response = await fetch(this.deps.mediaService.getExternalMediaProxyURL(url), {
-			signal: AbortSignal.timeout(60_000),
-		});
-		if (response.status === 404 || response.status === 410 || !response.body) throw new FavoriteSourceGoneError();
-		if (!response.ok) throw new Error(`Media proxy returned ${response.status}`);
-		const declared = Number(response.headers.get('content-length') ?? '0');
-		if (declared > maxBytes) throw new FileSizeTooLargeError(maxBytes);
-		await uploadCapped(this.deps.storageService, {
-			bucket: Config.s3.buckets.cdn,
-			key: destKey,
-			body: Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
-			contentType: response.headers.get('content-type') ?? item.content_type ?? undefined,
-			maxBytes,
-		});
 	}
 
 	private async probeFavoriteMemeMetadata(favoriteMeme: FavoriteMeme) {
@@ -413,7 +387,7 @@ export class MessageOperationsHelpers {
 	}
 
 	private isFavoriteMemeAnimated(favoriteMeme: FavoriteMeme, metadata: {animated?: boolean | null} | null): boolean {
-		if (favoriteMeme.isGifv) return true;
+		if (favoriteMeme.isGifv || favoriteMeme.gifProvider !== null) return true;
 		if (favoriteMeme.contentType === 'image/gif' || favoriteMeme.contentType === 'image/apng') return true;
 		if (!ANIMATION_PROBE_CONTENT_TYPES.has(favoriteMeme.contentType)) return false;
 		return metadata?.animated === true;

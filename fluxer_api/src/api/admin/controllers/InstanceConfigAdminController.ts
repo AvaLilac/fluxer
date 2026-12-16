@@ -54,7 +54,6 @@ import {
 import type {User} from '@app/api/models/User';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
 import {enqueueSavedMessagesBackfillSweep} from '@app/api/saved_messages/SavedMessageJobs';
-import {queueStageRequestToSpeakBackfill} from '@app/api/stage/StagePermissionBackfill';
 import {mergeDistributionRules} from '@app/api/stripe/DistributionPricing';
 import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {scheduleSystemDeletion} from '@app/api/user/AccountCleanup';
@@ -245,7 +244,6 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		accountsConfig,
 		guildVisitsConfig,
 		selfAssignableRolesConfig,
-		pollsConfig,
 		stageChannelsConfig,
 		favoritesConfig,
 	] = await Promise.all([
@@ -262,7 +260,6 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		instanceConfigRepository.getAccountsConfig(),
 		instanceConfigRepository.getGuildVisitsConfig(),
 		instanceConfigRepository.getSelfAssignableRolesConfig(),
-		instanceConfigRepository.getPollsConfig(),
 		instanceConfigRepository.getStageChannelsConfig(),
 		instanceConfigRepository.getFavoritesConfig(),
 	]);
@@ -323,7 +320,6 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		accounts: accountsConfig,
 		guild_visits: guildVisitsConfig,
 		self_assignable_roles: selfAssignableRolesConfig,
-		polls: pollsConfig,
 		stage_channels: stageChannelsConfig,
 		favorites: favoritesConfig,
 		experiment_delivery: experimentDelivery,
@@ -762,20 +758,11 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 			await instanceConfigRepository.updateSelfAssignableRolesConfig(selfAssignableRoles);
 		},
 	),
-	polls: createInstanceConfigSectionApplier(
-		({data}) => data.polls,
-		async (polls, {instanceConfigRepository}) => {
-			await instanceConfigRepository.updatePollsConfig(polls);
-		},
-	),
 	stage_channels: createInstanceConfigSectionApplier(
 		({data}) => nonEmptyPatch(data.stage_channels),
 		async (patch, {instanceConfigRepository}) => {
 			const landed = await instanceConfigRepository.updateStageChannelsConfig(patch);
 			await getNatsConfigPublisher().publish('config.stage.channels', 'stage_channels_config', landed);
-			if (landed.enabled && landed.everyone) {
-				await queueStageRequestToSpeakBackfill(getKVClient(), getWorkerService());
-			}
 		},
 	),
 	favorites: createInstanceConfigSectionApplier(

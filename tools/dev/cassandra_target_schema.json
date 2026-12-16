@@ -560,6 +560,14 @@
 				{
 					"name": "anonymous_voting",
 					"type": "boolean"
+				},
+				{
+					"name": "results_visibility",
+					"type": "int"
+				},
+				{
+					"name": "moderators_see_votes",
+					"type": "boolean"
 				}
 			]
 		},
@@ -3327,6 +3335,10 @@
 				},
 				{
 					"name": "rtc_p2p",
+					"type": "boolean"
+				},
+				{
+					"name": "moderators_see_anonymous_votes",
 					"type": "boolean"
 				}
 			],
@@ -6273,6 +6285,25 @@
 			"options": "CLUSTERING ORDER BY (bucket DESC)"
 		},
 		{
+			"name": "favorites_sources",
+			"columns": [
+				{
+					"name": "attachment_id",
+					"type": "bigint"
+				},
+				{
+					"name": "user_id",
+					"type": "bigint"
+				},
+				{
+					"name": "item_id",
+					"type": "bigint"
+				}
+			],
+			"primary_key": "((attachment_id), user_id, item_id)",
+			"options": ""
+		},
+		{
 			"name": "favorites_files",
 			"columns": [
 				{
@@ -6437,6 +6468,10 @@
 				{
 					"name": "stored_size",
 					"type": "bigint"
+				},
+				{
+					"name": "stored_expires_at",
+					"type": "timestamp"
 				},
 				{
 					"name": "favorited_at",
@@ -7172,6 +7207,29 @@
 				}
 			],
 			"primary_key": "((minute_bucket), expires_at, message_id)",
+			"options": ""
+		},
+		{
+			"name": "poll_votes_by_user",
+			"columns": [
+				{
+					"name": "user_id",
+					"type": "bigint"
+				},
+				{
+					"name": "channel_id",
+					"type": "bigint"
+				},
+				{
+					"name": "message_id",
+					"type": "bigint"
+				},
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				}
+			],
+			"primary_key": "((user_id), channel_id, message_id)",
 			"options": ""
 		},
 		{

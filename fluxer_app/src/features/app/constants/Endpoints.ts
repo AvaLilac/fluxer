@@ -176,6 +176,7 @@ export const Endpoints = {
 	STRIPE_CHECKOUT_SUBSCRIPTION: '/stripe/checkout/subscription',
 	STRIPE_CHECKOUT_GIFT: '/stripe/checkout/gift',
 	BILLING_DOCUMENT_PDF: (documentId: string) => `/users/@me/billing/documents/${encodeURIComponent(documentId)}/pdf`,
+	CLIENT_CRASH_REPORTS: '/client/crash-reports',
 	OPERATOR_PASS_STATE: '/operator-pass/state',
 	OPERATOR_PASS_CHECKOUT: '/operator-pass/checkout',
 	OPERATOR_PASS_PURCHASES: '/operator-pass/purchases',
@@ -287,6 +288,7 @@ export const Endpoints = {
 	USER_FAVORITES_SEARCH: (query = ME) => `/users/${query}/favorites/search`,
 	USER_FAVORITES_STATE: (query = ME) => `/users/${query}/favorites/state`,
 	USER_FAVORITES_BULK_DELETE: (query = ME) => `/users/${query}/favorites/bulk-delete`,
+	USER_FAVORITES_UPLOAD: (query = ME) => `/users/${query}/favorites/upload`,
 	USER_FAVORITE_ITEM: (query = ME, itemId: string) => `/users/${query}/favorites/${itemId}`,
 	USER_FAVORITE_ITEM_FILE: (query = ME, itemId: string) => `/users/${query}/favorites/${itemId}/file`,
 	CHANNEL_MESSAGE_FAVORITE_MEMES: (channelId: string, messageId: string) =>

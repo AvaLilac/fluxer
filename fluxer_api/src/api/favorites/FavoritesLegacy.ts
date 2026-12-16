@@ -17,13 +17,20 @@ import {
 	FavoritesSurface,
 	hasStoredFile,
 	hasSurface,
+	isGifvItem,
 	mapFavoriteItemToFavoriteMeme,
 	parseMediaFormats,
 } from '@app/api/favorites/FavoriteItem';
 import {memeToFavoritesRow} from '@app/api/favorites/FavoritesBackfill';
-import {favoritesWritesThroughToLegacy, getFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
-import type {FavoriteSource, FavoritesService} from '@app/api/favorites/FavoritesService';
+import {
+	favoritesActiveForUser,
+	favoritesWritesThroughToLegacy,
+	getFavoritesConfig,
+} from '@app/api/favorites/FavoritesConfig';
+import {favoriteCopyGraceFloor} from '@app/api/favorites/FavoritesCopyDecay';
+import type {FavoriteResult, FavoriteSource, FavoritesService} from '@app/api/favorites/FavoritesService';
 import {isBackfilled} from '@app/api/favorites/FavoritesStateStore';
+import {Logger} from '@app/api/Logger';
 import type {FavoriteMeme} from '@app/api/models/FavoriteMeme';
 import type {User} from '@app/api/models/User';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
@@ -116,7 +123,7 @@ export class FavoritesLegacyBridge {
 			resolveNow: true,
 			requireReady: true,
 		});
-		return this.finishCreate(result.row, result.created || result.addedSurfaces !== 0);
+		return this.finishCreate(user, result);
 	}
 
 	async createFromMessage(
@@ -143,14 +150,28 @@ export class FavoritesLegacyBridge {
 			resolveNow: true,
 			requireReady: true,
 		});
-		return this.finishCreate(result.row, result.created || result.addedSurfaces !== 0);
+		return this.finishCreate(user, result);
 	}
 
-	private finishCreate(row: FavoriteItemRow, changed: boolean): FavoriteMemeResponse {
-		if (!changed) {
+	private async finishCreate(user: User, result: FavoriteResult): Promise<FavoriteMemeResponse> {
+		if (!result.created && result.addedSurfaces === 0) {
 			throw InputValidationError.fromCode('media', ValidationErrorCodes.MEDIA_ALREADY_IN_FAVORITE_MEMES);
 		}
-		return mapFavoriteItemToFavoriteMeme(row);
+		return mapFavoriteItemToFavoriteMeme(await this.keepLegacyCopy(user, result));
+	}
+
+	private async keepLegacyCopy(user: User, result: FavoriteResult): Promise<FavoriteItemRow> {
+		if (await favoritesActiveForUser(user.id)) return result.row;
+		try {
+			return await this.service().keepCopy(user, result.row);
+		} catch (error) {
+			if (!result.created) {
+				Logger.warn({error, itemId: result.row.item_id.toString()}, 'Failed to keep a copy of a saved media item');
+				return result.row;
+			}
+			await this.service().unfavorite(user.id, result.row.item_id);
+			throw error;
+		}
 	}
 
 	async update(
@@ -194,7 +215,7 @@ export class FavoritesLegacyBridge {
 			width: row.width,
 			height: row.height,
 			duration: row.duration,
-			is_gifv: row.is_gifv === true,
+			is_gifv: isGifvItem(row),
 			gif_slug: row.provider_slug,
 			gif_provider: row.provider,
 			media_formats: parseMediaFormats(row.media_formats),
@@ -226,6 +247,7 @@ export class FavoritesLegacyBridge {
 				filename: meme.filename,
 			}),
 		);
+		await service.trackCopies([row], favoriteCopyGraceFloor());
 		await service.stateStore.touchCollection(meme.userId, {itemDelta: 1});
 		service.index(row);
 	}

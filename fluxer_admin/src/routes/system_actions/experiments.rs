@@ -6,7 +6,7 @@ use crate::{
         DomainMigrationConfigUpdateRequest, EXPERIMENT_MAX_ROLLOUT_COUNTRY_CODES,
         EXPERIMENT_MAX_TARGETED_USERS, ExperimentDeliveryConfigUpdateRequest, FAVORITES_PHASES,
         FavoritesConfigUpdateRequest, GuildVisitsConfigUpdateRequest, InstanceConfigUpdateRequest,
-        PollsConfigUpdateRequest, STAGE_CHANNELS_LIMITS, SelfAssignableRolesConfigUpdateRequest,
+        STAGE_CHANNELS_LIMITS, SelfAssignableRolesConfigUpdateRequest,
         StageChannelsConfigUpdateRequest, VOICE_P2P_MAX_PARTICIPANTS_RANGE,
         VoiceP2pConfigUpdateRequest,
     },
@@ -249,37 +249,6 @@ pub(super) fn build_self_assignable_roles_update(
     })
 }
 
-pub(super) fn build_polls_update(
-    form: &MultiValueForm,
-) -> Result<InstanceConfigUpdateRequest, String> {
-    Ok(InstanceConfigUpdateRequest {
-        polls: Some(PollsConfigUpdateRequest {
-            enabled: Some(form.bool_value("polls_enabled")),
-            user_basis_points: parse_form_number(
-                form,
-                "polls_user_basis_points",
-                "Rollout basis points",
-                0,
-                EXPERIMENT_ROLLOUT_BASIS_POINTS_MAX,
-            )?,
-            user_salt: parse_experiment_rollout_salt(form, "polls_user_salt")?,
-            included_user_ids: Some(parse_experiment_user_ids(
-                form.first("polls_included_user_ids").unwrap_or_default(),
-                "Included user IDs",
-            )?),
-            included_guild_ids: Some(parse_experiment_user_ids(
-                form.first("polls_included_guild_ids").unwrap_or_default(),
-                "Included guild IDs",
-            )?),
-            excluded_user_ids: Some(parse_experiment_user_ids(
-                form.first("polls_excluded_user_ids").unwrap_or_default(),
-                "Excluded user IDs",
-            )?),
-        }),
-        ..Default::default()
-    })
-}
-
 pub(super) fn build_favorites_update(
     form: &MultiValueForm,
 ) -> Result<InstanceConfigUpdateRequest, String> {
@@ -331,12 +300,7 @@ pub(super) fn build_stage_channels_update(
         }
     }
     Ok(InstanceConfigUpdateRequest {
-        stage_channels: Some(StageChannelsConfigUpdateRequest {
-            enabled: Some(form.bool_value("stage_channels_enabled")),
-            everyone: Some(form.bool_value("stage_channels_everyone")),
-            shards_enabled: Some(form.bool_value("stage_channels_shards_enabled")),
-            limits,
-        }),
+        stage_channels: Some(StageChannelsConfigUpdateRequest { limits }),
         ..Default::default()
     })
 }
