@@ -179,6 +179,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AVIA_PLUGINS: string[] = [
 	'menu.js',
 	'ModalAPI.js',
+	'ToastAPI.js',
 	'NotificationAPI.js',
 	'CategoryAPI.js',
 	'ToolbarAPI.js',
