@@ -6061,6 +6061,11 @@ msgstr "Linux에서는 현재 앱 오디오를 사용할 수 없습니다."
 msgid "App audio isn't available right now on Windows."
 msgstr "Windows에서는 현재 앱 오디오를 사용할 수 없습니다."
 
+#. Settings section label for choosing the font used for text across the app. Also used as a search synonym in the settings search bar.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "App font"
+msgstr ""
+
 #. Label for the icon branding image in the setup wizard.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
 msgid "App icon"
@@ -7265,10 +7270,6 @@ msgstr "차단한 사람"
 #: src/features/moderation/components/modals/BanDetailsModal.tsx
 msgid "Banned on"
 msgstr "차단일"
-
-#: src/features/guild/components/modals/guild_tabs/GuildBansTab.tsx
-msgid "Banned users"
-msgstr "차단된 사용자"
 
 #. Button or menu action label in the guild banner upload field. Keep it concise. Keep the tone plain and specific.
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
@@ -17514,7 +17515,6 @@ msgstr "음란물 필터 설정"
 #. Short label in the Explore page header.
 #: src/features/app/components/layout/DiscoveryGuildHeader.tsx
 #: src/features/channel/components/guild_members_page/MemberTableRow.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/navigation/utils/AppPageLinks.ts
 msgid "Explore"
 msgstr "둘러보기"
@@ -22074,7 +22074,6 @@ msgstr "초대자:"
 
 #. Generic section / tab label for the invites list.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildInvitesTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Invites"
 msgstr "초대"
@@ -34654,11 +34653,6 @@ msgstr "'모더레이터가 익명 투표를 볼 수 있음'이 켜진 채널에
 msgid "Seek preview"
 msgstr "탐색 미리보기"
 
-#. Settings search synonym. Segoe UI is the name of the Windows system font and must not be translated.
-#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
-msgid "Segoe UI"
-msgstr "Segoe UI"
-
 #. Button that turns on selecting several favorites at once.
 #. Hover action on a device card that selects the device without starting the stream.
 #: src/features/favorites/components/FavoritesLibrary.tsx
@@ -36573,11 +36567,6 @@ msgstr "임베드 숨기기 버튼 표시"
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Show system tray icon"
 msgstr "시스템 트레이 아이콘 표시"
-
-#. Settings search entry description. One-line summary of what the setting controls. Fluxer Sans is a font name and must not be translated.
-#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
-msgid "Show text in Fluxer Sans, the previous default font, instead of the Windows system font"
-msgstr "Windows 시스템 글꼴 대신 이전 기본 글꼴인 Fluxer Sans로 텍스트 표시"
 
 #. Desktop setting description under the colored tray icon toggle on Windows and Linux.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
@@ -38852,11 +38841,6 @@ msgstr "계정 전환"
 msgid "Switch accounts"
 msgstr "계정 전환"
 
-#. Nagbar button that opens the setting for switching the app font back to Fluxer Sans. Fluxer Sans is a font name and must not be translated.
-#: src/features/app/components/layout/app_layout/nagbars/WindowsFontNagbar.tsx
-msgid "Switch back to Fluxer Sans"
-msgstr "Fluxer Sans로 돌아가기"
-
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Switch back to the last account"
@@ -39133,6 +39117,11 @@ msgstr "시스템 DM에서는 영상 통화를 할 수 없습니다"
 #: src/features/channel/components/channel_header_components/CallButtons.tsx
 msgid "System DMs cannot host voice calls"
 msgstr "시스템 DM에서는 음성 통화를 할 수 없습니다"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
+msgid "System font"
+msgstr ""
 
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
@@ -39435,11 +39424,6 @@ msgstr "텍스트 서식"
 #: src/features/theme_settings/components/DesktopWindowSection.tsx
 msgid "Text is rendered with grayscale antialiasing instead of ClearType while transparency is enabled, so it will look softer."
 msgstr "투명도가 활성화되면 ClearType 대신 회색조 안티앨리어싱을 사용하여 텍스트가 더 부드럽게 보입니다."
-
-#. Nagbar message shown once to existing Windows users after the default app font changed to the Windows system font. Fluxer Sans is a font name and must not be translated.
-#: src/features/app/components/layout/app_layout/nagbars/WindowsFontNagbar.tsx
-msgid "Text on Windows now uses the system font. You can switch back to Fluxer Sans in settings."
-msgstr "이제 Windows의 텍스트가 시스템 글꼴을 사용합니다. 설정에서 Fluxer Sans로 다시 전환할 수 있습니다."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -41343,6 +41327,16 @@ msgstr "이 투표는 종료되었어요."
 msgid "This poll only allows one answer."
 msgstr "이 투표는 답변을 하나만 고를 수 있어요."
 
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed forum post. A post is a topic thread in a forum channel.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This post is closed. Reopen it to edit messages."
+msgstr ""
+
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a forum post that moderators locked. A post is a topic thread in a forum channel.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This post is locked."
+msgstr ""
+
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "This purchase is not eligible for a refund."
 msgstr "이 구매는 환불 대상이 아닙니다."
@@ -41536,10 +41530,20 @@ msgstr "이 테마는 신뢰하지 않은 사이트에서 이미지를 불러옵
 msgid "This theme may have been removed or the link is invalid."
 msgstr "테마가 삭제되었거나 링크가 유효하지 않습니다."
 
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed thread.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This thread is closed. Reopen it to edit messages."
+msgstr ""
+
 #. Notice above the composer of an archived thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This thread is closed. Sending a message will open it again."
 msgstr "이 스레드는 닫혔습니다. 메시지를 보내면 다시 열립니다."
+
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a thread that moderators locked.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This thread is locked."
+msgstr ""
 
 #. Barrier shown instead of the composer in a locked thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -42851,6 +42855,11 @@ msgstr "메시지를 입력하세요…"
 #: src/features/search/components/search/HasFilterSheet.tsx
 msgid "Typed URL in the message text"
 msgstr "메시지 텍스트에 입력된 URL"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
+msgid "Typeface"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -44340,11 +44349,6 @@ msgstr "외부 스티커 사용"
 msgid "Use filters or enter keywords to find messages"
 msgstr "필터를 사용하거나 키워드를 입력하여 메시지를 찾아보세요"
 
-#. Toggle label and settings search entry for showing app text in the Fluxer Sans font instead of the Windows system font. Fluxer Sans is a font name and must not be translated.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Use Fluxer Sans on Windows"
-msgstr "Windows에서 Fluxer Sans 사용"
-
 #. Short label in the banner uploader. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use global profile"
@@ -44405,6 +44409,11 @@ msgstr "{premiumProductName}(으)로 다른 커뮤니티의 스티커를 사용�
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Use stickers from other communities."
 msgstr "다른 커뮤니티의 스티커를 사용합니다."
+
+#. Switch label in the App font settings section. When on, app text uses the device's own interface font, such as Segoe UI on Windows or San Francisco on macOS.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "Use system font"
+msgstr ""
 
 #. Switch label in Settings > Themes on the desktop app, also used as its settings search entry. When on, the account uses the theme shared by every account in the desktop app.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -44706,6 +44715,11 @@ msgstr "사용 횟수"
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Uses the OS notification center. For per-channel/per-community controls, right-click a community icon and open notification settings."
 msgstr "OS 알림 센터를 사용합니다. 채널/커뮤니티별 설정은 커뮤니티 아이콘을 마우스 오른쪽 버튼으로 클릭하여 알림 설정을 여세요."
+
+#. Description under the Use system font switch. Also the settings search description for the App font section. Fluxer Sans is a font name and must not be translated.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "Uses your device's interface font instead of Fluxer Sans."
+msgstr ""
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses:"
@@ -46154,7 +46168,6 @@ msgid "Webhook URL"
 msgstr "웹훅 URL"
 
 #: src/features/channel/components/modals/channel_tabs/ChannelWebhooksTab.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "Webhooks"
 msgstr "웹훅"
 

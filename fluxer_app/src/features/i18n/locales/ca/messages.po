@@ -6055,6 +6055,11 @@ msgstr "L'àudio d'aplicacions no està disponible ara mateix a Linux."
 msgid "App audio isn't available right now on Windows."
 msgstr "L'àudio d'aplicacions no està disponible ara mateix a Windows."
 
+#. Settings section label for choosing the font used for text across the app. Also used as a search synonym in the settings search bar.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "App font"
+msgstr ""
+
 #. Label for the icon branding image in the setup wizard.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
 msgid "App icon"
@@ -7259,10 +7264,6 @@ msgstr "Bandejat per"
 #: src/features/moderation/components/modals/BanDetailsModal.tsx
 msgid "Banned on"
 msgstr "Bandejat el"
-
-#: src/features/guild/components/modals/guild_tabs/GuildBansTab.tsx
-msgid "Banned users"
-msgstr "Usuaris bandejats"
 
 #. Button or menu action label in the guild banner upload field. Keep it concise. Keep the tone plain and specific.
 #. Settings search entry label. Also used as a search synonym in the settings search bar.
@@ -17508,7 +17509,6 @@ msgstr "Opció del filtre de contingut explícit"
 #. Short label in the Explore page header.
 #: src/features/app/components/layout/DiscoveryGuildHeader.tsx
 #: src/features/channel/components/guild_members_page/MemberTableRow.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/navigation/utils/AppPageLinks.ts
 msgid "Explore"
 msgstr "Explora"
@@ -22068,7 +22068,6 @@ msgstr "Qui ha convidat:"
 
 #. Generic section / tab label for the invites list.
 #: src/features/channel/components/modals/channel_tabs/ChannelInvitesTab.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildInvitesTab.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Invites"
 msgstr "Invitacions"
@@ -34648,11 +34647,6 @@ msgstr "Veure qui ha votat cada resposta a les enquestes anònimes, als canals o
 msgid "Seek preview"
 msgstr "Previsualització en avançar"
 
-#. Settings search synonym. Segoe UI is the name of the Windows system font and must not be translated.
-#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
-msgid "Segoe UI"
-msgstr "Segoe UI"
-
 #. Button that turns on selecting several favorites at once.
 #. Hover action on a device card that selects the device without starting the stream.
 #: src/features/favorites/components/FavoritesLibrary.tsx
@@ -36567,11 +36561,6 @@ msgstr "Mostra el botó d'amagar els continguts incrustats"
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Show system tray icon"
 msgstr "Mostra la icona a la safata del sistema"
-
-#. Settings search entry description. One-line summary of what the setting controls. Fluxer Sans is a font name and must not be translated.
-#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
-msgid "Show text in Fluxer Sans, the previous default font, instead of the Windows system font"
-msgstr "Mostra el text amb Fluxer Sans, la lletra predeterminada anterior, en lloc de la lletra del sistema de Windows"
 
 #. Desktop setting description under the colored tray icon toggle on Windows and Linux.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
@@ -38846,11 +38835,6 @@ msgstr "Canvia de compte"
 msgid "Switch accounts"
 msgstr "Canvia de compte"
 
-#. Nagbar button that opens the setting for switching the app font back to Fluxer Sans. Fluxer Sans is a font name and must not be translated.
-#: src/features/app/components/layout/app_layout/nagbars/WindowsFontNagbar.tsx
-msgid "Switch back to Fluxer Sans"
-msgstr "Torna a Fluxer Sans"
-
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Switch back to the last account"
@@ -39127,6 +39111,11 @@ msgstr "Els MD del sistema no admeten videotrucades"
 #: src/features/channel/components/channel_header_components/CallButtons.tsx
 msgid "System DMs cannot host voice calls"
 msgstr "Els MD del sistema no admeten trucades de veu"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
+msgid "System font"
+msgstr ""
 
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
@@ -39429,11 +39418,6 @@ msgstr "Format del text"
 #: src/features/theme_settings/components/DesktopWindowSection.tsx
 msgid "Text is rendered with grayscale antialiasing instead of ClearType while transparency is enabled, so it will look softer."
 msgstr "Mentre la transparència està activada, el text es renderitza amb antialiàsing en escala de grisos en lloc de ClearType, de manera que es veurà més suau."
-
-#. Nagbar message shown once to existing Windows users after the default app font changed to the Windows system font. Fluxer Sans is a font name and must not be translated.
-#: src/features/app/components/layout/app_layout/nagbars/WindowsFontNagbar.tsx
-msgid "Text on Windows now uses the system font. You can switch back to Fluxer Sans in settings."
-msgstr "El text a Windows ara fa servir la lletra del sistema. Pots tornar a Fluxer Sans a la configuració."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -41337,6 +41321,16 @@ msgstr "Aquesta enquesta ha acabat."
 msgid "This poll only allows one answer."
 msgstr "Aquesta enquesta només permet una resposta."
 
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed forum post. A post is a topic thread in a forum channel.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This post is closed. Reopen it to edit messages."
+msgstr ""
+
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a forum post that moderators locked. A post is a topic thread in a forum channel.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This post is locked."
+msgstr ""
+
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "This purchase is not eligible for a refund."
 msgstr "Aquesta compra no es pot reemborsar."
@@ -41530,10 +41524,20 @@ msgstr "Aquest tema carrega imatges de llocs en què no confies. Marca els llocs
 msgid "This theme may have been removed or the link is invalid."
 msgstr "Pot ser que aquest tema s'hagi eliminat o que l'enllaç no sigui vàlid."
 
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed thread.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This thread is closed. Reopen it to edit messages."
+msgstr ""
+
 #. Notice above the composer of an archived thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This thread is closed. Sending a message will open it again."
 msgstr "Aquest fil està tancat. Si envies un missatge, es tornarà a obrir."
+
+#. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a thread that moderators locked.
+#: src/features/threads/utils/ThreadMessageDescriptors.ts
+msgid "This thread is locked."
+msgstr ""
 
 #. Barrier shown instead of the composer in a locked thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -42845,6 +42849,11 @@ msgstr "Escriu el teu missatge aquí…"
 #: src/features/search/components/search/HasFilterSheet.tsx
 msgid "Typed URL in the message text"
 msgstr "URL escrit al text del missatge"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
+msgid "Typeface"
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -44334,11 +44343,6 @@ msgstr "Fer servir adhesius externs"
 msgid "Use filters or enter keywords to find messages"
 msgstr "Fes servir filtres o escriu paraules clau per trobar missatges"
 
-#. Toggle label and settings search entry for showing app text in the Fluxer Sans font instead of the Windows system font. Fluxer Sans is a font name and must not be translated.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Use Fluxer Sans on Windows"
-msgstr "Fes servir Fluxer Sans a Windows"
-
 #. Short label in the banner uploader. Keep it concise. Keep the tone plain and specific.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use global profile"
@@ -44399,6 +44403,11 @@ msgstr "Fes servir adhesius d'altres comunitats amb {premiumProductName}"
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
 msgid "Use stickers from other communities."
 msgstr "Fes servir adhesius d'altres comunitats."
+
+#. Switch label in the App font settings section. When on, app text uses the device's own interface font, such as Segoe UI on Windows or San Francisco on macOS.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "Use system font"
+msgstr ""
 
 #. Switch label in Settings > Themes on the desktop app, also used as its settings search entry. When on, the account uses the theme shared by every account in the desktop app.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -44700,6 +44709,11 @@ msgstr "Usos"
 #: src/features/user/components/modals/tabs/notifications_tab/Notifications.tsx
 msgid "Uses the OS notification center. For per-channel/per-community controls, right-click a community icon and open notification settings."
 msgstr "Fa servir el centre de notificacions del sistema operatiu. Per a controls per canal o per comunitat, fes clic amb el botó dret a la icona d'una comunitat i obre la configuració de notificacions."
+
+#. Description under the Use system font switch. Also the settings search description for the App font section. Fluxer Sans is a font name and must not be translated.
+#: src/features/user/utils/UserMessageDescriptors.ts
+msgid "Uses your device's interface font instead of Fluxer Sans."
+msgstr ""
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses:"
@@ -46148,7 +46162,6 @@ msgid "Webhook URL"
 msgstr "URL del webhook"
 
 #: src/features/channel/components/modals/channel_tabs/ChannelWebhooksTab.tsx
-#: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "Webhooks"
 msgstr "Webhooks"
 
