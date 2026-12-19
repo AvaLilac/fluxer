@@ -390,7 +390,8 @@ jobs:
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         shell: pwsh
         run: |
-          $preload = Join-Path $env:RUNNER_TEMP 'capture-electron-output.cjs'
+          $preloadFile = Join-Path $env:RUNNER_TEMP 'capture-electron-output.cjs'
+          $preloadPath = $preloadFile -replace '\\', '/'
 
           @'
           const childProcess = require('node:child_process');
@@ -411,10 +412,10 @@ jobs:
           };
 
           syncBuiltinESMExports();
-          '@ | Set-Content -LiteralPath $preload -Encoding ascii
+          '@ | Set-Content -LiteralPath $preloadFile -Encoding ascii
 
           $existingNodeOptions = $env:NODE_OPTIONS
-          $env:NODE_OPTIONS = (($existingNodeOptions, "--require=`"$preload`"") -join ' ').Trim()
+          $env:NODE_OPTIONS = "$existingNodeOptions --require=$preloadPath".Trim()
 
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop --step verify_bundled_renderer_windows
 
