@@ -68,6 +68,14 @@ const TABS_MENU_UNLOAD_DESCRIPTOR = msg({
 	message: 'Unload',
 	comment: 'Desktop tabs. Account rail menu item that frees memory by closing the account until it is opened again.',
 });
+const TABS_MENU_HIDE_RAIL_DESCRIPTOR = msg({
+	message: 'Hide account bar',
+	comment: 'Desktop tabs. Menu item that hides the bar of signed-in accounts on the left edge of the window.',
+});
+const TABS_MENU_SHOW_RAIL_DESCRIPTOR = msg({
+	message: 'Show account bar',
+	comment: 'Desktop tabs. Menu item that shows the bar of signed-in accounts on the left edge of the window again.',
+});
 const TABS_MENU_SIGN_OUT_DESCRIPTOR = msg({
 	message: 'Sign out',
 	comment: 'Desktop tabs. Account rail menu item and confirm button that signs out of the account.',
@@ -178,12 +186,12 @@ const TABS_RESTART_TITLE_DESCRIPTOR = msg({
 	comment: 'Desktop tabs. Title of the dialog shown before turning tabs off.',
 });
 const TABS_TURN_OFF_BODY_DESCRIPTOR = msg({
-	message: 'Fluxer needs to restart to turn tabs off.',
-	comment: 'Desktop tabs. Body of the dialog shown before turning tabs off.',
+	message: 'Fluxer needs to restart to apply this change.',
+	comment: 'Desktop. Body of the dialog shown before turning multiple accounts off.',
 });
 const TABS_TURN_OFF_BODY_WITH_CALL_DESCRIPTOR = msg({
-	message: 'Fluxer needs to restart to turn tabs off. Your call will end.',
-	comment: 'Desktop tabs. Body of the dialog shown before turning tabs off while a call is active.',
+	message: 'Fluxer needs to restart to apply this change. Your call will end.',
+	comment: 'Desktop. Body of the dialog shown before turning multiple accounts off while a call is active.',
 });
 const TABS_UPDATE_RESTART_DESCRIPTOR = msg({
 	message: 'Restart',
@@ -905,6 +913,8 @@ const NATIVE_MESSAGES: Record<string, NativeMessage> = {
 	'desktop.tabs.menu.moveDown': TABS_MENU_MOVE_DOWN_DESCRIPTOR,
 	'desktop.tabs.menu.unload': TABS_MENU_UNLOAD_DESCRIPTOR,
 	'desktop.tabs.menu.signOut': TABS_MENU_SIGN_OUT_DESCRIPTOR,
+	'desktop.tabs.menu.hideRail': TABS_MENU_HIDE_RAIL_DESCRIPTOR,
+	'desktop.tabs.menu.showRail': TABS_MENU_SHOW_RAIL_DESCRIPTOR,
 	'desktop.tabs.cancel': TABS_CANCEL_DESCRIPTOR,
 	'desktop.tabs.notNow': TABS_NOT_NOW_DESCRIPTOR,
 	'desktop.tabs.cancelSignIn': TABS_CANCEL_SIGN_IN_DESCRIPTOR,

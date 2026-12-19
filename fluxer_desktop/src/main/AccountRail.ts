@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {isolateBidiText} from '@electron/common/BidiIsolation';
+import {getTabsFeaturesSetting} from '@electron/common/DesktopConfig';
 import {createChildLogger} from '@electron/common/Logger';
 import {RAIL_WIDTH, TITLEBAR_HEIGHT} from '@electron/main/AccountViewFrame';
 import {getNativeLocale, t} from '@electron/main/MainI18n';
@@ -24,7 +25,10 @@ export interface AccountRailActions {
 	readonly signOut: (railId: string) => void;
 	readonly move: (railId: string, toIndex: number) => void;
 	readonly canUnload: (railId: string) => boolean;
+	readonly railHidden: () => boolean;
+	readonly toggleRail: () => void;
 	readonly setOverlayWidth: (width: number) => void;
+	readonly uiScale: () => number;
 	readonly theme: () => string;
 	readonly hostWindow: () => Electron.BrowserWindow | null;
 }
@@ -89,6 +93,7 @@ export class AccountRail {
 			entries: this.actions.entries(),
 			theme: railTheme(this.actions.theme()),
 			direction: railDirection(),
+			instanceIcons: getTabsFeaturesSetting().railInstanceIcons === true,
 			labels: {
 				addAccount: t('desktop.tabs.addAccount'),
 				signIn: t('desktop.tabs.signIn'),
@@ -139,8 +144,13 @@ export class AccountRail {
 			menu.popup({window});
 			return;
 		}
+		const scale = this.actions.uiScale();
 		const height = window.getContentBounds().height;
-		menu.popup({window, x: RAIL_WIDTH, y: Math.round(Math.max(0, Math.min(height, anchorY)))});
+		menu.popup({
+			window,
+			x: Math.round(RAIL_WIDTH * scale),
+			y: Math.round(Math.max(0, Math.min(height, anchorY * scale))),
+		});
 	}
 
 	public showAccountsMenu(): void {
@@ -169,9 +179,17 @@ export class AccountRail {
 				),
 			{type: 'separator'},
 			{label: t('desktop.tabs.addAccount'), click: () => this.actions.add()},
+			...(entries.length >= 2
+				? [
+						{
+							label: this.actions.railHidden() ? t('desktop.tabs.menu.showRail') : t('desktop.tabs.menu.hideRail'),
+							click: () => this.actions.toggleRail(),
+						},
+					]
+				: []),
 		];
 		try {
-			this.popup(Menu.buildFromTemplate(template), TITLEBAR_HEIGHT);
+			this.popup(Menu.buildFromTemplate(template), TITLEBAR_HEIGHT * this.actions.uiScale());
 		} catch (error) {
 			log.warn('Failed to show the accounts menu', {error});
 		}
@@ -187,6 +205,8 @@ export class AccountRail {
 				? [
 						{label: t('desktop.tabs.menu.open'), click: () => this.actions.focus(railId)},
 						{label: t('desktop.tabs.cancelSignIn'), click: () => this.actions.signOut(railId)},
+						{type: 'separator'},
+						{label: t('desktop.tabs.menu.hideRail'), click: () => this.actions.toggleRail()},
 					]
 				: [
 						{label: t('desktop.tabs.menu.open'), click: () => this.actions.focus(railId)},
@@ -208,6 +228,8 @@ export class AccountRail {
 							click: () => this.actions.unload(railId),
 						},
 						{label: t('desktop.tabs.menu.signOut'), click: () => this.actions.signOut(railId)},
+						{type: 'separator'},
+						{label: t('desktop.tabs.menu.hideRail'), click: () => this.actions.toggleRail()},
 					];
 		try {
 			this.popup(Menu.buildFromTemplate(template), anchorY);

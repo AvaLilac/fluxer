@@ -7,7 +7,13 @@ import {
 	DESKTOP_APP_URL,
 	DESKTOP_FIRST_CONTENT_PAINTED_CHANNEL,
 } from '@electron/common/Constants';
-import {getPrebootTheme, setPrebootTheme} from '@electron/common/DesktopConfig';
+import {
+	getPrebootTheme,
+	getTabsFeaturesSetting,
+	getTabsRailHiddenSetting,
+	setPrebootTheme,
+	setTabsRailHiddenSetting,
+} from '@electron/common/DesktopConfig';
 import {createChildLogger} from '@electron/common/Logger';
 import type {TrayRuntimeStatePayload} from '@electron/common/Types';
 import {
@@ -16,6 +22,7 @@ import {
 	accountRecordMatchesPlan,
 	deletePartitionDirectories,
 	fetchAvatarDataUrl,
+	fetchInstanceIconDataUrl,
 	findOrphanPartitions,
 	isAccountPartition,
 	newAccountPartition,
@@ -80,6 +87,7 @@ import {
 	type DesktopRailEntryState,
 	type DesktopTabsChannelAck,
 	type DesktopTabsFocusTarget,
+	type DesktopTabsLayout,
 	DesktopTabsNotice,
 	type DesktopTabsSearchAccount,
 	type DesktopTabsVoiceAcquireResult,
@@ -101,7 +109,6 @@ const SHELL_TABS_STATE_KEY = 'state';
 const SHELL_TABS_HANDED_BACK_KEY = 'handedBack';
 const SHELL_TABS_HANDED_BACK_VALUE = '1';
 const SHELL_TABS_STATE_VERSION = 1;
-const MAX_LOADED_VIEWS = 3;
 const DIRECTORY_CAPTURE_INTERVAL_MS = 10 * 60_000;
 const CRASH_WINDOW_MS = 60_000;
 const CRASH_AUTO_RELOAD_LIMIT = 3;
@@ -147,6 +154,7 @@ interface AccountEntry {
 	switchPrompt: boolean;
 	deferredDelivery: ((contents: Electron.WebContents) => void) | null;
 	theme: string | null;
+	uiScale: number;
 	lastRoute: string | null;
 	tabClosable: boolean;
 	trayState: Partial<TrayRuntimeStatePayload>;
@@ -294,6 +302,8 @@ export class AccountViewRegistry implements TabsViewLookup {
 	>();
 	private nextFlushId = 0;
 	private readonly seededPrivateScopes = new Map<string, Promise<void>>();
+	private readonly instanceIcons = new Map<string, string | null>();
+	private readonly instanceIconFetches = new Set<string>();
 	private window: BrowserWindow | null = null;
 	private frame: AccountViewFrame | null = null;
 	private rail: AccountRail | null = null;
@@ -442,7 +452,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 			theme: () => this.theme(),
 			onReloadCrashed: () => this.reloadCrashedActive(),
 			onRailReady: (contents) => this.rail?.attach(contents),
-			onLayout: (railVisible) => this.broadcastLayout(railVisible),
+			onLayout: () => this.broadcastLayout(),
 			backgroundViews: () =>
 				this.entries.flatMap((entry) => (entry.view === null || entry === this.active ? [] : [entry.view])),
 		});
@@ -454,7 +464,10 @@ export class AccountViewRegistry implements TabsViewLookup {
 			signOut: (railId) => void this.requestSignOut(this.entryByViewId(railId)),
 			move: (railId, toIndex) => this.move(railId, toIndex),
 			canUnload: (railId) => this.canUnload(this.entryByViewId(railId)),
+			railHidden: () => this.railHidden(),
+			toggleRail: () => this.toggleRail(),
 			setOverlayWidth: (width) => this.frame?.setRailOverlayWidth(width),
+			uiScale: () => this.frame?.uiScale ?? 1,
 			theme: () => this.theme(),
 			hostWindow: () => this.window,
 		});
@@ -751,15 +764,10 @@ export class AccountViewRegistry implements TabsViewLookup {
 	private warmBackgroundViews(): void {
 		if (this.warmed || this.handingBack || this.window === null) return;
 		this.warmed = true;
-		let room = MAX_LOADED_VIEWS - this.entries.filter((entry) => entry.view !== null).length;
 		const candidates = this.boundEntries()
 			.filter((entry) => entry.phase === 'unloaded' && !entry.signingOut && !entry.removed)
 			.sort((left, right) => right.lastFocusedAt - left.lastFocusedAt);
-		for (const entry of candidates) {
-			if (room <= 0) return;
-			room -= 1;
-			this.loadEntry(entry);
-		}
+		for (const entry of candidates) this.loadEntry(entry);
 	}
 
 	public focusTarget(sender: Electron.WebContents, target: DesktopTabsFocusTarget): void {
@@ -810,6 +818,21 @@ export class AccountViewRegistry implements TabsViewLookup {
 
 	public railVisible(): boolean {
 		return this.frame?.isRailVisible() ?? false;
+	}
+
+	public railHidden(): boolean {
+		return this.entries.length >= 2 && getTabsRailHiddenSetting();
+	}
+
+	public toggleRail(): void {
+		if (this.entries.length < 2 && !getTabsRailHiddenSetting()) return;
+		setTabsRailHiddenSetting(!getTabsRailHiddenSetting());
+		this.syncRail();
+	}
+
+	private syncRail(): void {
+		this.frame?.setRailVisible(this.entries.length >= 2 && !getTabsRailHiddenSetting());
+		this.broadcastLayout();
 	}
 
 	public async voiceAcquire(
@@ -1010,6 +1033,13 @@ export class AccountViewRegistry implements TabsViewLookup {
 		return true;
 	}
 
+	public reportUiScale(contents: Electron.WebContents, scale: number): void {
+		const entry = this.byContentsId.get(contents.id);
+		if (entry === undefined || entry.removed) return;
+		entry.uiScale = scale;
+		if (entry === this.active) this.frame?.setUiScale(entry.uiScale);
+	}
+
 	public reportLastRoute(contents: Electron.WebContents, routePath: string): void {
 		const entry = this.byContentsId.get(contents.id);
 		if (entry !== undefined && entry.kind === 'bound') entry.lastRoute = routePath;
@@ -1180,6 +1210,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 			switchPrompt: false,
 			deferredDelivery: null,
 			theme: null,
+			uiScale: 1,
 			lastRoute: null,
 			tabClosable: false,
 			trayState: {},
@@ -1212,13 +1243,13 @@ export class AccountViewRegistry implements TabsViewLookup {
 		if (entry.phase === 'unloaded' || (entry.phase === 'crashed' && !this.isCrashLooping(entry))) {
 			this.loadEntry(entry);
 		}
-		this.frame.setRailVisible(this.entries.length >= 2);
+		this.syncRail();
+		this.frame.setUiScale(entry.uiScale);
 		this.frame.show(entry.view, entry.phase === 'crashed');
 		if (entry.kind === 'bound') {
 			this.persist();
 			this.syncHandback(false);
 		}
-		this.enforceLoadedLimit();
 		this.applyActiveTheme();
 	}
 
@@ -1274,7 +1305,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 				this.markContentPainted?.();
 				this.warmBackgroundViews();
 			}
-			contents.send(DESKTOP_TABS_CHANNELS.layout, {railVisible: this.railVisible()});
+			contents.send(DESKTOP_TABS_CHANNELS.layout, this.layoutState());
 			const deferred = entry.deferredDelivery;
 			entry.deferredDelivery = null;
 			deferred?.(contents);
@@ -1395,10 +1426,6 @@ export class AccountViewRegistry implements TabsViewLookup {
 		return true;
 	}
 
-	private canAutoUnload(entry: AccountEntry): boolean {
-		return this.canUnload(entry) && this.lease.holderViewId() !== entry.viewId;
-	}
-
 	private async requestUnload(entry: AccountEntry | null): Promise<void> {
 		if (entry === null || !this.canUnload(entry)) return;
 		const holdsCall = this.lease.holderViewId() === entry.viewId;
@@ -1453,19 +1480,6 @@ export class AccountViewRegistry implements TabsViewLookup {
 		this.flushes.set(contentsId, {id, done, finish});
 		contents.send(DESKTOP_TABS_CHANNELS.flush, id);
 		return done;
-	}
-
-	private enforceLoadedLimit(): void {
-		const loaded = this.entries
-			.filter((entry) => entry.kind === 'bound' && entry.view !== null && !entry.unloading)
-			.sort((left, right) => right.lastFocusedAt - left.lastFocusedAt);
-		let excess = loaded.length - MAX_LOADED_VIEWS;
-		for (const entry of [...loaded].reverse()) {
-			if (excess <= 0) return;
-			if (!this.canAutoUnload(entry)) continue;
-			excess -= 1;
-			void this.unload(entry, 'lru');
-		}
 	}
 
 	private async requestSignOut(entry: AccountEntry | null): Promise<void> {
@@ -1539,7 +1553,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 		} else if (next !== null) {
 			this.focusEntry(next);
 		} else {
-			this.frame?.setRailVisible(this.entries.length >= 2);
+			this.syncRail();
 		}
 		recomputeDesktopBadge();
 		this.persist();
@@ -1597,7 +1611,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 			if (next !== null) this.focusEntry(next);
 			else this.addAccount();
 		} else {
-			this.frame?.setRailVisible(this.entries.length >= 2);
+			this.syncRail();
 			this.publishRail();
 		}
 	}
@@ -1790,9 +1804,14 @@ export class AccountViewRegistry implements TabsViewLookup {
 		entry.deferredDelivery = deliver;
 	}
 
-	private broadcastLayout(railVisible: boolean): void {
+	private layoutState(): DesktopTabsLayout {
+		return {railVisible: this.railVisible(), railHidden: this.railHidden()};
+	}
+
+	private broadcastLayout(): void {
+		const layout = this.layoutState();
 		for (const contents of this.loadedContents()) {
-			contents.send(DESKTOP_TABS_CHANNELS.layout, {railVisible});
+			contents.send(DESKTOP_TABS_CHANNELS.layout, layout);
 		}
 	}
 
@@ -1815,6 +1834,31 @@ export class AccountViewRegistry implements TabsViewLookup {
 				entry.avatarDataUrl = dataUrl;
 				this.publishRail();
 			});
+	}
+
+	private refreshInstanceIcons(): void {
+		if (getTabsFeaturesSetting().railInstanceIcons !== true) return;
+		for (const entry of this.boundEntries()) {
+			const instanceKey = accountKeyInstance(entry.accountKey as string);
+			if (instanceKey === null || this.instanceIcons.has(instanceKey) || this.instanceIconFetches.has(instanceKey)) {
+				continue;
+			}
+			this.instanceIconFetches.add(instanceKey);
+			void getDesktopLocalAppProtocol()
+				.resolvePlanForRoute(instanceKey)
+				.then((plan) => (plan?.iconUrl == null ? null : fetchInstanceIconDataUrl(plan.iconUrl)))
+				.catch(() => null)
+				.then((dataUrl) => {
+					this.instanceIconFetches.delete(instanceKey);
+					this.instanceIcons.set(instanceKey, dataUrl);
+					this.publishRail();
+				});
+		}
+	}
+
+	private instanceIconOf(entry: AccountEntry): string | null {
+		const instanceKey = entry.accountKey === null ? null : accountKeyInstance(entry.accountKey);
+		return instanceKey === null ? null : (this.instanceIcons.get(instanceKey) ?? null);
 	}
 
 	private theme(): string {
@@ -1841,6 +1885,7 @@ export class AccountViewRegistry implements TabsViewLookup {
 				selfHosted: label?.selfHosted ?? false,
 				groupKey: this.groupKeyOf(entry),
 				avatarDataUrl: entry.avatarDataUrl,
+				instanceIconDataUrl: this.instanceIconOf(entry),
 				unread: counts.unread,
 				mentions: counts.mentions,
 				voiceSince: this.lease.holderSince(entry.viewId),
@@ -1877,7 +1922,8 @@ export class AccountViewRegistry implements TabsViewLookup {
 		holdAccountEngineShellAccounts(accountKeys);
 	}
 
-	private publishRail(): void {
+	public publishRail(): void {
+		this.refreshInstanceIcons();
 		this.rail?.publish();
 	}
 
