@@ -292,6 +292,28 @@ jobs:
           print("Original retry and Electron build logic preserved.")
           PY
 
+      - name: Retry transient macOS DMG "Resource busy" failures
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path("_ci/tools/ci/src/desktop.rs")
+          if not path.is_file():
+              sys.exit(f"CI helper source not found: {path}")
+
+          source = path.read_text()
+          old = '            Self::Macos | Self::Linux => &[\n                "EOF",\n'
+          new = old + '                "Resource busy",\n                "hdiutil: create failed",\n'
+
+          if source.count(old) != 1:
+              sys.exit("Could not find the expected macOS/Linux transient pattern list. No changes made.")
+
+          path.write_text(source.replace(old, new, 1))
+          print("electron-builder will now retry DMG 'Resource busy' failures on macOS.")
+          PY
+
       - name: Set up Rust toolchain (CI helpers)
         uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc
         with:
@@ -373,6 +395,18 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_electron_main
+
+      - name: Prepare macOS disk image environment
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          # hdiutil "Resource busy" is usually Spotlight or a stale mounted image holding the volume.
+          sudo mdutil -a -i off || true
+          hdiutil info || true
+          for disk in $(hdiutil info | awk '/^\/dev\/disk[0-9]+[[:space:]]/ {print $1}' | sort -u); do
+            hdiutil detach "$disk" -force || true
+          done
+          sudo pkill -f diskimages-helper || true
 
       - name: Build Electron app (unsigned macOS)
         if: matrix.platform == 'macos'
