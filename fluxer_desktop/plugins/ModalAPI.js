@@ -203,6 +203,44 @@
         return moduleMapPromise;
     }
 
+    function loadNativeAsset(file) {
+        if (nativeLoadPromises.has(`asset:${file}`)) return nativeLoadPromises.get(`asset:${file}`);
+
+        const promise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            const assetPath = String(file);
+
+            script.async = true;
+            script.src = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
+            script.onload = () => resolve();
+            script.onerror = () => {
+                script.remove();
+                reject(new Error(`[AviaUI] Failed to load native asset: ${assetPath}`));
+            };
+
+            document.head.appendChild(script);
+        });
+
+        nativeLoadPromises.set(`asset:${file}`, promise);
+        promise.catch(() => nativeLoadPromises.delete(`asset:${file}`));
+        return promise;
+    }
+
+    async function loadModuleChunks(req, entry) {
+        const files = Array.isArray(entry.files)
+            ? entry.files.map(file => typeof file === "string" ? file : file && (file.file || file.path || file.name)).filter(file => typeof file === "string" && /\.js(?:$|\?)/i.test(file))
+            : [];
+
+        if (files.length) {
+            await Promise.all(files.map(loadNativeAsset));
+            return;
+        }
+
+        for (const chunkId of entry.chunkIds || []) {
+            await req.e(chunkId);
+        }
+    }
+
     function resolveModule(req, path) {
         if (!isRspackRequire(req)) {
             throw new Error(`[AviaUI] Invalid Rspack require function while resolving "${path}".`);
@@ -216,9 +254,7 @@
 
             if (!entry || entry.id == null) throw new Error(`[AviaUI] Module not found in module map: ${path}`);
 
-            for (const chunkId of entry.chunkIds || []) {
-                await req.e(chunkId);
-            }
+            await loadModuleChunks(req, entry);
 
             return req(entry.id);
         })();
