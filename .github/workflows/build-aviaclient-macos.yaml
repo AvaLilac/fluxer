@@ -396,17 +396,26 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_electron_main
 
-      - name: Prepare macOS disk image environment
+      - name: Skip electron-builder DMG target (ZIP only)
         if: matrix.platform == 'macos'
         shell: bash
         run: |
-          # hdiutil "Resource busy" is usually Spotlight or a stale mounted image holding the volume.
-          sudo mdutil -a -i off || true
-          hdiutil info || true
-          for disk in $(hdiutil info | awk '/^\/dev\/disk[0-9]+[[:space:]]/ {print $1}' | sort -u); do
-            hdiutil detach "$disk" -force || true
-          done
-          sudo pkill -f diskimages-helper || true
+          # electron-builder's DMG step fails deterministically on the runner ("couldn't unmount disk... Resource busy").
+          # So electron-builder builds only the ZIP; the DMG is built separately with hdiutil below.
+          python3 - "${{ env.WORKDIR }}/fluxer_desktop/electron-builder.config.cjs" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          old = "\t\t\t{\n\t\t\t\ttarget: 'dmg',\n\t\t\t\tarch: macTargetArchs,\n\t\t\t},\n"
+
+          if source.count(old) != 1:
+              sys.exit("Could not find the macOS dmg target block. No changes made.")
+
+          path.write_text(source.replace(old, "", 1))
+          print("macOS build will produce the ZIP only (DMG target removed).")
+          PY
 
       - name: Build Electron app (unsigned macOS)
         if: matrix.platform == 'macos'
@@ -417,6 +426,44 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_app_macos
+
+      - name: Build DMG with hdiutil (macOS)
+        if: matrix.platform == 'macos'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$(find dist-electron -maxdepth 2 -type d -name '*.app' | grep -m1 'mac-universal/' || true)"
+          if [ -z "$app" ]; then
+            app="$(find dist-electron -maxdepth 2 -type d -name '*.app' | head -n1)"
+          fi
+          [ -n "$app" ] || { echo "No .app bundle found in dist-electron"; exit 1; }
+
+          zip="$(ls dist-electron/*.zip | head -n1)"
+          dmg="${zip%.zip}.dmg"
+          volname="$(basename "$app" .app)"
+          echo "App: $app"
+          echo "DMG: $dmg"
+
+          stage="$(mktemp -d)"
+          ditto "$app" "$stage/$(basename "$app")"
+          ln -s /Applications "$stage/Applications"
+          rm -f "$dmg"
+
+          for attempt in 1 2 3 4 5; do
+            if hdiutil create -volname "$volname" -srcfolder "$stage" -fs HFS+ -format UDZO -ov "$dmg"; then
+              break
+            fi
+            if [ "$attempt" = 5 ]; then
+              echo "hdiutil failed after 5 attempts"
+              exit 1
+            fi
+            echo "hdiutil attempt $attempt failed; retrying in 10s"
+            sleep 10
+          done
+
+          rm -rf "$stage"
+          ls -lh dist-electron/*.dmg
 
       - name: Prepare artifacts (Unix)
         run: >-
