@@ -17,7 +17,12 @@ import type {InstanceConfigurationRow} from '@app/api/database/types/InstanceCon
 import {syncChannelThreadsConfig} from '@app/api/experiment/ChannelThreadsGate';
 import {setCachedGuildVisitsConfig} from '@app/api/experiment/GuildVisitsGate';
 import {setCachedSelfAssignableRolesConfig} from '@app/api/experiment/SelfAssignableRolesGate';
-import {setCachedFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
+import {
+	finalFavoritesRow,
+	readStoredFavoritesState,
+	type StoredFavoritesState,
+	setFavoritesBackfillEpoch,
+} from '@app/api/favorites/FavoritesConfig';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
 import {resolveAccountIdentity, setCachedAccountIdentity} from '@app/api/instance/AccountIdentityModeCache';
 import {
@@ -63,6 +68,7 @@ import {enqueueRegistrationApprovalNotice} from '@app/api/instance/RegistrationA
 import {isSetupTokenEnforced} from '@app/api/instance/SetupToken';
 import {
 	normalizeAllowedEmailDomains,
+	normalizePendingApprovalMessage,
 	normalizeRegistrationAllowedEmailDomains,
 } from '@app/api/instance/SsoConfigValidation';
 import {Logger} from '@app/api/Logger';
@@ -153,7 +159,6 @@ import {
 	type DomainMigrationConfig,
 	DomainMigrationConfigSchema,
 } from '@fluxer/schema/src/domains/admin/DomainMigrationSchemas';
-import {type FavoritesConfig, FavoritesConfigSchema} from '@fluxer/schema/src/domains/admin/FavoritesConfigSchemas';
 import {
 	type GatewayRolloutConfig,
 	GatewayRolloutConfigSchema,
@@ -171,6 +176,11 @@ import {
 	type DistributionPricingConfig,
 	DistributionPricingConfigSchema,
 } from '@fluxer/schema/src/domains/admin/InstanceDistributionPricingSchemas';
+import {
+	type PublicStatsConfig,
+	PublicStatsConfigSchema,
+	type PublicStatsConfigUpdateRequest,
+} from '@fluxer/schema/src/domains/admin/PublicStatsSchemas';
 import {
 	type LegacyPushServiceDeliveryWire,
 	type PushRelayConfig,
@@ -221,6 +231,7 @@ const SELF_ASSIGNABLE_ROLES_CONFIG_KEY = 'self_assignable_roles_config';
 const CHANNEL_THREADS_CONFIG_KEY = 'channel_threads_config';
 const FAVORITES_CONFIG_KEY = 'favorites_config';
 const STAGE_CHANNELS_CONFIG_KEY = 'stage_channels_config';
+const PUBLIC_STATS_CONFIG_KEY = 'public_stats_config';
 const EXPERIMENT_DELIVERY_CONFIG_KEY = 'experiment_delivery_config';
 const REGISTRATION_CONFIG_KEY = 'registration_config';
 const REGISTRATION_URLS_KEY = 'registration_urls';
@@ -517,6 +528,7 @@ export interface RegistrationUrlClaim {
 const DEFAULT_REGISTRATION_CONFIG: InstanceRegistrationConfig = {
 	mode: 'open',
 	admin_registration_urls_enabled: true,
+	pending_approval_message: null,
 	allowed_email_domains: [],
 };
 const FETCH_CONFIG_QUERY = InstanceConfiguration.selectCql({
@@ -633,7 +645,7 @@ type StoredConfigSection =
 	| 'guild visits'
 	| 'self-assignable roles'
 	| 'stage channels'
-	| 'favorites'
+	| 'public statistics'
 	| 'channel threads'
 	| 'experiment delivery'
 	| 'instance policy'
@@ -1005,8 +1017,8 @@ function parseStoredStageChannelsConfig(raw: string | null): StageChannelsConfig
 	return parseStoredConfigOrDefault(StageChannelsConfigSchema, raw, 'stage channels');
 }
 
-function parseStoredFavoritesConfig(raw: string | null): FavoritesConfig {
-	return parseStoredConfigOrDefault(FavoritesConfigSchema, raw, 'favorites');
+function parseStoredPublicStatsConfig(raw: string | null): PublicStatsConfig {
+	return parseStoredConfigOrDefault(PublicStatsConfigSchema, raw, 'public statistics');
 }
 
 const StoredChannelThreadsVersionSchema = z.object({config_version: z.number().int().min(0)});
@@ -1492,6 +1504,9 @@ const StoredRegistrationConfigSchema = InstanceRegistrationSchema.extend({
 	admin_registration_urls_enabled: InstanceRegistrationSchema.shape.admin_registration_urls_enabled.default(
 		DEFAULT_REGISTRATION_CONFIG.admin_registration_urls_enabled,
 	),
+	pending_approval_message: InstanceRegistrationSchema.shape.pending_approval_message.default(
+		DEFAULT_REGISTRATION_CONFIG.pending_approval_message,
+	),
 	allowed_email_domains: z.array(z.string()).default(DEFAULT_REGISTRATION_CONFIG.allowed_email_domains),
 });
 
@@ -1967,7 +1982,7 @@ export class InstanceConfigRepository {
 			parseStoredSelfAssignableRolesConfig(snapshot.get(SELF_ASSIGNABLE_ROLES_CONFIG_KEY) ?? null),
 		);
 		setCachedStageChannelsConfig(parseStoredStageChannelsConfig(snapshot.get(STAGE_CHANNELS_CONFIG_KEY) ?? null));
-		setCachedFavoritesConfig(parseStoredFavoritesConfig(snapshot.get(FAVORITES_CONFIG_KEY) ?? null));
+		setFavoritesBackfillEpoch(snapshot.get(FAVORITES_CONFIG_KEY) ?? null);
 		syncChannelThreadsConfig(snapshot.get(CHANNEL_THREADS_CONFIG_KEY) ?? null, parseStoredChannelThreadsConfig);
 		parseStoredExperimentDeliveryConfig(snapshot.get(EXPERIMENT_DELIVERY_CONFIG_KEY) ?? null);
 		parseStoredInstancePolicyConfig(snapshot.get(INSTANCE_POLICY_CONFIG_KEY) ?? null);
@@ -2045,7 +2060,7 @@ export class InstanceConfigRepository {
 		setCachedGuildVisitsConfig(null);
 		setCachedSelfAssignableRolesConfig(null);
 		setCachedStageChannelsConfig(null);
-		setCachedFavoritesConfig(null);
+		setFavoritesBackfillEpoch(null);
 		syncChannelThreadsConfig(null, parseStoredChannelThreadsConfig);
 		const shutdown = this.shutdown();
 		this.configCache = this.createConfigCache(shutdown);
@@ -2629,28 +2644,29 @@ export class InstanceConfigRepository {
 		return config;
 	}
 
-	async getFavoritesConfig(): Promise<FavoritesConfig> {
-		const config = parseStoredFavoritesConfig(await this.getConfig(FAVORITES_CONFIG_KEY));
-		setCachedFavoritesConfig(config);
-		return config;
+	async getPublicStatsConfig(): Promise<PublicStatsConfig> {
+		return parseStoredPublicStatsConfig(await this.getConfig(PUBLIC_STATS_CONFIG_KEY));
 	}
 
-	async refreshFavoritesConfig(): Promise<FavoritesConfig> {
-		const config = parseStoredFavoritesConfig(await this.fetchConfigFromDatabase(FAVORITES_CONFIG_KEY));
-		setCachedFavoritesConfig(config);
-		return config;
-	}
-
-	async updateFavoritesConfig(patch: Partial<FavoritesConfig>): Promise<FavoritesConfig> {
-		const config = await this.updateStoredConfig(FAVORITES_CONFIG_KEY, (raw) =>
+	async updatePublicStatsConfig(patch: PublicStatsConfigUpdateRequest): Promise<PublicStatsConfig> {
+		return this.updateStoredConfig(PUBLIC_STATS_CONFIG_KEY, (raw) =>
 			validateStoredConfig(
-				FavoritesConfigSchema,
-				{...parseStoredFavoritesConfig(raw), ...omitUndefined(patch)},
-				'favorites',
+				PublicStatsConfigSchema,
+				{...parseStoredPublicStatsConfig(raw), ...omitUndefined(patch)},
+				'public statistics',
 			),
 		);
-		setCachedFavoritesConfig(config);
-		return config;
+	}
+
+	async readStoredFavoritesState(): Promise<StoredFavoritesState> {
+		return readStoredFavoritesState(await this.fetchConfigFromDatabase(FAVORITES_CONFIG_KEY));
+	}
+
+	async finalizeFavoritesState(): Promise<void> {
+		const row = await this.updateStoredConfig(FAVORITES_CONFIG_KEY, (raw) =>
+			finalFavoritesRow(readStoredFavoritesState(raw)),
+		);
+		setFavoritesBackfillEpoch(JSON.stringify(row));
 	}
 
 	async ensureAccountsDefaults(): Promise<void> {
@@ -3415,6 +3431,10 @@ export class InstanceConfigRepository {
 				mode: config.mode ?? current.mode,
 				admin_registration_urls_enabled:
 					config.admin_registration_urls_enabled ?? current.admin_registration_urls_enabled,
+				pending_approval_message:
+					config.pending_approval_message === undefined
+						? current.pending_approval_message
+						: normalizePendingApprovalMessage(config.pending_approval_message),
 				allowed_email_domains: config.allowed_email_domains
 					? normalizeRegistrationAllowedEmailDomains(config.allowed_email_domains, 'allowed_email_domains')
 					: current.allowed_email_domains,

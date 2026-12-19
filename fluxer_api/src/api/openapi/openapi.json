@@ -34572,8 +34572,8 @@
 						"$ref": "#/components/schemas/SnowflakeType"
 					},
 					"recipients": {
-						"description": "Array of user IDs for creating a group DM (max 49)",
-						"maxItems": 49,
+						"description": "Array of user IDs for creating a group DM (max 99)",
+						"maxItems": 99,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/SnowflakeType"}
 					}
@@ -34650,7 +34650,7 @@
 					},
 					"recipients": {
 						"description": "The recipients of the DM channel",
-						"maxItems": 49,
+						"maxItems": 99,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/UserPartialResponse"}
 					},
@@ -39364,7 +39364,7 @@
 					},
 					"recipients": {
 						"description": "The recipients of the DM channel",
-						"maxItems": 49,
+						"maxItems": 99,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/UserPartialResponse"}
 					},
@@ -39746,7 +39746,7 @@
 					},
 					"recipients": {
 						"description": "The recipients of the DM channel",
-						"maxItems": 49,
+						"maxItems": 99,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/UserPartialResponse"}
 					},
@@ -42640,9 +42640,13 @@
 					"admin_registration_urls_enabled": {
 						"type": "boolean",
 						"description": "Whether admin-issued registration URLs are accepted"
+					},
+					"pending_approval_message": {
+						"description": "Plain text to show while a new account waits for admin approval, or null for the default notice",
+						"type": ["string", "null"]
 					}
 				},
-				"required": ["mode", "admin_registration_urls_enabled"],
+				"required": ["mode", "admin_registration_urls_enabled", "pending_approval_message"],
 				"additionalProperties": false,
 				"description": "Registration policy for this instance"
 			},
@@ -43958,7 +43962,7 @@
 					"type": {"$ref": "#/components/schemas/ChannelType"},
 					"recipients": {
 						"description": "The recipients of the DM channel",
-						"maxItems": 50,
+						"maxItems": 100,
 						"type": "array",
 						"items": {
 							"type": "object",
@@ -45816,13 +45820,10 @@
 			"FavoritesAssignmentResponse": {
 				"type": "object",
 				"properties": {
-					"enabled": {
-						"type": "boolean",
-						"description": "Whether the client shows Favorites in place of Saved Media and favourite GIFs"
-					},
+					"enabled": {"type": "boolean", "description": "Always true. Favorites is available to every account"},
 					"experiment_enabled": {
 						"default": false,
-						"description": "Whether Favorites is on for the instance. While false, every client shows Saved Media",
+						"description": "Always true. Kept for older clients",
 						"type": "boolean"
 					}
 				},
@@ -50553,11 +50554,9 @@
 					"IP_BAN_LINKED_TO_DECISION",
 					"MAX_APPLICATIONS",
 					"MAX_BADGES",
-					"MAX_BOOKMARKS",
 					"MAX_ACTIVE_THREADS",
 					"MAX_CATEGORY_CHANNELS",
 					"MAX_EMOJIS",
-					"MAX_FAVORITE_MEMES",
 					"MAX_FRIENDS",
 					"MAX_FORUM_TAGS",
 					"MAX_GROUP_DM_RECIPIENTS",
@@ -50790,8 +50789,7 @@
 					"STAGE_UNAVAILABLE",
 					"UNKNOWN_FAVORITE_ITEM",
 					"FAVORITE_ITEM_UNAVAILABLE",
-					"FAVORITE_FILE_MISMATCH",
-					"FAVORITES_UNAVAILABLE"
+					"FAVORITE_FILE_MISMATCH"
 				],
 				"description": "Known error codes returned by API operations",
 				"x-enumDescriptions": [
@@ -50965,11 +50963,9 @@
 					"This network block belongs to an enforcement decision. End the decision to remove it.",
 					"You can't have more than {limit, plural, one {# application} other {# applications}}.",
 					"The limit is {count, plural, one {# badge} other {# badges}}.",
-					"You can't have more than {count, plural, one {# bookmark} other {# bookmarks}}.",
 					"This community is at its active thread limit of {count}.",
 					"You can't have more than {count, plural, one {# category channel} other {# category channels}}.",
 					"You can't have more than {count, plural, one {# emoji} other {# emojis}}.",
-					"You can't have more than {count, plural, one {# saved media item} other {# saved media items}}.",
 					"You can't have more than {count, plural, one {# friend} other {# friends}}.",
 					"This channel is at its tag limit of {count}.",
 					"You can't have more than {count, plural, one {# group DM recipient} other {# group DM recipients}}.",
@@ -51202,8 +51198,7 @@
 					"Stages aren't available right now. Try again in a moment.",
 					"That favorite wasn't found.",
 					"The original of this favorite is no longer available.",
-					"That file isn't the one this favorite had.",
-					"Favorites isn't available yet."
+					"That file isn't the one this favorite had."
 				]
 			}
 		},

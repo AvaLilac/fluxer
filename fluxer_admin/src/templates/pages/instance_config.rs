@@ -41,18 +41,18 @@ mod experiments;
 mod integrations;
 mod media;
 mod policy;
+mod public_stats;
 mod sso;
 
 use self::{
     accounts::{AccountsSectionInput, account_identity_section, accounts_section},
     captcha::captcha_section,
     connections::connection_providers_section,
-    experiments::{
-        domain_migration_section, favorites_section, stage_channels_section, voice_p2p_section,
-    },
+    experiments::{domain_migration_section, stage_channels_section, voice_p2p_section},
     integrations::integrations_config_section,
     media::{HostingMode, media_access_section, media_config_section},
     policy::policy_config_section,
+    public_stats::public_stats_section,
     sso::sso_config_section,
 };
 
@@ -76,6 +76,8 @@ impl ConfigForm<'_> {
 }
 
 pub const REGISTRATION_ALLOWED_EMAIL_DOMAINS_FIELD: &str = "registration_allowed_email_domains";
+pub const REGISTRATION_PENDING_APPROVAL_MESSAGE_FIELD: &str =
+    "registration_pending_approval_message";
 pub const SSO_ALLOWED_DOMAINS_FIELD: &str = "sso_allowed_domains";
 
 fn inherit_select(name: &str, label: &str, override_value: Option<bool>) -> Markup {
@@ -267,6 +269,13 @@ pub fn instance_config_page(
                             ),
                     ))
                 }
+                @if instance_config.self_hosted {
+                    (config_group(
+                        "Public statistics",
+                        "User counts this instance shares with anyone, in the same format as fluxer.com.",
+                        public_stats_section(base, config_form, &instance_config.public_stats),
+                    ))
+                }
                 (config_group(
                     "Push notifications",
                     "Consent for the relay that delivers official mobile app notifications.",
@@ -300,7 +309,6 @@ pub fn instance_config_page(
                         (voice_p2p_section(base, config_form, &instance_config.voice_p2p))
                         (stage_channels_section(base, config_form, &instance_config.stage_channels))
                         (self_assignable_roles_section(base, config_form, &instance_config.self_assignable_roles))
-                        (favorites_section(base, config_form, &instance_config.favorites))
                         (experiment_delivery_section(base, config_form, &instance_config.experiment_delivery))
                         @if let Some(limit_config) = limit_config {
                             (limit_config_section(base, limit_config))

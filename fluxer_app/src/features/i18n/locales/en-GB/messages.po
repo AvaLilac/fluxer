@@ -1251,6 +1251,11 @@ msgstr "{count, plural, =0 {∞ No limit} one {# participant} other {# participa
 msgid "{count, plural, =0 {Matches nothing in the app right now} one {Matches # element in the app right now} other {Matches # elements in the app right now}}"
 msgstr "{count, plural, =0 {Matches nothing in the app right now} one {Matches # element in the app right now} other {Matches # elements in the app right now}}"
 
+#. Shown next to the Links label while typing, with how many web addresses were found in the text.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "{count, plural, =0 {No links found} one {# link} other {# links}}"
+msgstr "{count, plural, =0 {No links found} one {# link} other {# links}}"
+
 #. Number of people listening in a stage channel. Shown under the stage topic, on the stage card at the top of the channel list and in the channel list. In very large stages that you have not opened, the server rounds it, so it can be a round figure like 1,200.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{count, plural, =0 {Nobody is listening yet} one {# listening} other {# listening}}"
@@ -1450,6 +1455,11 @@ msgstr "{count, plural, one {# link preview} other {# link previews}}"
 #: src/features/gift/components/GiftSendModal.tsx
 msgid "{count, plural, one {# link ready} other {# links ready}}"
 msgstr "{count, plural, one {# link ready} other {# links ready}}"
+
+#. Toast after adding several links to Favorites where some of them were favorites already.
+#: src/features/favorites/commands/FavoritesLinkCommands.tsx
+msgid "{count, plural, one {# link was already in your Favorites} other {# links were already in your Favorites}}"
+msgstr "{count, plural, one {# link was already in your Favourites} other {# links were already in your Favourites}}"
 
 #. Status under the forum search box once results are in.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -1656,6 +1666,11 @@ msgstr "{count, plural, one {+# more badge, show all} other {+# more badges, sho
 msgid "{count, plural, one {Added # file to Favorites} other {Added # files to Favorites}}"
 msgstr "{count, plural, one {Added # file to Favourites} other {Added # files to Favourites}}"
 
+#. Toast after several links were added to Favorites.
+#: src/features/favorites/commands/FavoritesLinkCommands.tsx
+msgid "{count, plural, one {Added # link to Favorites} other {Added # links to Favorites}}"
+msgstr "{count, plural, one {Added # link to Favourites} other {Added # links to Favourites}}"
+
 #. Checkout button in the gift purchase dialog when more than one gift is chosen. count is 2 or more and total is the formatted price of all of them.
 #: src/features/premium/components/modals/GiftPlutoniumModal.tsx
 msgid "{count, plural, one {Buy # gift for {total}} other {Buy # gifts for {total}}}"
@@ -1789,6 +1804,11 @@ msgstr "{count, plural, one {The invite was used # time} other {The invite was u
 msgid "{count, plural, one {The original file of # favorite is no longer available. You can restore it from the copy on this computer.} other {The original files of # favorites are no longer available. You can restore them from the copies on this computer.}}"
 msgstr "{count, plural, one {The original file of # favourite is no longer available. You can restore it from the copy on this computer.} other {The original files of # favourites are no longer available. You can restore them from the copies on this computer.}}"
 
+#. Shown above the list of links that failed when the dialog for adding links to Favorites opens again.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "{count, plural, one {This link couldn't be added. Fix it or remove it, then try again.} other {These links couldn't be added. Fix them or remove them, then try again.}}"
+msgstr "{count, plural, one {This link couldn't be added. Fix it or remove it, then try again.} other {These links couldn't be added. Fix them or remove them, then try again.}}"
+
 #. Body text of the emoji upload progress modal. {count} is the number of emojis being uploaded.
 #: src/features/emoji/components/modals/EmojiUploadModal.tsx
 msgid "{count, plural, one {Uploading # emoji. This may take a little while.} other {Uploading # emojis. This may take a little while.}}"
@@ -1810,10 +1830,6 @@ msgstr "{count, plural, one {You're already connected to this voice channel from
 #: src/features/voice/components/alerts/VoiceConnectionConfirmModal.tsx
 msgid "{count, plural, one {You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other {You're already using all # allowed connections for this voice channel. Switch to this device or cancel.}}"
 msgstr "{count, plural, one {You're already using the one allowed connection for this voice channel. Switch to this device or cancel.} other {You're already using all # allowed connections for this voice channel. Switch to this device or cancel.}}"
-
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
-msgid "{count, plural, one {You're at the cap of # saved media item. Remove one to add another.} other {You're at the cap of # saved media items. Remove one to add another.}}"
-msgstr "{count, plural, one {You're at the cap of # saved media item. Remove one to add another.} other {You're at the cap of # saved media items. Remove one to add another.}}"
 
 #: src/features/guild/components/alerts/MaxGuildsModal.tsx
 msgid "{count, plural, one {You're in # community, the most you can join. Leave a community before joining another one.} other {You're in # communities, the most you can join. Leave a community before joining another one.}}"
@@ -1868,6 +1884,11 @@ msgstr "{displayedUnreadDmCount, plural, one {# unread DM} other {# unread DMs}}
 #: src/features/ui/state/Notification.ts
 msgid "{displayName} is now your friend!"
 msgstr "{displayName} is now your friend!"
+
+#. Desktop tabs. Accessible name of an account on the rail. {host} is the instance host such as fluxer.com.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "{displayName} on {host}"
+msgstr ""
 
 #. Toast title announcing an incoming friend request.
 #: src/features/ui/state/Notification.ts
@@ -2081,6 +2102,16 @@ msgstr "{fps} FPS"
 msgid "{frameRate} FPS"
 msgstr "{frameRate} FPS"
 
+#. Empty-state title in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "{gifProviderName} GIFs are hidden"
+msgstr "{gifProviderName} GIFs are hidden"
+
+#. Checkbox menu item in the favorite GIFs view of the gif picker. When on, only favorite GIFs from the GIF provider show. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
+msgid "{gifProviderName} GIFs only"
+msgstr "{gifProviderName} GIFs only"
+
 #. Short label in the app layout channel list content. Preserve {guildName}; it is inserted by code.
 #: src/features/app/components/layout/ChannelListContent.tsx
 msgid "{guildName} channels"
@@ -2175,6 +2206,21 @@ msgstr "{label} file is too large. Choose a file smaller than {maxSizeLabel}."
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/hooks/useGuildImageAssetField.tsx
 msgid "{label} images cannot be animated. Use a static image."
 msgstr "{label} images cannot be animated. Use a static image."
+
+#. Desktop tabs. Accessible name of a tab with unread mentions. {label} is the tab name such as a channel name.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "{label}, {count, plural, one {# mention} other {# mentions}}"
+msgstr ""
+
+#. Desktop tabs. Accessible name of a tab whose channel has your ongoing call. {label} is the tab name, possibly followed by its unread state.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "{label}, in a call"
+msgstr ""
+
+#. Desktop tabs. Accessible name of a tab with unread messages. {label} is the tab name.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "{label}, unread messages"
+msgstr ""
 
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
 msgid "{languageName} flag"
@@ -3029,11 +3075,26 @@ msgstr "{username} followed {name} into this channel. Messages published there w
 msgid "{username} has left the group."
 msgstr "{username} has left the group."
 
+#. Desktop tabs. Body of the leave call dialog. {channel} is the channel name.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "{username} is in a call in {channel}."
+msgstr ""
+
+#. Desktop tabs. Body of the leave call dialog when the call has no channel name. {username} is the account.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "{username} is in a call."
+msgstr ""
+
 #. Plain text of the system message posted when someone goes on stage in a stage channel.
 #: src/features/messaging/utils/SystemMessageUtils.tsx
 #: src/features/voice/components/stage/StageSystemMessage.tsx
 msgid "{username} is now on stage."
 msgstr "{username} is now on stage."
+
+#. Desktop tabs. Second tooltip line on the account rail. {host} is the instance host such as fluxer.com.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "{username} on {host}"
+msgstr ""
 
 #. Option under "Theme to edit" for the current account's own theme. {username} is the account's username and {instanceName} is the instance it is on, like fluxer.app.
 #: src/features/theme_settings/components/ThisAccountSection.tsx
@@ -3923,6 +3984,7 @@ msgstr "Account suspended"
 msgid "Account too new"
 msgstr "Account too new"
 
+#. Desktop tabs. Accessible name of the account rail on the left edge of the window.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Short heading in the keyboard shortcuts cheatsheet for shortcuts that switch between signed-in accounts.
@@ -4086,10 +4148,10 @@ msgstr "Actual size"
 #. Action label for adding the current selection.
 #. Button label in the sticker or favorite media editor that adds the typed tag to the tag list.
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
-#. Submit button in the dialog that adds a link to Favorites.
+#. Submit button in the dialog that adds links to Favorites.
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/expressions/components/modals/TagListField.tsx
-#: src/features/favorites/components/AddFavoriteLinkModal.tsx
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/relationship/components/modals/AddFriendsToGroupModal.tsx
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
@@ -4225,9 +4287,12 @@ msgid "Add action."
 msgstr "Add action."
 
 #. Button on the startup screen shown when the current account's instance is offline or not responding. Restarts the app signed out so the person can sign in to an account on any instance. The current account stays saved.
+#. Desktop tabs. Button and tooltip at the bottom of the account rail that starts signing in to another account.
 #. Last tile in the account switcher grid, and the title of the step it opens, where another saved account is added by signing in or registering.
 #: src/features/app/components/BootstrapErrorScreen.tsx
+#: src/features/app/components/floating/UserAreaPopout.tsx
 #: src/features/auth/components/accounts/account_switcher_modal/AccountSwitcherAuthFlow.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Add an account"
 msgstr "Add an account"
 
@@ -4602,10 +4667,10 @@ msgstr "Add friends"
 msgid "Add friends to group"
 msgstr "Add friends to group"
 
-#. Menu item, button and dialog title for adding a web link to Favorites.
+#. Menu item, button and dialog title for adding web links to Favorites. People can paste one link or many at once.
 #: src/features/favorites/components/FavoritesMessages.ts
-msgid "Add from link"
-msgstr "Add from link"
+msgid "Add from links"
+msgstr "Add from links"
 
 #. Accessible label of the attach button in the new post composer.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -4787,18 +4852,6 @@ msgstr "Add to Favourites"
 msgid "Add to group"
 msgstr "Add to group"
 
-#. Action that adds the selected media to saved media.
-#. Action that adds the selected media to saved media.
-#: src/features/expressions/components/modals/AddFavoriteMemeModal.tsx
-#: src/features/ui/action_menu/items/MediaMenuData.tsx
-msgid "Add to saved media"
-msgstr "Add to saved media"
-
-#. Media context menu action that saves a GIF favorite by URL without uploading it.
-#: src/features/ui/action_menu/items/MediaMenuData.tsx
-msgid "Add to URL-only GIF favorites"
-msgstr "Add to URL-only GIF favourites"
-
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
 msgid "Add translation provider"
@@ -4904,11 +4957,6 @@ msgstr "Added the tag {name}"
 msgid "Added to bookmarks"
 msgstr "Added to bookmarks"
 
-#. Toast confirming a GIF was added to favorites.
-#: src/features/expressions/commands/FavoriteGifCommands.ts
-msgid "Added to favorite GIFs"
-msgstr "Added to favourite GIFs"
-
 #. Toast confirming an item was added to the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Added to favorites"
@@ -4919,10 +4967,15 @@ msgstr "Added to favourites"
 msgid "Added to Favorites"
 msgstr "Added to Favourites"
 
-#. Toast confirming a media was added to saved media (favorite memes).
-#: src/features/expressions/commands/FavoriteMemeCommands.tsx
-msgid "Added to saved media"
-msgstr "Added to saved media"
+#. Progress toast while several links are added to Favorites one after another. Followed by a Cancel action.
+#: src/features/favorites/commands/FavoritesLinkCommands.tsx
+msgid "Adding link {done, number} of {total, number}"
+msgstr "Adding link {done, number} of {total, number}"
+
+#. Read out by screen readers when adding several links to Favorites starts, in place of the changing progress.
+#: src/features/favorites/commands/FavoritesLinkCommands.tsx
+msgid "Adding links to Favorites"
+msgstr "Adding links to Favourites"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -5066,11 +5119,9 @@ msgstr "Alignment controls are only available on wider screens"
 #. Column header in the notification overrides table. Short label for the All messages option. Standalone word; refers to "all messages".
 #. Date-range filter option meaning no time window is applied. Used on the community members page.
 #. Label for all categories in the Explore tabs and search filters.
-#. Short label in the channel and chat memes picker header. Keep it concise.
 #. Tab label in the DM friends view showing all friends.
 #: src/features/channel/components/direct_message/DMFriendsView.tsx
 #: src/features/channel/components/guild_members_page/GuildMembersPageDescriptors.ts
-#: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
 #: src/features/discovery/utils/DiscoveryCategoryLabels.ts
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 msgid "All"
@@ -5194,6 +5245,11 @@ msgstr "All types"
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
 msgid "All users"
 msgstr "All users"
+
+#. Empty-state text in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "All your favorites are {gifProviderName} GIFs."
+msgstr "All your favourites are {gifProviderName} GIFs."
 
 #. Button label that makes macOS ask the user for a permission.
 #. Short label in the settings dialog permission components.
@@ -5530,9 +5586,7 @@ msgctxt "alt text badge"
 msgid "ALT"
 msgstr "ALT"
 
-#. Form field label for the accessibility description of an image or video.
 #. Label of the field that describes a favorite for people using screen readers.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Alt text"
 msgstr "Alt text"
@@ -5543,11 +5597,6 @@ msgstr "Alt text"
 #: src/features/messaging/components/modals/EditAltTextModal.tsx
 msgid "Alt text description"
 msgstr "Alt text description"
-
-#. Form validation error for an alt text that is too long.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
-msgid "Alt text must be 500 characters or fewer"
-msgstr "Alt text must be 500 characters or fewer"
 
 #. Accessible label in the edit alt text modal. Keep it concise.
 #: src/features/messaging/components/modals/EditAltTextModal.tsx
@@ -5833,11 +5882,6 @@ msgstr "Animation behaviour"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Animation favorites"
-msgstr "Animation favourites"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Animation picker"
 msgstr "Animation picker"
 
@@ -5845,11 +5889,6 @@ msgstr "Animation picker"
 #: src/features/user/components/settings_utils/search_index/AccessibilityIndex.ts
 msgid "Animation playback"
 msgstr "Animation playback"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Animation saving"
-msgstr "Animation saving"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -5930,8 +5969,8 @@ msgstr "Anonymous poll. Moderators will see how you voted when the poll ends, ot
 
 #. Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts.
 #: src/features/messaging/components/poll/PollPrivacyLine.tsx
-msgid "Anonymous poll. Other members and moderators can't see how you vote."
-msgstr "Anonymous poll. Other members and moderators can't see how you vote."
+msgid "Anonymous poll. Nobody else can see how you vote."
+msgstr "Anonymous poll. Nobody else can see how you vote."
 
 #. Line on a poll, and in the poll composer, for an anonymous poll in a group direct message. The other people in the group, the author of the poll included, only see the counts.
 #: src/features/messaging/components/poll/PollPrivacyLine.tsx
@@ -6064,7 +6103,7 @@ msgstr "App audio isn't available right now on Windows."
 #. Settings section label for choosing the font used for text across the app. Also used as a search synonym in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "App font"
-msgstr ""
+msgstr "App font"
 
 #. Label for the icon branding image in the setup wizard.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
@@ -7015,8 +7054,10 @@ msgstr "Away"
 
 #. Accessible label of the back button on the Plutonium page in the mobile layout.
 #. Button in the Operator Pass checkout dialog that goes back to the previous step.
+#. Desktop tabs. Button that goes back in the history of the current tab.
 #: src/features/auth/flow/IpAuthorizationScreen.tsx
 #: src/features/connection/components/modals/AddConnectionModal.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildJoinForm.tsx
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
@@ -7508,6 +7549,11 @@ msgctxt "report-flow-blocked-button"
 msgid "Blocked"
 msgstr "Blocked"
 
+#. Reason under a link that could not be added to Favorites because the safety systems flagged it.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "Blocked by our safety systems."
+msgstr "Blocked by our safety systems."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
 msgid "Blocked messages"
@@ -7574,13 +7620,8 @@ msgstr "Bookmark"
 msgid "Bookmark message"
 msgstr "Bookmark message"
 
-#. Description text in the saved messages content popout.
 #. Description text in the saved messages page.
-#. Description text in the saved messages page.
-#: src/features/channel/components/modals/BookmarksBottomSheet.tsx
 #: src/features/favorites/components/BookmarkMessages.ts
-#: src/features/messaging/components/pages/SavedMessagesPage.tsx
-#: src/features/messaging/components/popouts/SavedMessagesContent.tsx
 msgid "Bookmark messages to save them for later."
 msgstr "Bookmark messages to save them for later."
 
@@ -7589,10 +7630,12 @@ msgstr "Bookmark messages to save them for later."
 msgid "Bookmarked."
 msgstr "Bookmarked."
 
+#. Desktop tabs. Label of a tab showing saved messages.
 #. Short label in the bookmarks bottom sheet. Keep it concise.
 #. Short label in the saved messages page. Keep it concise.
 #. Tab label in the inbox popout listing the user bookmarks.
 #: src/features/channel/components/modals/BookmarksBottomSheet.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/messaging/components/pages/SavedMessagesPage.tsx
 #: src/features/messaging/components/popouts/InboxPopout.tsx
 msgid "Bookmarks"
@@ -8224,6 +8267,7 @@ msgstr "Can't upload files here"
 #. Button that closes the device logout confirmation without changes.
 #. Button that closes the regenerate backup codes confirmation without changes.
 #. Button that closes the reset app data confirmation without changing anything.
+#. Desktop tabs. Button that closes a dialog without doing anything.
 #. Generic secondary-button label that dismisses a modal/sheet/form without saving.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/auth/components/modals/AccountDeleteModal.tsx
@@ -8243,9 +8287,7 @@ msgstr "Can't upload files here"
 #: src/features/connection/components/modals/AddConnectionModal.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
-#: src/features/expressions/components/modals/AddFavoriteMemeModal.tsx
 #: src/features/expressions/components/modals/AddGuildStickerModal.tsx
-#: src/features/expressions/components/modals/EditFavoriteMemeModal.tsx
 #: src/features/expressions/components/modals/EditGuildStickerModal.tsx
 #: src/features/guild/components/modals/TransferOwnershipModal.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -8261,6 +8303,7 @@ msgstr "Can't upload files here"
 #: src/features/moderation/components/modals/RemoveTimeoutModal.tsx
 #: src/features/moderation/components/modals/TimeoutMemberModal.tsx
 #: src/features/platform/crash_reports/ResetAppDataDialog.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
 #: src/features/user/components/modals/BouncedEmailChangeModal.tsx
 #: src/features/user/components/modals/EmailChangeModal.tsx
@@ -8290,11 +8333,6 @@ msgstr "Cancel friend request"
 msgid "Cancel if you want to choose a different username instead."
 msgstr "Cancel if you want to choose a different username instead."
 
-#. Danger button in the favorite GIF import modal. Stops the active import.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Cancel import"
-msgstr "Cancel import"
-
 #. Action for stage moderators that takes back an open ask to go on stage, so the person keeps listening.
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "Cancel invite"
@@ -8319,6 +8357,13 @@ msgstr "Cancel request"
 #: src/features/app/components/dialogs/components/plutonium/SubscriptionActions.tsx
 msgid "Cancel scheduled switch"
 msgstr "Cancel scheduled switch"
+
+#. Desktop tabs. Button in the window title bar while adding another account. Closes the sign-in screen and goes back to the account that was open before.
+#. Desktop tabs. Menu item on the account being signed in that stops the sign-in and removes it from the rail.
+#: src/features/desktop_tabs/components/PendingSignInCancel.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Cancel sign-in"
+msgstr ""
 
 #. Billing button that starts subscription cancellation.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -9563,11 +9608,6 @@ msgid "Choose how messages are displayed in chat channels."
 msgstr "Choose how messages are displayed in chat channels."
 
 #. Settings search entry description. One-line summary of what the settings search entry controls.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Choose how starred GIF favorites are stored"
-msgstr "Choose how starred GIF favourites are stored"
-
-#. Settings search entry description. One-line summary of what the settings search entry controls.
 #: src/features/user/components/settings_utils/search_index/LanguageIndex.ts
 msgid "Choose how times are displayed throughout the app"
 msgstr "Choose how times are displayed throughout the app"
@@ -10142,6 +10182,27 @@ msgstr "Close media viewer"
 msgid "Close modal"
 msgstr "Close modal"
 
+#. Desktop tabs. Tab menu item that closes every other tab except pinned tabs.
+#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+msgid "Close other tabs"
+msgstr ""
+
+#. Desktop tabs. Button on a tab that closes it.
+#. Desktop tabs. Tab menu item that closes the tab.
+#. Keyboard shortcut label for desktop tabs. Closes the current tab.
+#. macOS File menu item in desktop tabs mode. Closes the current tab.
+#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/input/state/InputKeybind.ts
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Close tab"
+msgstr ""
+
+#. Desktop tabs. Tab menu item that closes the tabs after this one except pinned tabs.
+#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+msgid "Close tabs to the right"
+msgstr ""
+
 #. Body of the close confirmation alert for a group DM. Reassures that the DM can be reopened.
 #: src/features/channel/components/direct_message/useDMListItemHandlers.tsx
 msgid "Close this group DM? You can reopen it anytime."
@@ -10163,8 +10224,11 @@ msgid "Close to tray"
 msgstr "Close to tray"
 
 #. Button label in a popped-out voice window titlebar that closes the popped-out window.
+#. Desktop tabs. Window button above an account that crashed.
 #. Short label in the app layout native titlebar.
+#. macOS File menu item in desktop tabs mode. Closes the window.
 #: src/features/app/components/layout/NativeWindowControls.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/ui/popout_window/PopoutTitlebar.tsx
 msgid "Close window"
 msgstr "Close window"
@@ -10183,6 +10247,11 @@ msgstr "Close your DM with {username}? You can reopen it any time."
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "Closed"
 msgstr "Closed"
+
+#. Tooltip on the closed text of a poll. {dateTime} is the full date and time the poll closed, for example Friday, 18 December 2026 17:53:00.
+#: src/features/channel/components/Poll.tsx
+msgid "Closed {dateTime}"
+msgstr "Closed {dateTime}"
 
 #. Summary chip on the confirm step indicating only previously-closed 1:1 DMs are included.
 #: src/features/user/components/modals/tabs/privacy_safety_tab/data_request_modal/DataRequestModal.tsx
@@ -10203,6 +10272,11 @@ msgstr "Closed private"
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogThreadPresentation.ts
 msgid "Closed the thread"
 msgstr "Closed the thread"
+
+#. Tooltip on the time left of an open poll. {dateTime} is the full end date and time, for example Friday, 18 December 2026 17:53:00.
+#: src/features/channel/components/Poll.tsx
+msgid "Closes {dateTime}"
+msgstr "Closes {dateTime}"
 
 #. Label of a text field in the checkout dialogs, shown only to buyers in Brazil after they tick "I'm buying for a business". CNPJ is the Brazilian company registration number, keep the abbreviation CNPJ as is in every language.
 #: src/features/premium/components/BusinessPurchaseField.tsx
@@ -12403,6 +12477,11 @@ msgstr "Couldn't load the report form."
 msgid "Couldn't load the template automatically. Open the link below in your browser, then copy the entire JSON response and paste it into the box."
 msgstr "Couldn't load the template automatically. Open the link below in your browser, then copy the entire JSON response and paste it into the box."
 
+#. Shown in the inbox under another signed-in account when its recent mentions could not be loaded.
+#: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
+msgid "Couldn't load this account's mentions."
+msgstr "Couldn't load this account's mentions."
+
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "Couldn't load this application"
 msgstr "Couldn't load this application"
@@ -14028,7 +14107,6 @@ msgstr "Defaults to off on mobile to preserve battery life and reduce data usage
 #. Button or menu action label in the channel and chat embed audio. Keep it concise. Keep the tone plain and specific.
 #. Button or menu action label in the channel and chat media container. Keep it concise. Keep the tone plain and specific.
 #. Button or menu action label in the messaging commands. Keep it concise. Keep the tone plain and specific.
-#. Confirm button label on the destructive delete-saved-media alert.
 #. Danger button label that confirms deleting a custom emoji.
 #. Destructive action label. Surface varies, see surrounding code for the specific object being deleted.
 #. Native Edit menu item that deletes the current selection. Imperative verb.
@@ -14036,7 +14114,6 @@ msgstr "Defaults to off on mobile to preserve battery life and reduce data usage
 #. Tooltip for the custom emoji delete button.
 #: src/features/channel/components/embeds/media/EmbedAudio.tsx
 #: src/features/channel/components/embeds/media/MediaContainer.tsx
-#: src/features/channel/components/pickers/memes/DeleteMemeConfirmation.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 #: src/features/emoji/components/stickers/StickerGridItem.tsx
 #: src/features/messaging/commands/MessageCommands.tsx
@@ -14057,11 +14134,6 @@ msgstr "Delete"
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 msgid "Delete :{emojiName}:? Can't be undone."
 msgstr "Delete :{emojiName}:? Can't be undone."
-
-#. Body of the destructive delete confirmation alert in the saved media picker. memeName is the user-chosen name. Keep quotation marks.
-#: src/features/channel/components/pickers/memes/DeleteMemeConfirmation.tsx
-msgid "Delete \"{memeName}\"? Can't be undone."
-msgstr "Delete \"{memeName}\"? Can't be undone."
 
 #. Confirm dialog body before deleting a sticker.
 #: src/features/emoji/components/stickers/StickerGridItem.tsx
@@ -14168,11 +14240,6 @@ msgstr "Delete invite"
 msgid "Delete keybind"
 msgstr "Delete keybind"
 
-#. Accessible label for the delete button on a saved media tile in the picker.
-#: src/features/channel/components/pickers/memes/MemeGridItem.tsx
-msgid "Delete media"
-msgstr "Delete media"
-
 #. Destructive action label for deleting a message.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Delete message"
@@ -14238,13 +14305,6 @@ msgstr "Delete redirect URI"
 #: src/features/ui/action_menu/RoleContextMenu.tsx
 msgid "Delete role"
 msgstr "Delete role"
-
-#. Accessible label and tooltip for the delete button on a saved media tile in the mobile memes picker.
-#. Title of the destructive delete confirmation alert in the saved media (memes) picker.
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/DeleteMemeConfirmation.tsx
-msgid "Delete saved media"
-msgstr "Delete saved media"
 
 #. Accessible label of the button that removes a section in the self-assignable role editor. {sectionNumber} is the 1-based position of the section.
 #: src/features/guild/components/self_assignable_roles/SelfAssignableRoleSectionsEditor.tsx
@@ -14442,11 +14502,6 @@ msgstr "Deny"
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Describe it for people using screen readers"
 msgstr "Describe it for people using screen readers"
-
-#. Form helper text for the media alt text input.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
-msgid "Describe the media"
-msgstr "Describe the media"
 
 #. Form helper text for the sticker description input.
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
@@ -15732,6 +15787,11 @@ msgstr "Drop files to add them to Favourites"
 msgid "Drop item"
 msgstr "Drop item"
 
+#. Shown over Favorites while someone drags links or text with links in it over it.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Drop links to add them to Favorites"
+msgstr "Drop links to add them to Favourites"
+
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Drop to upload background"
 msgstr "Drop to upload background"
@@ -15981,11 +16041,6 @@ msgstr "Edit keybind"
 msgid "Edit label"
 msgstr "Edit label"
 
-#. Tooltip on the edit button on a saved media tile in the picker.
-#: src/features/channel/components/pickers/memes/MemeGridItem.tsx
-msgid "Edit media"
-msgstr "Edit media"
-
 #. Generic action label that opens the message edit composer.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -16035,20 +16090,6 @@ msgstr "Edit published message?"
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
 msgid "Edit reverse image search engine"
 msgstr "Edit reverse image search engine"
-
-#. Accessible label for the edit button on a saved media tile in the picker.
-#. Action that opens the editor for a saved media (favorite meme) entry.
-#. Button or menu action label in the channel and chat mobile memes picker. Keep it concise.
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/MemeGridItem.tsx
-#: src/features/expressions/components/modals/EditFavoriteMemeModal.tsx
-msgid "Edit saved media"
-msgstr "Edit saved media"
-
-#. Accessible label for the edit saved media form.
-#: src/features/expressions/components/modals/EditFavoriteMemeModal.tsx
-msgid "Edit saved media form"
-msgstr "Edit saved media form"
 
 #. Button or menu action label in the add custom search engine modal. Keep it concise.
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
@@ -16813,8 +16854,8 @@ msgstr "Enter a code in the format ABCD-1234."
 msgid "Enter a community name between 1 and 100 characters."
 msgstr "Enter a community name between 1 and 100 characters."
 
-#. Error under the link field when the text is not a web address.
-#: src/features/favorites/components/AddFavoriteLinkModal.tsx
+#. Error under the links field when the text has no web address.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
 msgid "Enter a link that starts with http:// or https://."
 msgstr "Enter a link that starts with http:// or https://."
 
@@ -17510,11 +17551,13 @@ msgstr "Explain the problem to send the report."
 msgid "Explicit content filter setting"
 msgstr "Explicit content filter setting"
 
+#. Desktop tabs. Label of a tab showing the Explore page where people find communities.
 #. Join source label on the community members page. Shown when the member found the community in Explore.
 #. Name of the Explore page, shown in an inline chat link that opens it.
 #. Short label in the Explore page header.
 #: src/features/app/components/layout/DiscoveryGuildHeader.tsx
 #: src/features/channel/components/guild_members_page/MemberTableRow.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/navigation/utils/AppPageLinks.ts
 msgid "Explore"
 msgstr "Explore"
@@ -17584,11 +17627,6 @@ msgstr "Export every message you have ever sent, plus all of your account settin
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Export favorites"
 msgstr "Export favourites"
-
-#. Short label in the channel and chat gif picker header. Downloads favorite GIF URLs as a text file.
-#: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
-msgid "Export GIF URLs"
-msgstr "Export GIF URLs"
 
 #. Row title and button in Settings > Themes that saves every theme and asset to one file, also used as its settings search entry.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -17985,15 +18023,10 @@ msgstr "Failed to upload emojis. Try again."
 msgid "Favicon"
 msgstr "Favicon"
 
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Favorite animation"
-msgstr "Favourite animation"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Favorite animations"
-msgstr "Favourite animations"
+#. Short label in the gif picker header when the favorite GIFs view shows only GIFs from the GIF provider. Keep it concise. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
+msgid "Favorite {gifProviderName} GIFs"
+msgstr "Favourite {gifProviderName} GIFs"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
@@ -18021,10 +18054,10 @@ msgstr "Favourite channels"
 msgid "Favorite DM"
 msgstr "Favourite DM"
 
-#. Emoji context menu action that adds the emoji to favorites.
-#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Favorite emoji"
-msgstr "Favourite emoji"
+#. Tooltip and label of the menu button in the favorite GIFs view of the gif picker.
+#: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
+msgid "Favorite GIF options"
+msgstr "Favourite GIF options"
 
 #. Short label in the channel and chat gif picker header. Keep it concise.
 #: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
@@ -18038,20 +18071,10 @@ msgstr "Favourite GIFs"
 msgid "Favorite group DM"
 msgstr "Favourite group DM"
 
-#. Sticker context menu action that adds the sticker to favorites.
-#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Favorite sticker"
-msgstr "Favourite sticker"
-
-#. Short label in the use virtual rows hook. Keep it concise.
-#. Short label in the use virtual rows hook. Keep it concise.
-#: src/features/channel/components/emoji_picker/hooks/useVirtualRows.ts
-#: src/features/channel/components/sticker_picker/hooks/useVirtualRows.ts
-msgid "Favorited"
-msgstr "Favourited"
-
+#. Desktop tabs. Label of a tab showing favorites.
 #. Name of Favorites, the collection of images, GIFs, videos, stickers and links someone keeps. Used as a tab, a heading and a settings tab.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Favorites"
@@ -18457,6 +18480,11 @@ msgstr "Fluxer couldn't connect to {instanceName} to check whether your browser 
 msgid "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 msgstr "Fluxer couldn't find a security key on this computer. Connect your security key and try again, or open Fluxer in your web browser and use your passkey there."
 
+#. Reason under a link that could not be added to Favorites because the media behind it could not be loaded.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "Fluxer couldn't open this link."
+msgstr "Fluxer couldn't open this link."
+
 #. Instance selector error shown when the instance certificate failed verification and no details about it are available. Domain is interpolated.
 #: src/features/auth/flow/instance_selector/InstanceDiscoveryFailure.ts
 msgid "Fluxer couldn't verify the certificate for {domain}. Check the address and try again."
@@ -18476,6 +18504,30 @@ msgstr "Fluxer isn't allowed to write to this folder. Choose another folder or c
 #: src/features/premium/utils/PremiumMessageDescriptors.ts
 msgid "Fluxer Labs"
 msgstr "Fluxer Labs"
+
+#. Body of the restart dialog when turning desktop tabs off.
+#. Desktop tabs. Body of the dialog shown before turning tabs off.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Fluxer needs to restart to turn tabs off."
+msgstr ""
+
+#. Body of the restart dialog when turning desktop tabs off while a call is active.
+#. Desktop tabs. Body of the dialog shown before turning tabs off while a call is active.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Fluxer needs to restart to turn tabs off. Your call will end."
+msgstr ""
+
+#. Body of the restart dialog when turning desktop tabs on.
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Fluxer needs to restart to turn tabs on."
+msgstr ""
+
+#. Body of the restart dialog when turning desktop tabs on while a call is active.
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Fluxer needs to restart to turn tabs on. Your call will end."
+msgstr ""
 
 #. Description of the switch that keeps copies of favorites on this computer.
 #: src/features/favorites/components/FavoritesSettings.tsx
@@ -18881,10 +18933,12 @@ msgstr "Forms"
 msgid "Forum"
 msgstr "Forum"
 
+#. Desktop tabs. Button that goes forward in the history of the current tab.
 #. Message context menu item that opens the forward-to-channel picker.
 #. Tooltip on the forward button in the inline message hover action bar.
 #: src/features/channel/components/MessageActionBar.tsx
 #: src/features/channel/components/MessageActionMenu.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 msgid "Forward"
 msgstr "Forward"
 
@@ -19046,12 +19100,14 @@ msgstr "Friend's username"
 msgid "Friendly bot"
 msgstr "Friendly bot"
 
+#. Desktop tabs. Label of a tab showing the friends list.
 #. Quick switcher tab label that lists friends.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Sidebar home button tooltip when the instance turns direct messages off but keeps friends.
 #: src/features/app/components/layout/sidebar_nav/FluxerButton.tsx
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/search/utils/QuickSwitcherModalUtils.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Friends"
@@ -19481,11 +19537,6 @@ msgstr "GIF search"
 msgid "GIF search and YouTube previews"
 msgstr "GIF search and YouTube previews"
 
-#. Short label in the channel and chat import favorite gifs modal. Keep it concise.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "GIF URLs"
-msgstr "GIF URLs"
-
 #. Filter that shows only GIF favorites.
 #. Generic tab / section / category label for animated GIFs.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -19894,6 +19945,11 @@ msgstr "Go to sign-in"
 #: src/features/input/state/input_keybind/shared.ts
 msgid "Go to sixth community"
 msgstr "Go to sixth community"
+
+#. Keyboard shortcut label for desktop tabs. {number} is the tab position from 1 to 9.
+#: src/features/input/state/InputKeybind.ts
+msgid "Go to tab {number}"
+msgstr ""
 
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
@@ -21180,8 +21236,6 @@ msgstr "Image upload"
 
 #. Filter that shows only image favorites.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#. Short label in the channel and chat memes picker header. Keep it concise.
-#: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Images"
@@ -21206,9 +21260,7 @@ msgstr "Images and videos in 18+ channels start blurred, and you can click or ta
 msgid "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
 msgstr "Images pasted from your clipboard are sent as attachments, and you don't have permission to attach files in this channel."
 
-#. Primary button in the favorite GIF import modal. Starts importing pasted GIF URLs.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Import"
 msgstr "Import"
@@ -21233,27 +21285,12 @@ msgstr "Import cancelled"
 msgid "Import cancelled."
 msgstr "Import cancelled."
 
-#. Completion text in the favorite GIF import modal. importedCount is the number added; skippedCount is the number skipped.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Import complete. Added {importedCount, plural, one {# GIF} other {# GIFs}}, skipped {skippedCount, number} (duplicates or over the limit)."
-msgstr "Import complete. Added {importedCount, plural, one {# GIF} other {# GIFs}}, skipped {skippedCount, number} (duplicates or over the limit)."
-
-#. Completion text in the favorite GIF import modal. importedCount is the number added.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Import complete. Added {importedCount, plural, one {# GIF} other {# GIFs}}."
-msgstr "Import complete. Added {importedCount, plural, one {# GIF} other {# GIFs}}."
-
 #. Title of the native file picker that imports CSS theme files on the desktop app. Imported files stay linked and update live when saved.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/theme_settings/components/QuickCssFiles.tsx
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Import CSS"
 msgstr "Import CSS"
-
-#. Short label in the channel and chat import favorite gifs modal. Keep it concise.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Import favorite GIFs"
-msgstr "Import favourite GIFs"
 
 #. Button in the empty Favorites tab and in Favorites settings that adds favorites from an exported .zip file.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -21266,20 +21303,10 @@ msgstr "Import favourites"
 msgid "Import folder"
 msgstr "Import folder"
 
-#. Short label in the channel and chat gif picker header. Keep it concise.
-#: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
-msgid "Import GIFs"
-msgstr "Import GIFs"
-
 #. Row title and button in Settings > Themes that adds themes and assets from a library file, also used as its settings search entry.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
 msgid "Import library"
 msgstr "Import library"
-
-#. Button in the favorite GIF import modal after a completed import.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Import more"
-msgstr "Import more"
 
 #. Accessible label for the import-template form element. Used by assistive tech only.
 #: src/features/guild/components/modals/add_guild_modal/shared.ts
@@ -21324,11 +21351,6 @@ msgstr "Imported {length, plural, one {# theme file} other {# theme files}}."
 msgid "Imported {themes, plural, one {# theme} other {# themes}} and {assets, plural, one {# asset} other {# assets}}."
 msgstr "Imported {themes, plural, one {# theme} other {# themes}} and {assets, plural, one {# asset} other {# assets}}."
 
-#. Progress text in the favorite GIF import modal. processedCount is completed URLs, totalCount is queued URLs, importedCount is successfully added GIFs.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Importing… {processedCount, number} / {totalCount, number} processed, {importedCount, number} added."
-msgstr "Importing… {processedCount, number} / {totalCount, number} processed, {importedCount, number} added."
-
 #. Filter category label in the mobile channel search sheet for the in: channel filter.
 #: src/features/channel/components/bottomsheets/ChannelSearchBottomSheet.tsx
 msgid "In"
@@ -21342,9 +21364,16 @@ msgstr "In \"Operating system\" mode, dictionaries listed above are advisory. {P
 msgid "In a browser, push-to-talk only works while the {PRODUCT_NAME} tab is focused. Install the desktop app for system-wide push-to-talk."
 msgstr "In a browser, push-to-talk only works while the {PRODUCT_NAME} tab is focused. Install the desktop app for system-wide push-to-talk."
 
+#. Desktop tabs. Part of the accessible name of an account on the rail that is in a call.
 #: src/features/app/components/floating/UserAreaPopout.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "In a call"
 msgstr "In a call"
+
+#. Desktop tabs. Third tooltip line on the account rail. {duration} is a timer such as 4:05 or 1:02:30.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "In a call for {duration}"
+msgstr ""
 
 #. Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
 #: src/features/messaging/components/poll/PollPrivacyLine.tsx
@@ -22455,8 +22484,6 @@ msgid "Jump to first unread message"
 msgstr "Jump to first unread message"
 
 #. Menu item that opens the message a favorite came from.
-#. Short label in the bookmarks bottom sheet. Keep it concise.
-#: src/features/channel/components/modals/BookmarksBottomSheet.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Jump to message"
 msgstr "Jump to message"
@@ -22843,6 +22870,7 @@ msgstr "Latency graph"
 
 #. Button label that dismisses the update modal without taking action.
 #. Button that closes the restart prompt without restarting.
+#. Desktop tabs. Button that postpones the update so the call continues.
 #. Native desktop dialog button that closes an update dialog without updating.
 #. Short label in the desktop settings tab. Keep it concise.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -22938,7 +22966,9 @@ msgstr "Leave {threadName}? It's private, so you can only come back if someone a
 msgid "Leave blank for a random username"
 msgstr "Leave blank for a random username"
 
+#. Desktop tabs. Confirm button that ends the call and continues.
 #. Destructive button in the mobile direct-call lobby bottom sheet. Disconnects from the call.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/voice/utils/VoiceSharedMessageDescriptors.ts
 msgid "Leave call"
 msgstr "Leave call"
@@ -22967,6 +22997,11 @@ msgstr "Leave private thread"
 #: src/features/guild/hooks/useLeaveGroup.tsx
 msgid "Leave silently"
 msgstr "Leave silently"
+
+#. Desktop tabs. Title of the dialog shown before unloading or signing out of the account that is in a call.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Leave the call?"
+msgstr ""
 
 #. Button for a stage speaker that moves them back to the audience and turns off their camera and screen share. They stay connected and keep listening.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -23259,12 +23294,10 @@ msgstr "link"
 #. Channel type option in the create channel modal.
 #. Column heading in the downloaded spreadsheet of gift links. The gift link.
 #. Fallback name of a new favorite link.
-#. Form field label for the address of a link to add to Favorites.
 #. Label for the has:link option in the mobile content-type filter sheet.
 #. Type of a favorite, shown in its details line.
 #: src/features/channel/utils/ChannelCreateModalUtils.ts
 #: src/features/channel/utils/ChannelUtils.tsx
-#: src/features/favorites/components/AddFavoriteLinkModal.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/favorites/utils/FavoriteAutofill.ts
 #: src/features/gift/utils/GiftLinkExport.ts
@@ -23440,11 +23473,18 @@ msgid "Linked to a file"
 msgstr "Linked to a file"
 
 #. Filter that shows only link favorites.
+#. Form field label for the web addresses to add to Favorites. People can paste one link or many.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Links"
 msgstr "Links"
+
+#. Accessible label of the list of links that failed to be added to Favorites.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "Links that couldn't be added"
+msgstr "Links that couldn't be added"
 
 #. User settings tab label shown on Linux desktop builds.
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
@@ -24199,8 +24239,10 @@ msgstr "Max size: {BACKGROUND_MEDIA_MAX_SIZE_LABEL}."
 msgid "Max visible count"
 msgstr "Max visible count"
 
+#. Desktop tabs. Window button above an account that crashed.
 #. Short label in the app layout native titlebar.
 #: src/features/app/components/layout/NativeWindowControls.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Maximize window"
 msgstr "Maximise window"
 
@@ -24223,8 +24265,6 @@ msgstr "May cause compatibility issues for viewers. We're working on improving t
 msgid "May include call audio from mixer apps"
 msgstr "May include call audio from mixer apps"
 
-#. Short label in the max favorite memes modal.
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
 #: src/features/expressions/components/modals/GiftAcceptModal.tsx
 msgid "Maybe later"
 msgstr "Maybe later"
@@ -24285,11 +24325,6 @@ msgstr "Media in channels that are not marked 18+. Channels marked 18+ always sh
 #: src/features/user/components/modals/tabs/privacy_safety_tab/SensitiveContentTab.tsx
 msgid "Media in group chats and in direct messages from people who aren't your friends."
 msgstr "Media in group chats and in direct messages from people who aren't your friends."
-
-#. Plutonium page list item for the saved media limit.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Media items you can save for later"
-msgstr "Media items you can save for later"
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "keyboard-key-name"
@@ -24385,6 +24420,11 @@ msgstr "Member kicked"
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Member list"
 msgstr "Member list"
+
+#. Title in the member list when the viewer lacks the permission to see the members of this channel. Keep it short.
+#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
+msgid "Member list hidden"
+msgstr "Member list hidden"
 
 #. Short label in the channel and chat member list unavailable fallback. Keep it concise.
 #: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
@@ -24625,8 +24665,10 @@ msgid "Mention this role?"
 msgstr "Mention this role?"
 
 #. Column header in the notification overrides table. Short label for the Only mentions option. Standalone word.
+#. Desktop tabs. Label of a tab showing recent mentions.
 #. Generic section / tab label for the mentions inbox.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -24654,6 +24696,11 @@ msgstr "Mentions of you show up here for {retentionDays} days."
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogSharedMessages.ts
 msgid "Mentions only"
 msgstr "Mentions only"
+
+#. Desktop tabs. Part of the accessible name of an account on the rail, read after the account name. {count} is a number. Plural forms are not available here, so keep the number after a colon.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Mentions: {count}"
+msgstr ""
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "keyboard-key-name"
@@ -24978,11 +25025,6 @@ msgstr "Messages up to {count, plural, one {# character} other {# characters}} l
 msgid "Messages with {recipientName}"
 msgstr "Messages with {recipientName}"
 
-#. Plutonium page list item for the bookmark limit.
-#: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
-msgid "Messages you can bookmark"
-msgstr "Messages you can bookmark"
-
 #. Title of the error modal shown when an action fails because messaging is paused on the current account until the user completes one quick step described in an email. Keep the tone calm and friendly.
 #: src/features/user/utils/AccountLimitUtils.ts
 msgid "Messaging is paused"
@@ -25098,8 +25140,10 @@ msgstr "Minimise to menu bar"
 msgid "Minimize to tray"
 msgstr "Minimise to tray"
 
+#. Desktop tabs. Window button above an account that crashed.
 #. Short label in the app layout native titlebar.
 #: src/features/app/components/layout/NativeWindowControls.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Minimize window"
 msgstr "Minimise window"
 
@@ -25444,7 +25488,9 @@ msgstr "Move between the editor and the app"
 msgid "Move device to…"
 msgstr "Move device to…"
 
+#. Desktop tabs. Account rail menu item that moves the account one place down.
 #. Menu item on a turned-on theme in Settings > Themes. Moves the theme down in the list so it applies later and wins over themes above it.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Move down"
 msgstr "Move down"
@@ -25521,7 +25567,9 @@ msgstr "Move to listeners"
 msgid "Move to…"
 msgstr "Move to…"
 
+#. Desktop tabs. Account rail menu item that moves the account one place up.
 #. Menu item on a turned-on theme in Settings > Themes. Moves the theme up in the list so it applies earlier, and themes below it win when they change the same thing.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Move up"
 msgstr "Move up"
@@ -25585,6 +25633,11 @@ msgstr "Multi-factor"
 #: src/features/user/components/modals/tabs/component_gallery_tab/MarkdownTab.tsx
 msgid "Multi-line"
 msgstr "Multi-line"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
+msgid "Multiple accounts"
+msgstr ""
 
 #. Community category in Explore tabs, search filters and community settings.
 #: src/features/discovery/utils/DiscoveryCategoryLabels.ts
@@ -25886,11 +25939,6 @@ msgstr "My application"
 msgid "My awesome community"
 msgstr "My awesome community"
 
-#. Form placeholder example for a media name input.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
-msgid "My awesome media"
-msgstr "My awesome media"
-
 #. Form placeholder example for a sticker name input.
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
 msgid "My awesome sticker"
@@ -25954,7 +26002,6 @@ msgstr "name"
 #. Column header for custom emoji names.
 #. Field label in the theme details modal in Settings > Themes.
 #. Form field label for the name of the item being edited.
-#. Form field label for the name of the item being edited.
 #. Form label for the editable webhook display name.
 #. Form label for the name that messages from a followed announcement channel are posted under.
 #. Label for the instance name field in the setup wizard.
@@ -25969,7 +26016,6 @@ msgstr "name"
 #: src/features/channel/components/guild_members_page/MembersTableHeaderRow.tsx
 #: src/features/channel/components/modals/CategoryCreateModal.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/guild/components/modals/guild_tabs/guild_overview_tab/sections/BrandingSection.tsx
@@ -25981,8 +26027,6 @@ msgid "Name"
 msgstr "Name"
 
 #. Form validation error shown when the name field is empty.
-#. Form validation error shown when the name field is empty.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
 msgid "Name is required"
 msgstr "Name is required"
@@ -25991,11 +26035,6 @@ msgstr "Name is required"
 #: src/features/user/components/modals/tabs/chat_settings_tab/AddCustomSearchEngineModal.tsx
 msgid "Name is required."
 msgstr "Name is required."
-
-#. Form validation error for a name that exceeds 100 characters.
-#: src/features/expressions/components/modals/meme_form/MemeFormFields.tsx
-msgid "Name must be 100 characters or fewer"
-msgstr "Name must be 100 characters or fewer"
 
 #. Form validation error for a name that exceeds 30 characters.
 #: src/features/expressions/components/modals/sticker_form/StickerFormFields.tsx
@@ -26305,6 +26344,11 @@ msgstr "New settings"
 msgid "New settings stay here for 30 days."
 msgstr "New settings stay here for 30 days."
 
+#. Desktop tabs. Button after the last tab that opens a new tab.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "New tab"
+msgstr ""
+
 #. Title of the pane used to start a new thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "New thread"
@@ -26346,6 +26390,11 @@ msgstr "Next"
 #: src/features/messaging/components/modals/media_modal/shared.ts
 msgid "Next attachment"
 msgstr "Next attachment"
+
+#. Keyboard shortcut label for desktop tabs. Moves to the next tab.
+#: src/features/input/state/InputKeybind.ts
+msgid "Next tab"
+msgstr ""
 
 #. Security settings: second paragraph of the confirmation modal for turning on passkey-based two-factor authentication. The button below it opens the passkey prompt of the browser or device.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -26488,14 +26537,6 @@ msgstr "No bans found matching your search."
 msgid "No blocked users"
 msgstr "No blocked users"
 
-#. Empty-state text in the saved messages content popout.
-#. Empty-state text in the saved messages page.
-#: src/features/channel/components/modals/BookmarksBottomSheet.tsx
-#: src/features/messaging/components/pages/SavedMessagesPage.tsx
-#: src/features/messaging/components/popouts/SavedMessagesContent.tsx
-msgid "No bookmarks"
-msgstr "No bookmarks"
-
 #. Title of the empty state in the list of bookmarked messages.
 #: src/features/favorites/components/BookmarkMessages.ts
 msgid "No bookmarks yet"
@@ -26621,6 +26662,11 @@ msgstr "No emojis match that search"
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
 msgid "No entrance sound set here"
 msgstr "No entrance sound set here"
+
+#. Empty-state title in the favorite GIFs view of the gif picker when only GIFs from the GIF provider are shown and none are favorited. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/channel/components/pickers/gif/GifPickerView.tsx
+msgid "No favorite {gifProviderName} GIFs"
+msgstr "No favourite {gifProviderName} GIFs"
 
 #. Empty-state text in the channel and chat gif picker view.
 #: src/features/channel/components/pickers/gif/GifPickerView.tsx
@@ -26765,8 +26811,10 @@ msgstr "No mutual communities found."
 msgid "No mutual friends found."
 msgstr "No mutual friends found."
 
+#. Desktop tabs. Toast shown when the jump to mention shortcut finds no unread mention on another account.
 #. Toast shown when the jump to mention shortcut finds no unread mention on any other signed-in account.
 #: src/features/app/keybindings/keybind_manager/handlers/accountHandlers.ts
+#: src/features/desktop_tabs/state/DesktopTabsCommands.ts
 msgid "No new mentions on your other accounts."
 msgstr "No new mentions on your other accounts."
 
@@ -26872,13 +26920,9 @@ msgstr "No requests yet"
 msgid "No response body received"
 msgstr "No response body received"
 
-#. Empty state title in the mobile memes picker when the search query matches nothing.
-#. Empty-state text in the channel and chat memes picker view.
 #. Heading shown when the channel search query returned zero matches.
 #. Title when a search or filter in Favorites finds nothing.
 #: src/features/channel/components/channel_search_results/ChannelSearchResultsShared.tsx
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/MemesPickerView.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "No results"
 msgstr "No results"
@@ -26918,13 +26962,6 @@ msgstr "No rules match \"{filter}\"."
 #: src/features/theme_settings/components/QuickCssOutline.tsx
 msgid "No rules yet."
 msgstr "No rules yet."
-
-#. Empty state title in the mobile memes picker when the user has saved nothing yet.
-#. Empty-state text in the channel and chat memes picker view.
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/MemesPickerView.tsx
-msgid "No saved media"
-msgstr "No saved media"
 
 #. Body of the screen-share-unsupported modal shown when xdg-desktop-portal returns no capturable sources.
 #: src/features/voice/components/alerts/ScreenShareUnsupportedModal.tsx
@@ -27268,9 +27305,16 @@ msgstr "Not found"
 msgid "Not listed."
 msgstr "Not listed."
 
+#. Desktop tabs. Third tooltip line for an account that is signed in but not loaded to save memory.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Not loaded"
+msgstr ""
+
 #. Button in the bar above the message box that hides the send gift question. The gift stays ready to send.
 #. Button that cancels a subscription billing change.
+#. Button that closes the restart dialog without changing the tabs setting.
 #. Button that dismisses the optional passkey offer.
+#. Desktop tabs. Button that closes the restart dialog without turning tabs off.
 #. Quiet secondary button that skips one macOS permission for now.
 #. Secondary button on the voice-session-restore nagbar. Dismisses the reconnect prompt.
 #. Secondary button that closes the one-time Linux app menu prompt without creating the entry.
@@ -27289,7 +27333,9 @@ msgstr "Not listed."
 #: src/features/gift/components/ChatGiftSendBar.tsx
 #: src/features/permissions/system/components/MacPermissionPrompt.tsx
 #: src/features/platform/components/LinuxAppMenuEntryPromptGate.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/modals/tabs/account_security_tab/RecoveryKitSettings.tsx
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
 #: src/features/user/components/RecoveryKitReminderGate.tsx
 msgid "Not now"
 msgstr "Not now"
@@ -27434,8 +27480,10 @@ msgstr "Notification sound"
 msgid "Notification volume"
 msgstr "Notification volume"
 
+#. Desktop tabs. Label of a tab showing notifications.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/app/components/layout/MobileBottomNav.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/notification/components/pages/NotificationsPage.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Notifications"
@@ -27981,6 +28029,7 @@ msgstr "Opacity"
 #. Action button on a Linux desktop notification. Imperative verb: opens the message the notification is about.
 #. Action in the Added to Favorites toast that opens the Favorites tab of the picker.
 #. Button label that opens the source settings section for an advanced setting.
+#. Desktop tabs. Account rail menu item that shows this account.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedSettingRow.tsx
@@ -28163,6 +28212,11 @@ msgstr "Open call view"
 msgid "Open channel details for {channelName}"
 msgstr "Open channel details for {channelName}"
 
+#. Settings entry description for desktop tabs. "other instances" means self-hosted Fluxer instances.
+#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
+msgid "Open channels and DMs in tabs, and keep several accounts signed in at once, on Fluxer and on other instances. Fluxer restarts to turn this on or off."
+msgstr ""
+
 #. Context-menu action that opens a voice channel's embedded chat view without connecting to voice.
 #. Tooltip and accessible label for the chat icon shown beside a voice channel in the channel list.
 #: src/features/app/components/layout/ChannelItem.tsx
@@ -28183,6 +28237,11 @@ msgstr "Open colour picker"
 #: src/features/discovery/components/modals/DiscoveryGuildPreviewModal.tsx
 msgid "Open community"
 msgstr "Open community"
+
+#. Action for instance admins that opens the selected ID as a community in the admin panel.
+#: src/features/ui/action_menu/items/AdminPanelMenuItems.tsx
+msgid "Open community in admin panel"
+msgstr ""
 
 #. Short label in the app layout guild header. Preserve {guildName}; it is inserted by code.
 #: src/features/app/components/layout/GuildHeader.tsx
@@ -28319,7 +28378,7 @@ msgstr "Open in {productName} for desktop"
 msgid "Open in a new window"
 msgstr "Open in a new window"
 
-#. Action for instance admins that opens the selected user in the admin panel.
+#. Action for instance admins that opens the selected user or community in the admin panel.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Open in admin panel"
 msgstr "Open in admin panel"
@@ -28370,6 +28429,11 @@ msgstr "Open menu"
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Open menu icon"
 msgstr "Open menu icon"
+
+#. Keyboard shortcut label for desktop tabs. Opens a new tab with the quick switcher.
+#: src/features/input/state/InputKeybind.ts
+msgid "Open new tab"
+msgstr ""
 
 #. Button in the invite accept modal that switches to the signed-in account on another instance and opens the invite there, used when the account name is unknown. instanceName is a server or instance domain.
 #: src/features/invite/components/modals/InviteAcceptModal.tsx
@@ -28427,6 +28491,11 @@ msgstr "Open receipt"
 #: src/features/app/components/dialogs/components/plutonium/InvoiceList.tsx
 msgid "Open receipt {invoiceLabel}"
 msgstr "Open receipt {invoiceLabel}"
+
+#. Button under the hidden member list hint. Opens the Roles page of the community settings.
+#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
+msgid "Open roles"
+msgstr "Open roles"
 
 #. Generic action label that opens the global app settings modal.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
@@ -28552,6 +28621,11 @@ msgstr "Open thread again"
 msgid "Open until {date}."
 msgstr "Open until {date}."
 
+#. Action for instance admins that opens the selected ID as a user in the admin panel.
+#: src/features/ui/action_menu/items/AdminPanelMenuItems.tsx
+msgid "Open user in admin panel"
+msgstr ""
+
 #. Short label in the app layout user area. Preserve {displayName}; it is inserted by code.
 #: src/features/app/components/layout/UserArea.tsx
 msgid "Open user menu for {displayName}"
@@ -28633,7 +28707,9 @@ msgstr "Operating system"
 msgid "Operator certificate"
 msgstr "Operator certificate"
 
+#. Desktop tabs. Label of a tab showing the Operator Pass page. Operator Pass is a product name.
 #. Product name of the Operator Pass, shown as a link on the Plutonium page that opens the Operator Pass page on the website.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Operator Pass"
 msgstr "Operator Pass"
@@ -29203,10 +29279,10 @@ msgstr "Paste a {theOtherPlatform} template URL to import its structure into a n
 msgid "Paste and match style"
 msgstr "Paste and match style"
 
-#. Instruction text in the favorite GIF import modal.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "Paste GIF URLs below, one per line."
-msgstr "Paste GIF URLs below, one per line."
+#. Placeholder of the field where people paste links to add to Favorites. Links can be on separate lines or separated by spaces or commas.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "Paste one or more links"
+msgstr "Paste one or more links"
 
 #. Accessible label for the paste-template-JSON form element. Used by assistive tech only.
 #: src/features/guild/components/modals/add_guild_modal/shared.ts
@@ -29833,10 +29909,20 @@ msgstr "Pin or unpin any message in this channel."
 msgid "Pin or unpin any message."
 msgstr "Pin or unpin any message."
 
+#. Keyboard shortcut label for desktop tabs. Pins or unpins the current tab.
+#: src/features/input/state/InputKeybind.ts
+msgid "Pin or unpin tab"
+msgstr ""
+
 #. Post menu action that pins a forum post to the top of the forum.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "Pin post"
 msgstr "Pin post"
+
+#. Desktop tabs. Tab menu item that pins the tab so navigating away opens a new tab instead.
+#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+msgid "Pin tab"
+msgstr ""
 
 #. Body of the confirmation alert shown when pinning a message.
 #: src/features/channel/components/MessageActionUtils.tsx
@@ -30503,6 +30589,11 @@ msgstr "Previous channels"
 msgid "Previous hour"
 msgstr "Previous hour"
 
+#. Keyboard shortcut label for desktop tabs. Moves to the previous tab.
+#: src/features/input/state/InputKeybind.ts
+msgid "Previous tab"
+msgstr ""
+
 #. Label for the SHA-256 fingerprint of the instance certificate the person trusted before it changed.
 #: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
 msgid "Previously trusted fingerprint"
@@ -30625,7 +30716,9 @@ msgstr "Proceed"
 msgid "Processing"
 msgstr "Processing"
 
+#. Desktop tabs. Label of a tab opening the profile of someone whose name is not loaded yet.
 #. User settings tab for editing the current user profile.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 msgid "Profile"
 msgstr "Profile"
@@ -31739,6 +31832,7 @@ msgstr "Release delay"
 
 #. Button on the crash screen that reloads the app.
 #. Button on the crash screen that reloads the app.
+#. Desktop tabs. Button that reloads an account after it crashed.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Troubleshooting menu item. Reloads the renderer process. Keep short.
 #: src/features/app/components/ErrorFallback.tsx
@@ -31988,11 +32082,6 @@ msgstr "Remove from list"
 msgid "Remove from recent instances"
 msgstr "Remove from recent instances"
 
-#. Action that removes the selected media from saved media.
-#: src/features/ui/action_menu/items/MediaMenuData.tsx
-msgid "Remove from saved media"
-msgstr "Remove from saved media"
-
 #. Moderation action that removes the selected member from a thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "Remove from thread"
@@ -32002,11 +32091,6 @@ msgstr "Remove from thread"
 #: src/features/ui/popout_window/PopoutTitlebar.tsx
 msgid "Remove from top"
 msgstr "Remove from top"
-
-#. Media context menu action that removes a GIF favorite saved by URL.
-#: src/features/ui/action_menu/items/MediaMenuData.tsx
-msgid "Remove from URL-only GIF favorites"
-msgstr "Remove from URL-only GIF favourites"
 
 #: src/features/channel/components/modals/EditGroupModal.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateShared.tsx
@@ -32138,11 +32222,6 @@ msgstr "Removed"
 msgid "Removed from bookmarks"
 msgstr "Removed from bookmarks"
 
-#. Toast confirming a GIF was removed from favorites.
-#: src/features/expressions/commands/FavoriteGifCommands.ts
-msgid "Removed from favorite GIFs"
-msgstr "Removed from favourite GIFs"
-
 #. Toast confirming an item was removed from the favorites list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Removed from favorites"
@@ -32157,11 +32236,6 @@ msgstr "Removed from Favourites"
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 msgid "Removed from group"
 msgstr "Removed from group"
-
-#. Toast confirming a saved media entry was removed.
-#: src/features/expressions/commands/FavoriteMemeCommands.tsx
-msgid "Removed from saved media"
-msgstr "Removed from saved media"
 
 #. Activity log detail line under a community settings update, shown when the community stopped having an AFK channel, the voice channel idle members are moved to. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
@@ -33122,6 +33196,13 @@ msgstr "Resolution"
 msgid "Resolved previews and rich embeds, not uploads"
 msgstr "Resolved previews and rich embeds, not uploads"
 
+#. Button that restarts the desktop app to apply the tabs setting.
+#. Desktop tabs. Button that applies the update now and ends the call.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Restart"
+msgstr ""
+
 #. Tray menu item that restarts the desktop app process.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Restart {appName}"
@@ -33144,6 +33225,13 @@ msgstr "Restart {productName} for this change to take effect because Linux deskt
 msgid "Restart {productName}?"
 msgstr "Restart {productName}?"
 
+#. Desktop tabs. Title of the dialog shown before turning tabs off.
+#. Title of the dialog shown before turning desktop tabs on or off.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Restart Fluxer?"
+msgstr ""
+
 #. Button in the instance selector that restarts the desktop app after trusting a replacement certificate.
 #. Confirm button that restarts the desktop app.
 #. Short label in the desktop settings tab. Keep it concise.
@@ -33157,6 +33245,11 @@ msgstr "Restart now"
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Restart to update"
 msgstr "Restart to update"
+
+#. Desktop tabs. Title of the dialog shown before applying an update while a call is active.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Restart to update?"
+msgstr ""
 
 #. Status line in the desktop update window right before the desktop app restarts to apply an update.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -33730,8 +33823,6 @@ msgstr "Saturation"
 #: src/features/channel/components/modals/RenameChannelModal.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
-#: src/features/expressions/components/modals/AddFavoriteMemeModal.tsx
-#: src/features/expressions/components/modals/EditFavoriteMemeModal.tsx
 #: src/features/expressions/components/modals/EditGuildStickerModal.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildDiscoveryTab.tsx
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx
@@ -33767,11 +33858,6 @@ msgstr "Save a recovery kit"
 msgid "Save all your themes and assets to one file."
 msgstr "Save all your themes and assets to one file."
 
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Save animation"
-msgstr "Save animation"
-
 #. Text button that keeps SMTP details even though the connection check failed.
 #: src/features/app/components/setup/SetupEmailSteps.tsx
 msgid "Save anyway"
@@ -33803,22 +33889,10 @@ msgstr "Save changes"
 msgid "Save favorite"
 msgstr "Save favourite"
 
-#. Settings search entry label. Names the settings search entry in the settings UI.
-#: src/features/user/utils/UserMessageDescriptors.ts
-msgid "Save GIF favorites as saved media"
-msgstr "Save GIF favourites as saved media"
-
 #. Primary button label in the icon crop modal.
 #: src/features/expressions/components/modals/AssetCropModal.tsx
 msgid "Save icon"
 msgstr "Save icon"
-
-#. Button or menu action label in the channel and chat memes picker view. Keep it concise.
-#. Empty state body in the mobile memes picker explaining how to save media. Tone can be friendly.
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/MemesPickerView.tsx
-msgid "Save some media from messages to get started!"
-msgstr "Save some media from messages to get started!"
 
 #. Row in the quick CSS editor shortcuts dialog.
 #: src/features/theme_settings/components/QuickCssShortcutsModal.tsx
@@ -33845,19 +33919,9 @@ msgid "Saved accounts"
 msgstr "Saved accounts"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Saved media"
-msgstr "Saved media"
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Saved media autocomplete"
 msgstr "Saved media autocomplete"
-
-#. Error shown when the user picks a saved favourite media item while writing a new forum or media channel post.
-#: src/features/forum/utils/ForumMessageDescriptors.ts
-msgid "Saved media cannot start a post. Upload the file instead."
-msgstr "Saved media cannot start a post. Upload the file instead."
 
 #. Button or menu action label in the buttons tab. Keep it concise.
 #. Toast after saving the Operators' wall settings.
@@ -34402,11 +34466,6 @@ msgstr "Search roles or members"
 msgid "Search roles or members…"
 msgstr "Search roles or members…"
 
-#. Button or menu action label in the channel and chat memes picker header. Keep it concise.
-#: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
-msgid "Search saved media"
-msgstr "Search saved media"
-
 #. Tooltip and aria-label for the search scope button when no scope label is available. Sentence case.
 #: src/features/channel/components/message_search_bar/MessageSearchBar.tsx
 msgid "Search scope"
@@ -34659,11 +34718,6 @@ msgstr "Seek preview"
 #: src/features/voice/components/modals/ScreenSharePickerModal.tsx
 msgid "Select"
 msgstr "Select"
-
-#. Accessible label for a saved media tile in the mobile memes picker. accessibleName is the media filename or alt text.
-#: src/features/channel/components/MobileMemesPicker.tsx
-msgid "Select {accessibleName}"
-msgstr "Select {accessibleName}"
 
 #. Button or menu action label in the idle settings section. Keep it concise.
 #. Button or menu action label in the system welcome section. Keep it concise.
@@ -34976,11 +35030,6 @@ msgstr "Send a new code"
 msgid "Send a new code in {seconds}s"
 msgstr "Send a new code in {seconds}s"
 
-#. Slash-command description for /favorites. Sends a saved / favorited media item.
-#: src/features/devtools/hooks/useCommands.ts
-msgid "Send a saved media item."
-msgstr "Send a saved media item."
-
 #. Slash-command description for /spoiler. Wraps the message in spoiler tags so recipients must click to reveal.
 #: src/features/devtools/hooks/useCommands.ts
 msgid "Send a spoiler message (wraps in spoiler tags)."
@@ -35150,11 +35199,6 @@ msgstr "Send request"
 #: src/features/auth/flow/ForgotPasswordForm.tsx
 msgid "Send reset link"
 msgstr "Send reset link"
-
-#. Accessible label for a saved media tile in the picker. Activating sends it. memeName is the user-chosen name.
-#: src/features/channel/components/pickers/memes/MemeGridItem.tsx
-msgid "Send saved media {memeName}"
-msgstr "Send saved media {memeName}"
 
 #. Button on a gift length in the gift inventory. Opens the send dialog to make links for several gifts of that length at once.
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
@@ -36049,6 +36093,11 @@ msgstr "Show {appName}"
 msgid "Show {badgeLabel} on your profile"
 msgstr "Show {badgeLabel} on your profile"
 
+#. Checkbox menu item and button in the Favorites picker. When off, favorite GIFs from the GIF provider are hidden from the picker. Preserve {gifProviderName}; it is inserted by code.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Show {gifProviderName} GIFs"
+msgstr "Show {gifProviderName} GIFs"
+
 #. Toggle label and settings search entry for showing the premium button in the direct messages list. Preserve {premiumProductName}; it is inserted by code.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Show {premiumProductName} button"
@@ -36363,13 +36412,6 @@ msgstr "Show me how"
 msgid "Show me on the Operators' wall"
 msgstr "Show me on the Operators' wall"
 
-#. Plus menu submenu toggle that shows the saved media (memes) button next to the textarea.
-#. Short label for an advanced message input preference.
-#: src/features/channel/components/textarea/TextareaPlusMenu.tsx
-#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedChatControls.tsx
-msgid "Show media button"
-msgstr "Show media button"
-
 #. Tooltip / aria label on the members-row toggle pill above the voice control bar (currently hidden).
 #. Tooltip on the channel header members toggle when the members panel is currently hidden.
 #: src/features/channel/components/channel_header/shared.ts
@@ -36511,11 +36553,6 @@ msgstr "Show requests"
 #: src/features/messaging/components/modals/poll/PollForm.tsx
 msgid "Show results"
 msgstr "Show results"
-
-#. Short label for an advanced message input preference.
-#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedChatControls.tsx
-msgid "Show saved media in expression autocomplete"
-msgstr "Show saved media in expression autocomplete"
 
 #. Toggle label in the mobile video settings bottom sheet. Controls whether screen share previews are shown in the grid.
 #: src/features/voice/components/bottomsheets/VoiceSettingsBottomSheets.tsx
@@ -36693,9 +36730,11 @@ msgid "Sidebar"
 msgstr "Sidebar"
 
 #. Button in the browser that approves signing in to the desktop or mobile app that asked for it.
+#. Desktop tabs. Tooltip of the rail entry for an account that is still signing in.
 #. Generic authentication action label. Use for buttons, links, page titles, and accessible labels.
 #: src/features/auth/flow/HandoffApprovalFlow.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -36798,6 +36837,7 @@ msgstr "Sign in with your old {productName} app"
 msgid "Sign in with your organization's single sign-on provider."
 msgstr "Sign in with your organisation's single sign-on provider."
 
+#. Desktop tabs. Account rail menu item and confirm button that signs out of the account.
 #. Generic action label that signs the current user out of the app.
 #. Quiet text button on the date of birth step that signs out instead.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -36805,6 +36845,7 @@ msgstr "Sign in with your organisation's single sign-on provider."
 #: src/features/app/components/dialogs/components/LogoutModal.tsx
 #: src/features/auth/components/date_of_birth/DateOfBirthGate.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/settings_utils/search_index/DevicesIndex.ts
 msgid "Sign out"
 msgstr "Sign out"
@@ -36836,6 +36877,11 @@ msgstr "Sign out of {displayName}"
 #: src/features/auth/components/accounts/account_switcher_modal/AccountPickerShared.ts
 msgid "Sign out of {displayName}?"
 msgstr "Sign out of {displayName}?"
+
+#. Desktop tabs. Sign out confirmation title. {host} is the instance host such as fluxer.com.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Sign out of {username} on {host}?"
+msgstr ""
 
 #. Button under the saved account list, and in the account switcher while managing accounts, that signs out every saved account whose session has expired, except the account in use. Only shown when two or more of those sessions have expired.
 #: src/features/auth/components/accounts/account_switcher_modal/AccountPickerShared.ts
@@ -37496,7 +37542,9 @@ msgid "Something went wrong. Try again later."
 msgstr "Something went wrong. Try again later."
 
 #. Inline error in the web deep-link prompt when opening the desktop app fails.
+#. Reason under a link that could not be added to Favorites because of an error, such as a network problem.
 #: src/features/auth/flow/DesktopDeepLinkPrompt.tsx
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
 msgid "Something went wrong. Try again."
 msgstr "Something went wrong. Try again."
 
@@ -37922,13 +37970,8 @@ msgstr "Star"
 
 #. Description text in the channel and chat gif picker view.
 #: src/features/channel/components/pickers/gif/GifPickerView.tsx
-msgid "Star a GIF or import a list to see it here."
-msgstr "Star a GIF or import a list to see it here."
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Star animation"
-msgstr "Star animation"
+msgid "Star a GIF to see it here."
+msgstr "Star a GIF to see it here."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
@@ -38499,6 +38542,11 @@ msgstr "Stop watching this folder?"
 msgid "Stop."
 msgstr "Stop."
 
+#. Toast after someone cancelled adding several links to Favorites.
+#: src/features/favorites/commands/FavoritesLinkCommands.tsx
+msgid "Stopped adding links"
+msgstr "Stopped adding links"
+
 #. Activity log detail line under a community settings update, shown when the setting that allows flexible text channel names, such as capital letters and spaces, was turned off. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. Do not write it as a command, a button label or in first or second person.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogGuildMessages.ts
 msgid "Stopped allowing flexible text channel names"
@@ -38543,6 +38591,11 @@ msgstr "Stopped requiring a tag on new posts"
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogMemberMessages.ts
 msgid "Stopped the member from hearing others in this community"
 msgstr "Stopped the member from hearing others in this community"
+
+#. Desktop tabs. Part of the accessible name of an account on the rail whose window part crashed.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Stopped working"
+msgstr ""
 
 #. Description for the echo cancellation toggle in the custom voice processing settings.
 #: src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx
@@ -38861,6 +38914,16 @@ msgstr "Switch between communities"
 msgid "Switch between your global profile and per-community profiles"
 msgstr "Switch between your global profile and per-community profiles"
 
+#. Desktop tabs. Confirm button that leaves the other account call and joins this one.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Switch call"
+msgstr ""
+
+#. Desktop tabs. Title of the dialog shown when joining a call while another signed-in account is already in a call.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Switch calls?"
+msgstr ""
+
 #. Short label in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
 msgid "Switch device"
@@ -39121,7 +39184,7 @@ msgstr "System DMs cannot host voice calls"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "System font"
-msgstr ""
+msgstr "System font"
 
 #. Regional format option that uses the date, time and number settings of the device or browser. Keep it concise.
 #: src/features/user/components/modals/tabs/LanguageTab.tsx
@@ -39203,6 +39266,11 @@ msgstr "Tab"
 msgid "Tab indents the line. To leave the editor with the keyboard, press Escape and then Tab."
 msgstr "Tab indents the line. To leave the editor with the keyboard, press Escape and then Tab."
 
+#. Desktop tabs. Button on a pinned tab that opens its menu with pin and close actions.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "Tab options"
+msgstr ""
+
 #. Setting in "Editor settings" of the quick CSS editor. How many spaces wide one level of indentation is.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
 msgid "Tab size"
@@ -39212,6 +39280,20 @@ msgstr "Tab size"
 #: src/features/theme_settings/utils/TokenGroups.ts
 msgid "Tables"
 msgstr "Tables"
+
+#. Desktop tabs. Accessible name of the tab strip in the window title bar.
+#. Settings entry label for the experimental desktop tabs and multiple signed-in accounts.
+#. Short label for the experimental desktop tabs setting.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
+msgid "Tabs"
+msgstr ""
+
+#. Note under the desktop tabs setting when the setting is on but the app started as a single window.
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
+msgid "Tabs could not start this time. Fluxer will try again the next time it opens."
+msgstr ""
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -39583,11 +39665,7 @@ msgid "That setup token doesn't match. Check that you copied all of it."
 msgstr "That setup token doesn't match. Check that you copied all of it."
 
 #. End-of-list line in the saved messages popout after every bookmark has been shown.
-#. End-of-list line in the saved messages popout after every bookmark has been shown.
-#. End-of-list line on the saved messages page after every bookmark has been shown.
 #: src/features/favorites/components/BookmarkMessages.ts
-#: src/features/messaging/components/pages/SavedMessagesPage.tsx
-#: src/features/messaging/components/popouts/SavedMessagesContent.tsx
 msgid "That's all of them."
 msgstr "That's all of them."
 
@@ -40243,6 +40321,11 @@ msgstr "There are no channels available to create an invite for."
 msgid "There are no favorites to export yet"
 msgstr "There are no favourites to export yet"
 
+#. Toast when someone drops text on Favorites that has no web address in it.
+#: src/features/favorites/hooks/useFavoritesDrop.ts
+msgid "There are no links in that text"
+msgstr "There are no links in that text"
+
 #. Title of the empty state in a forum channel without posts.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
 msgid "There are no posts yet"
@@ -40369,6 +40452,11 @@ msgstr "This {theOtherPlatform} template couldn't be read. It may use a format F
 msgid "This account"
 msgstr "This account"
 
+#. Desktop tabs. Shown when signing in again inside an account with credentials for a different account. {displayName} is the name of the account this tab belongs to.
+#: src/features/desktop_tabs/state/DesktopTabsCommands.ts
+msgid "This account belongs to {displayName}. Sign in with that account, or use Add an account for a different one."
+msgstr ""
+
 #. Body of the block-user error modal when the target is a system account that cannot be blocked.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
 msgid "This account can't be blocked."
@@ -40418,6 +40506,16 @@ msgstr "This account is unclaimed. Set a password to sign in on other devices."
 #: src/features/premium/components/operator_pass/OpenOperatorsButton.tsx
 msgid "This account or the network you're on is banned from {labsName}, so you can't join it."
 msgstr "This account or the network you're on is banned from {labsName}, so you can't join it."
+
+#. Desktop tabs. Title shown in place of an account whose window part crashed.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "This account stopped working"
+msgstr ""
+
+#. Shown in the inbox under another signed-in account when that account filters out @everyone, role or community mentions that this inbox would show.
+#: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
+msgid "This account's own mention filters hide some mentions here."
+msgstr "This account's own mention filters hide some mentions here."
 
 #: src/features/user/components/modals/tabs/applications_tab/ApplicationDetail.tsx
 msgid "This action cannot be undone. All associated data, including the bot user, will be permanently deleted."
@@ -41062,6 +41160,11 @@ msgstr "This is how messages appear"
 msgid "This is how other people will see you."
 msgstr "This is how other people will see you."
 
+#. Reason under a link that could not be added to Favorites because the address is not valid.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "This is not a valid link."
+msgstr "This is not a valid link."
+
 #: src/features/channel/components/ChannelLayout.tsx
 msgid "This is not the channel you're looking for."
 msgstr "This is not the channel you're looking for."
@@ -41330,12 +41433,12 @@ msgstr "This poll only allows one answer."
 #. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed forum post. A post is a topic thread in a forum channel.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This post is closed. Reopen it to edit messages."
-msgstr ""
+msgstr "This post is closed. Reopen it to edit messages."
 
 #. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a forum post that moderators locked. A post is a topic thread in a forum channel.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This post is locked."
-msgstr ""
+msgstr "This post is locked."
 
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "This purchase is not eligible for a refund."
@@ -41533,7 +41636,7 @@ msgstr "This theme may have been removed or the link is invalid."
 #. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a closed thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This thread is closed. Reopen it to edit messages."
-msgstr ""
+msgstr "This thread is closed. Reopen it to edit messages."
 
 #. Notice above the composer of an archived thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -41543,7 +41646,7 @@ msgstr "This thread is closed. Sending a message will reopen it."
 #. Tooltip on the disabled Edit message action, and error toast, when the user tries to edit a message in a thread that moderators locked.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "This thread is locked."
-msgstr ""
+msgstr "This thread is locked."
 
 #. Barrier shown instead of the composer in a locked thread.
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
@@ -41783,12 +41886,12 @@ msgstr "Thumbnail preview"
 #. Label under "The results were tied" in the message posted when a poll ends. The share of the votes each tied answer got is shown next to it.
 #: src/features/channel/components/PollResultMessage.tsx
 msgid "Tied answers"
-msgstr ""
+msgstr "Tied answers"
 
 #. Accessible label for an answer that shares the most votes with another answer when the poll closed.
 #: src/features/channel/components/Poll.tsx
 msgid "Tied for most votes"
-msgstr ""
+msgstr "Tied for most votes"
 
 #. Form field label for a time value.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -42027,11 +42130,6 @@ msgstr "Toggle pinned messages"
 msgid "Toggle quick switcher"
 msgstr "Toggle quick switcher"
 
-#. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
-#: src/features/input/state/input_keybind/shared.ts
-msgid "Toggle saved media"
-msgstr "Toggle saved media"
-
 #: src/features/user/components/modals/tabs/component_gallery_tab/SelectionsTab.tsx
 msgid "Toggle switches on and off to see state changes."
 msgstr "Toggle switches on and off to see state changes."
@@ -42179,7 +42277,7 @@ msgstr "TOTP"
 #. Status text in the security key PIN modal shown after the PIN is sent, while the app waits for the user to touch the key. Keep the tone plain and specific.
 #: src/features/auth/components/modals/PasskeyPinModal.tsx
 msgid "Touch your security key to continue."
-msgstr ""
+msgstr "Touch your security key to continue."
 
 #. Subtitle under the activity-log page title.
 #: src/features/guild/components/modals/guild_tabs/GuildAuditLogTab.tsx
@@ -42409,13 +42507,6 @@ msgstr "Try a different name."
 msgid "Try a different search query."
 msgstr "Try a different search query."
 
-#. Empty state body in the mobile memes picker suggesting query changes.
-#. Label in the channel and chat memes picker view.
-#: src/features/channel/components/MobileMemesPicker.tsx
-#: src/features/channel/components/pickers/memes/MemesPickerView.tsx
-msgid "Try a different search term or filter"
-msgstr "Try a different search term or filter"
-
 #. Label in the channel and chat mobile stickers picker.
 #: src/features/channel/components/MobileStickersPicker.tsx
 msgid "Try a different search."
@@ -42567,6 +42658,11 @@ msgstr "Turn custom CSS on or off"
 msgid "Turn off"
 msgstr "Turn off"
 
+#. Empty-state description in the favorite GIFs view of the gif picker. Refers to the checkbox menu item named "{gifProviderName} GIFs only". Preserve {gifProviderName}; it is inserted by code.
+#: src/features/channel/components/pickers/gif/GifPickerView.tsx
+msgid "Turn off {gifProviderName} GIFs only in the menu to see all your favorite GIFs."
+msgstr "Turn off {gifProviderName} GIFs only in the menu to see all your favourite GIFs."
+
 #. Bulk voice action that turns off the camera on every active device of the current user.
 #: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
 msgid "Turn off all device cameras"
@@ -42637,6 +42733,11 @@ msgstr "Turn off the coloured tray icon to choose a colour here."
 #: src/features/premium/components/operator_pass/OperatorPassVisionaryModal.tsx
 msgid "Turn on"
 msgstr "Turn on"
+
+#. Hint shown only to people who can manage roles or channels, under the hidden member list message. {permissionLabel} is the translated name of the permission, View channel members. {rolesSettingsPath} is the translated settings path, for example Community settings > Roles. Keep @everyone as is.
+#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
+msgid "Turn on \"{permissionLabel}\" for @everyone in {rolesSettingsPath}, or in this channel's permissions."
+msgstr "Turn on \"{permissionLabel}\" for @everyone in {rolesSettingsPath}, or in this channel's permissions."
 
 #. Permission description in the channel-scoped permissions editor for the Stream Video permission. Covers both the webcam and screen sharing.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -42859,7 +42960,7 @@ msgstr "Typed URL in the message text"
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Typeface"
-msgstr ""
+msgstr "Typeface"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -43109,22 +43210,12 @@ msgstr "Unfavourite channel"
 msgid "Unfavorite DM"
 msgstr "Unfavourite DM"
 
-#. Emoji context menu action that removes the emoji from favorites.
-#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Unfavorite emoji"
-msgstr "Unfavourite emoji"
-
 #. Action that removes a group DM from the favorites list.
 #. DM list context menu item that removes a group DM from favorites.
 #: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
 #: src/features/ui/action_menu/items/ChannelMenuItems.tsx
 msgid "Unfavorite group DM"
 msgstr "Unfavourite group DM"
-
-#. Sticker context menu action that removes the sticker from favorites.
-#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Unfavorite sticker"
-msgstr "Unfavourite sticker"
 
 #. Voice call layout action that removes focus from the currently pinned participant.
 #: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
@@ -43213,12 +43304,10 @@ msgstr "Unknown channel"
 #. Fallback label in the add favorite channels modal when a community name is unavailable.
 #. Short label in the authentication bot guilds. Keep the tone plain and specific.
 #. Short label in the entrance sound section. Keep it concise.
-#. Short label in the recent mentions content popout. Keep it concise.
 #. Short label in the unread channels content.
 #: src/features/app/components/floating/UnreadChannelsContent.tsx
 #: src/features/auth/components/pages/oauth_authorize_page/hooks/useBotInviteDestinations.ts
 #: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
-#: src/features/messaging/components/popouts/RecentMentionsContent.tsx
 #: src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx
 msgid "Unknown community"
 msgstr "Unknown community"
@@ -43327,6 +43416,11 @@ msgstr "unknown-role"
 #: src/features/theme_settings/components/YourThemesSection.tsx
 msgid "Unlink"
 msgstr "Unlink"
+
+#. Desktop tabs. Account rail menu item that frees memory by closing the account until it is opened again.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Unload"
+msgstr ""
 
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
@@ -43532,6 +43626,11 @@ msgstr "Unpin message"
 msgid "Unpin post"
 msgstr "Unpin post"
 
+#. Desktop tabs. Tab menu item that unpins a pinned tab.
+#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+msgid "Unpin tab"
+msgstr ""
+
 #. Body of the confirmation alert shown when unpinning a message.
 #: src/features/channel/components/MessageActionUtils.tsx
 msgid "Unpin this message?"
@@ -43628,6 +43727,7 @@ msgstr "Unread message badge"
 #. Accessibility description of the Windows taskbar overlay badge, read by screen readers, when there are unread messages but no exact count to show.
 #. Accessible label suffix on a quick switcher row for another account that has unread messages but no mentions.
 #. Accessible label suffix on an inbox row for another account with unread messages and no mentions.
+#. Desktop tabs. Part of the accessible name of an account on the rail that has unread messages.
 #. Screen reader status for a saved account that has unread messages but no mentions, in the account switcher.
 #: src/features/auth/components/accounts/account_switcher/AccountSwitcherMessages.ts
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
@@ -43821,11 +43921,6 @@ msgstr "Update your password"
 msgid "Updated policies"
 msgstr "Updated policies"
 
-#. Toast confirming the saved media entry was updated.
-#: src/features/expressions/commands/FavoriteMemeCommands.tsx
-msgid "Updated saved media"
-msgstr "Updated saved media"
-
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/DesktopSettingsIndex.ts
 msgid "Updates"
@@ -43846,11 +43941,6 @@ msgstr "Updates from this channel will stop arriving here. Messages already deli
 msgid "Updating {appName}…"
 msgstr "Updating {appName}…"
 
-#. Short label in the channel and chat gif picker grid item. Keep it concise.
-#: src/features/channel/components/pickers/gif/GifPickerGridItem.tsx
-msgid "Updating favorites…"
-msgstr "Updating favourites…"
-
 #. Tooltip and accessible label on the channel header updater icon in the desktop app while an update the user started is being applied. The app reloads or restarts by itself when it is done.
 #: src/features/channel/components/channel_header_components/UpdaterIcon.tsx
 msgid "Updating…"
@@ -43860,13 +43950,6 @@ msgstr "Updating…"
 #: src/features/user/components/settings_utils/search_index/SubscriptionsIndex.ts
 msgid "Upgrade"
 msgstr "Upgrade"
-
-#. Short label in the max bookmarks modal. Preserve {premiumProductName}; it is inserted by code.
-#. Short label in the max favorite memes modal. Preserve {premiumProductName}; it is inserted by code.
-#: src/features/app/components/alerts/MaxBookmarksModal.tsx
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
-msgid "Upgrade to {premiumProductName}"
-msgstr "Upgrade to {premiumProductName}"
 
 #: src/features/theme/components/modals/BackgroundImageGalleryModal.tsx
 msgid "Upgrade to store up to 15 custom backgrounds and unlock HD video quality, higher frame rates, and more."
@@ -43951,13 +44034,16 @@ msgid "Upload emoji"
 msgstr "Upload emoji"
 
 #. Button or menu action label in the channel and chat mobile textarea plus bottom sheet. Keep it concise.
-#. Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites.
 #. Plus menu item that opens the system file picker to attach a file.
 #: src/features/channel/components/textarea/MobileTextareaPlusBottomSheet.tsx
 #: src/features/channel/components/textarea/TextareaPlusMenu.tsx
-#: src/features/favorites/components/FavoritesMessages.ts
 msgid "Upload file"
 msgstr "Upload file"
+
+#. Menu item and button that adds one or more images, GIFs, videos or audio files from this device to Favorites.
+#: src/features/favorites/components/FavoritesMessages.ts
+msgid "Upload files"
+msgstr "Upload files"
 
 #. Permission description in the role/permission editor for the Attach Files permission at community scope.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -44413,7 +44499,7 @@ msgstr "Use stickers from other communities."
 #. Switch label in the App font settings section. When on, app text uses the device's own interface font, such as Segoe UI on Windows or San Francisco on macOS.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Use system font"
-msgstr ""
+msgstr "Use system font"
 
 #. Switch label in Settings > Themes on the desktop app, also used as its settings search entry. When on, the account uses the theme shared by every account in the desktop app.
 #: src/features/theme_settings/utils/ThemeSettingsMessageDescriptors.ts
@@ -44719,7 +44805,7 @@ msgstr "Uses the OS notification centre. For per-channel/per-community controls,
 #. Description under the Use system font switch. Also the settings search description for the App font section. Fluxer Sans is a font name and must not be translated.
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Uses your device's interface font instead of Fluxer Sans."
-msgstr ""
+msgstr "Uses your device's interface font instead of Fluxer Sans."
 
 #: src/features/invite/components/InviteListItem.tsx
 msgid "Uses:"
@@ -45048,8 +45134,6 @@ msgstr "Video upload"
 
 #. Filter that shows only video favorites.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#. Short label in the channel and chat memes picker header. Keep it concise.
-#: src/features/channel/components/pickers/memes/MemesPickerHeader.tsx
 #: src/features/favorites/components/FavoritesMessages.ts
 #: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
 msgid "Videos"
@@ -46907,9 +46991,11 @@ msgstr "Yes, with a number after it"
 msgid "Yesterday at {timeString}"
 msgstr "Yesterday at {timeString}"
 
+#. Desktop tabs. Label of a tab showing the You page with your own profile and status.
 #. First-person prefix used in DM list row preview when the current user is the message author.
 #: src/features/app/components/layout/MobileBottomNav.tsx
 #: src/features/channel/components/direct_message/DMListItem.tsx
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 msgid "You"
 msgstr "You"
 
@@ -47010,6 +47096,11 @@ msgstr "You can add comments before uploading. Hold Shift to upload directly."
 msgid "You can add friends with their username."
 msgstr "You can add friends with their username."
 
+#. Error under the links field when more links were pasted than can be added in one go. max is 100.
+#: src/features/favorites/components/AddFavoriteLinksModal.tsx
+msgid "You can add up to {max, number} links at a time. Remove some and try again."
+msgstr "You can add up to {max, number} links at a time. Remove some and try again."
+
 #: src/features/user/components/modals/tabs/privacy_safety_tab/ConnectionsTab.tsx
 msgid "You can also change this setting per-community by right-clicking the community name and selecting privacy settings."
 msgstr "You can also change this setting per-community by right-clicking the community name and selecting privacy settings."
@@ -47031,11 +47122,6 @@ msgstr "You can change this any time in your privacy settings, including for eac
 #: src/features/premium/components/operator_pass/checkout/CheckoutDoneStage.tsx
 msgid "You can change your spot on the Operators' wall and your welcome in #operators in <0><1>your {OPERATOR_PASS_NAME} settings</1></0>."
 msgstr "You can change your spot on the Operators' wall and your welcome in #operators in <0><1>your {OPERATOR_PASS_NAME} settings</1></0>."
-
-#. Informational text in the favorite GIF import modal while import is running.
-#: src/features/channel/components/pickers/gif/ImportFavoriteGifsModal.tsx
-msgid "You can close this modal. The import will continue in the background."
-msgstr "You can close this modal. The import will continue in the background."
 
 #. Heading of the page shown after a passkey confirmation finished in a separate tab.
 #: src/features/auth/passkey_migration/PasskeyBridgePage.tsx
@@ -47066,6 +47152,16 @@ msgstr "You can get the full {amount} back until {date}."
 #: src/features/app/components/dialogs/components/plutonium/RefundsSection.tsx
 msgid "You can get the full {amount} back until {date}. This also ends your subscription right away."
 msgstr "You can get the full {amount} back until {date}. This also ends your subscription right away."
+
+#. Desktop tabs. Tooltip on the disabled new tab button when 9 tabs are open.
+#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+msgid "You can have up to 9 tabs open"
+msgstr ""
+
+#. Desktop tabs. Toast shown when opening a tab while 9 tabs are already open.
+#: src/features/desktop_tabs/state/DesktopTabsCommands.ts
+msgid "You can have up to 9 tabs open. Close one to open another."
+msgstr ""
 
 #. Shown to listeners on a stage that has not started yet, above the Join button.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -47366,16 +47462,6 @@ msgstr "You can't upload files in this channel."
 msgid "You can't use {productName} yet"
 msgstr "You can't use {productName} yet"
 
-#. Error message in the channel and chat member list unavailable fallback.
-#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
-msgid "You can't view members"
-msgstr "You can't view members"
-
-#. Description text in the channel and chat member list unavailable fallback. Keep the tone plain and specific.
-#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
-msgid "You can't view the members of this channel in this community"
-msgstr "You can't view the members of this channel in this community"
-
 #. Toast shown when someone who is timed out tries to vote in a poll.
 #: src/features/messaging/commands/PollCommands.tsx
 msgid "You can't vote in polls while you're timed out."
@@ -47481,26 +47567,6 @@ msgstr "You don't have permission to rename this emoji. The name was reverted to
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "You get a full refund to your original payment method. The pass ends now, and our records show its certificate page as canceled."
 msgstr "You get a full refund to your original payment method. The pass ends now, and our records show its certificate page as cancelled."
-
-#. Modal body shown when the free bookmarks limit is reached and Plutonium would increase it. {count} is the free cap, {premiumCount} the Plutonium cap.
-#: src/features/app/components/alerts/MaxBookmarksModal.tsx
-msgid "You have {count, plural, one {# bookmark} other {# bookmarks}}, the most you can have for free. With {premiumProductName} you can have up to {premiumCount, plural, one {# bookmark} other {# bookmarks}}, or you can remove one to add another."
-msgstr "You have {count, plural, one {# bookmark} other {# bookmarks}}, the most you can have for free. With {premiumProductName} you can have up to {premiumCount, plural, one {# bookmark} other {# bookmarks}}, or you can remove one to add another."
-
-#. Modal body shown when the bookmarks limit is reached on a self-hosted instance with no upgrade path. {count} is the bookmark cap.
-#: src/features/app/components/alerts/MaxBookmarksModal.tsx
-msgid "You have {count, plural, one {# bookmark} other {# bookmarks}}, the most your instance admin allows. Remove one to add another."
-msgstr "You have {count, plural, one {# bookmark} other {# bookmarks}}, the most your instance admin allows. Remove one to add another."
-
-#. Modal body shown when the free favorite-memes limit is reached and Plutonium would increase it. {count} is the free cap, {premiumCount} the Plutonium cap.
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
-msgid "You have {count, plural, one {# saved media item} other {# saved media items}}, the most you can have for free. With {premiumProductName} you can have up to {premiumCount, plural, one {# saved media item} other {# saved media items}}."
-msgstr "You have {count, plural, one {# saved media item} other {# saved media items}}, the most you can have for free. With {premiumProductName} you can have up to {premiumCount, plural, one {# saved media item} other {# saved media items}}."
-
-#. Modal body shown when the favorite-memes limit is reached on a self-hosted instance with no Plutonium upgrade path. {count} is the saved media cap.
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
-msgid "You have {count, plural, one {# saved media item} other {# saved media items}}, the most your instance admin allows."
-msgstr "You have {count, plural, one {# saved media item} other {# saved media items}}, the most your instance admin allows."
 
 #. Body of the error modal shown when the user is banned from a community in Explore.
 #: src/features/discovery/commands/DiscoveryJoinCommands.tsx
@@ -47630,6 +47696,11 @@ msgstr "You need the \"{manageWebhooksPermissionLabel}\" permission to view and 
 #: src/features/guild/components/modals/guild_tabs/GuildWebhooksTab.tsx
 msgid "You need the \"{manageWebhooksPermissionLabel}\" permission to view and edit webhooks for this community."
 msgstr "You need the \"{manageWebhooksPermissionLabel}\" permission to view and edit webhooks for this community."
+
+#. Description in the member list when it is hidden because the viewer lacks a permission. {permissionLabel} is the translated name of the permission, View channel members, exactly as it appears in the role and channel permission settings.
+#: src/features/channel/components/shared/MemberListUnavailableFallback.tsx
+msgid "You need the \"{permissionLabel}\" permission to see the members of this channel."
+msgstr "You need the \"{permissionLabel}\" permission to see the members of this channel."
 
 #. Permission error shown when sending external emoji without the required permission.
 #: src/features/expressions/utils/ExpressionPermissionUtils.ts
@@ -47810,20 +47881,15 @@ msgstr "You're all caught up."
 msgid "You're already friends with this user."
 msgstr "You're already friends with this user."
 
+#. Desktop tabs. Toast shown in the existing account when someone signs in to it again with Add an account.
+#: src/features/desktop_tabs/state/DesktopTabsCommands.ts
+msgid "You're already signed in to this account."
+msgstr ""
+
 #. Modal title shown when a lifetime Visionary tier user tries to start a recurring Plutonium subscription.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
 msgid "You're already Visionary"
 msgstr "You're already Visionary"
-
-#. Modal body shown when the bookmarks limit is reached and Plutonium is unavailable on this instance. {count} is the bookmark cap.
-#: src/features/app/components/alerts/MaxBookmarksModal.tsx
-msgid "You're at {count, plural, one {# bookmark} other {# bookmarks}}. Remove one to add another."
-msgstr "You're at {count, plural, one {# bookmark} other {# bookmarks}}. Remove one to add another."
-
-#. Short label in the max bookmarks modal.
-#: src/features/app/components/alerts/MaxBookmarksModal.tsx
-msgid "You're at the bookmark limit"
-msgstr "You're at the bookmark limit"
 
 #. Title of the error modal shown when the user is already in the maximum number of communities.
 #: src/features/discovery/commands/DiscoveryJoinCommands.tsx
@@ -47832,35 +47898,18 @@ msgstr "You're at the community limit"
 
 #. Label in the message list page.
 #. Label in the saved messages content popout.
-#. Label in the saved messages content popout.
 #. Short label in the shared app channel pins content.
 #: src/features/app/components/shared/ChannelPinsContent.tsx
 #: src/features/favorites/components/BookmarkMessages.ts
 #: src/features/messaging/components/pages/MessageListPage.tsx
 #: src/features/messaging/components/popouts/RecentMentionsContent.tsx
-#: src/features/messaging/components/popouts/SavedMessagesContent.tsx
 msgid "You're at the end"
 msgstr "You're at the end"
-
-#. Title of the error modal shown when no more favorite GIFs can be added.
-#: src/features/expressions/commands/FavoriteGifCommands.ts
-msgid "You're at the favorite GIF limit"
-msgstr "You're at the favourite GIF limit"
-
-#. Limit text shown when no more favorite GIFs can be added.
-#: src/features/expressions/utils/FavoriteGifMessageDescriptors.ts
-msgid "You're at the favorite GIF limit."
-msgstr "You're at the favourite GIF limit."
 
 #. Title of the error modal shown when the user or a recipient has too many open group DMs.
 #: src/features/app/components/alerts/DmActionErrorModal.tsx
 msgid "You're at the group DM limit"
 msgstr "You're at the group DM limit"
-
-#. Short label in the max favorite memes modal.
-#: src/features/app/components/alerts/MaxFavoriteMemesModal.tsx
-msgid "You're at the saved media limit"
-msgstr "You're at the saved media limit"
 
 #. Toast / error shown when the user tries to join voice with too many active connections in the same channel.
 #: src/features/voice/engine/media_engine_facade/shared.ts
@@ -47915,6 +47964,16 @@ msgstr "You're going too fast. Wait a moment and try again."
 #: src/features/messaging/utils/SystemMessageUtils.tsx
 msgid "You're here, {username}! Good to have you with us."
 msgstr "You're here, {username}! Good to have you with us."
+
+#. Desktop tabs. Body of the switch calls dialog when the current call has no channel name. {username} is the other account, {host} is its instance host such as fluxer.com.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "You're in a call as {username} on {host}. Joining this one will leave that call."
+msgstr ""
+
+#. Desktop tabs. Body of the switch calls dialog. {channel} is the channel name of the current call, {username} is the other account, {host} is its instance host such as fluxer.com.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "You're in a call in {channel} as {username} on {host}. Joining this one will leave that call."
+msgstr ""
 
 #: src/features/invite/components/modals/InvitePagePreviewModal.tsx
 msgid "You're in preview mode"
@@ -48138,8 +48197,7 @@ msgid "Your account is too new to send messages in this community."
 msgstr "Your account is too new to send messages in this community."
 
 #. Notice after creating an account on an instance where admins approve new accounts.
-#: src/features/auth/flow/AuthRegisterFormCore.tsx
-#: src/features/auth/flow/identifier_first/AuthIdentifierFirstStep.tsx
+#: src/features/auth/flow/PendingApprovalMessage.ts
 msgid "Your account request is pending approval. You can sign in after an admin approves it."
 msgstr "Your account request is pending approval. You can sign in after an admin approves it."
 
@@ -48234,6 +48292,11 @@ msgstr "Your browser lets you choose whether to include audio when you pick what
 #: src/features/voice/components/modals/AudioPlaybackPermissionModal.tsx
 msgid "Your browser requires user interaction before audio can be played. Click the button below to enable voice chat."
 msgstr "Your browser requires user interaction before audio can be played. Click the button below to enable voice chat."
+
+#. Desktop tabs. Body of the update dialog shown while a call is active.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Your call will end."
+msgstr ""
 
 #. Line in the dialog where you pick who gets one of your Operator Passes. The certificate is the Operator certificate PDF with the name chosen at checkout, and passing the pass on does not change it.
 #: src/features/premium/components/operator_pass/OperatorPassPassItOnModal.tsx
@@ -48557,6 +48620,11 @@ msgstr "Your Operators' wall listing stays the same."
 #: src/features/moderation/components/report_flow/ReportFlowCopy.ts
 msgid "Your options"
 msgstr "Your options"
+
+#. Desktop tabs. Body shown in place of an account whose window part crashed.
+#: src/features/platform/utils/DesktopLocaleBridge.ts
+msgid "Your other accounts are fine."
+msgstr ""
 
 #. Error after trying to pass on an Operator Pass when all your other passes are already offered to someone. A confirmation for passing on your last pass opens next.
 #: src/features/premium/components/operator_pass/OperatorPassPassItOnModal.tsx

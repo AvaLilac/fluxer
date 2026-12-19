@@ -22,7 +22,7 @@ use crate::{
         instance_branding::CUSTOM_CSS_FIELD,
         instance_config::{
             LOADED_CONFIG_FIELD, REGISTRATION_ALLOWED_EMAIL_DOMAINS_FIELD,
-            SSO_ALLOWED_DOMAINS_FIELD,
+            REGISTRATION_PENDING_APPROVAL_MESSAGE_FIELD, SSO_ALLOWED_DOMAINS_FIELD,
         },
     },
     utils::forms::MultiValueForm,
@@ -237,12 +237,10 @@ pub async fn instance_config_post(
             "update_self_assignable_roles" => {
                 experiments::build_self_assignable_roles_update(&form).map_err(FlashData::error)
             }
-            "update_favorites" => {
-                experiments::build_favorites_update(&form).map_err(FlashData::error)
-            }
             "update_experiment_delivery" => {
                 experiments::build_experiment_delivery_update(&form).map_err(FlashData::error)
             }
+            "update_public_stats" => Ok(experiments::build_public_stats_update(&form)),
             "update_stage_channels" => {
                 experiments::build_stage_channels_update(&form).map_err(FlashData::error)
             }
@@ -503,6 +501,9 @@ fn build_registration_update(form: &MultiValueForm) -> InstanceConfigUpdateReque
             admin_registration_urls_enabled: Some(
                 form.bool_value("admin_registration_urls_enabled"),
             ),
+            pending_approval_message: form
+                .contains_key(REGISTRATION_PENDING_APPROVAL_MESSAGE_FIELD)
+                .then(|| form.clean(REGISTRATION_PENDING_APPROVAL_MESSAGE_FIELD)),
             allowed_email_domains: form
                 .contains_key(REGISTRATION_ALLOWED_EMAIL_DOMAINS_FIELD)
                 .then(|| form.list_values(REGISTRATION_ALLOWED_EMAIL_DOMAINS_FIELD)),
