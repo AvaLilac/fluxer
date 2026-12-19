@@ -1,4 +1,3 @@
-
 name: build AviaClient
 
 on:
@@ -389,47 +388,9 @@ jobs:
       - name: Verify the packaged shell starts and boots its bundled renderer (Windows)
         if: matrix.platform == 'windows' && matrix.arch == 'x64'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        shell: pwsh
-        env:
-          BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
-          BUILD_VERSION: ${{ env.BUILD_VERSION }}
-          TEMP: C:\t
-          TMP: C:\t
-        run: |
-          node scripts/release-check.mjs --app dist-electron/win-unpacked --channel "$env:BUILD_CHANNEL" --expect-renderer "$env:BUILD_VERSION" --expect-source bundled --package-origin http://127.0.0.1:9 --app-arg=--disable-gpu --timeout-seconds 240 --keep
-
-      - name: Print Windows renderer log
-        if: always() && matrix.platform == 'windows' && matrix.arch == 'x64'
-        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        shell: pwsh
-        env:
-          TEMP: C:\t
-          TMP: C:\t
-        run: |
-          $sandbox = Get-ChildItem -LiteralPath $env:TEMP -Directory -Filter "fluxer-release-check-*" |
-            Sort-Object LastWriteTime -Descending |
-            Select-Object -First 1
-
-          if (-not $sandbox) {
-            Write-Host "No release-check sandbox was found."
-            exit 0
-          }
-
-          $log = Join-Path $sandbox.FullName "app\data\fluxercanary\logs\main.log"
-
-          if (-not (Test-Path -LiteralPath $log)) {
-            $log = Join-Path $sandbox.FullName "app\data\fluxer\logs\main.log"
-          }
-
-          if (Test-Path -LiteralPath $log) {
-            Write-Host "Contents of $log"
-            Get-Content -LiteralPath $log
-          }
-          else {
-            Write-Host "main.log was not found in $($sandbox.FullName)"
-            Get-ChildItem -LiteralPath $sandbox.FullName -Recurse -File |
-              Select-Object -ExpandProperty FullName
-          }
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step verify_bundled_renderer_windows
 
       - name: Create portable ZIP (Windows)
         if: matrix.platform == 'windows'
@@ -481,7 +442,6 @@ jobs:
         env:
           BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
           BUILD_VERSION: ${{ env.BUILD_VERSION }}
-          LD_LIBRARY_PATH: ""
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step verify_bundled_renderer_linux
