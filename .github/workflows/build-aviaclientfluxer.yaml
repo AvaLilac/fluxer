@@ -364,15 +364,34 @@ jobs:
           --step verify_bundled_renderer_windows
       - name: Debug launch failure (Windows)
         if: failure() && matrix.platform == 'windows'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         shell: pwsh
         run: |
-          foreach ($root in @($env:RUNNER_TEMP, $env:TEMP, 'C:\t')) {
-            if (Test-Path $root) {
-              Get-ChildItem -Path $root -Recurse -Filter main.log -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -match 'fluxer-release-check' } |
-                ForEach-Object { "--- $($_.FullName)"; Get-Content $_.FullName -Tail 100 }
-            }
+          $unpacked = Get-ChildItem dist-electron -Directory | Where-Object { $_.Name -like 'win*unpacked' } | Select-Object -First 1
+          if (-not $unpacked) { Write-Host "No win*unpacked folder found"; Get-ChildItem dist-electron; exit 0 }
+          $exe = Get-ChildItem $unpacked.FullName -File -Filter '*.exe' |
+            Where-Object { $_.Name -match '^fluxer' -and $_.Name -notmatch '_ExecutionStub\.exe$' } |
+            Select-Object -First 1
+          if (-not $exe) { Write-Host "No fluxer exe found in $($unpacked.FullName)"; Get-ChildItem $unpacked.FullName; exit 0 }
+          Write-Host "Launching $($exe.FullName)"
+          $out = Join-Path $env:RUNNER_TEMP 'dbg-out.txt'
+          $err = Join-Path $env:RUNNER_TEMP 'dbg-err.txt'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--fluxer-portable','--disable-gpu' `
+            -WorkingDirectory $unpacked.FullName -PassThru -RedirectStandardOutput $out -RedirectStandardError $err
+          Start-Sleep -Seconds 20
+          if ($p.HasExited) { Write-Host "Exited with code $($p.ExitCode)" } else { Write-Host "Still running after 20s"; Stop-Process -Id $p.Id -Force }
+          Write-Host "=== stdout ==="
+          Get-Content $out -ErrorAction SilentlyContinue | Select-Object -First 100
+          Write-Host "=== stderr ==="
+          Get-Content $err -ErrorAction SilentlyContinue | Select-Object -First 100
+          Write-Host "=== log files created by the app ==="
+          Get-ChildItem $unpacked.FullName -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "--- $($_.FullName)"
+            Get-Content $_.FullName -Tail 100
           }
+          Write-Host "=== recent Application event log errors ==="
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=2; StartTime=(Get-Date).AddMinutes(-20)} -MaxEvents 10 -ErrorAction SilentlyContinue |
+            Format-List TimeCreated, ProviderName, Message
       - name: Create portable ZIP (Windows)
         if: matrix.platform == 'windows'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
@@ -430,8 +449,8 @@ jobs:
           echo "=== direct launch (stderr visible) ==="
           xvfb-run -a timeout 20 dist-electron/linux-unpacked/fluxer \
             --no-sandbox --disable-gpu --fluxer-portable 2>&1 | head -150 || true
-          echo "=== main.log files ==="
-          find /tmp "$RUNNER_TEMP" -path '*fluxer-release-check-*' -name main.log 2>/dev/null \
+          echo "=== log files created by the app ==="
+          find dist-electron/linux-unpacked -name '*.log' 2>/dev/null \
             -exec sh -c 'echo "--- $1"; tail -n 100 "$1"' _ {} \;
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
