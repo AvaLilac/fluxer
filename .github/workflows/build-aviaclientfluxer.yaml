@@ -388,9 +388,39 @@ jobs:
       - name: Verify the packaged shell starts and boots its bundled renderer (Windows)
         if: matrix.platform == 'windows' && matrix.arch == 'x64'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
-        run: >-
-          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
-          --step verify_bundled_renderer_windows
+        shell: pwsh
+        run: |
+          $preload = Join-Path $env:RUNNER_TEMP 'capture-electron-output.cjs'
+
+          @'
+          const childProcess = require('node:child_process');
+          const { syncBuiltinESMExports } = require('node:module');
+          const originalSpawn = childProcess.spawn;
+
+          childProcess.spawn = function (command, args, options) {
+            if (
+              options &&
+              options.stdio === 'ignore' &&
+              String(command).toLowerCase().endsWith('.exe')
+            ) {
+              process.stderr.write('[Workflow diagnostic] Capturing packaged app output.\n');
+              options = { ...options, stdio: ['ignore', 'inherit', 'inherit'] };
+            }
+
+            return originalSpawn.call(this, command, args, options);
+          };
+
+          syncBuiltinESMExports();
+          '@ | Set-Content -LiteralPath $preload -Encoding ascii
+
+          $existingNodeOptions = $env:NODE_OPTIONS
+          $env:NODE_OPTIONS = (($existingNodeOptions, "--require=`"$preload`"") -join ' ').Trim()
+
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop --step verify_bundled_renderer_windows
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
       - name: Create portable ZIP (Windows)
         if: matrix.platform == 'windows'
