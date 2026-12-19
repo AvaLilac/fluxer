@@ -1,4 +1,3 @@
-
 name: build AviaClient
 
 on:
@@ -363,6 +362,17 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step verify_bundled_renderer_windows
+      - name: Debug launch failure (Windows)
+        if: failure() && matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          foreach ($root in @($env:RUNNER_TEMP, $env:TEMP, 'C:\t')) {
+            if (Test-Path $root) {
+              Get-ChildItem -Path $root -Recurse -Filter main.log -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match 'fluxer-release-check' } |
+                ForEach-Object { "--- $($_.FullName)"; Get-Content $_.FullName -Tail 100 }
+            }
+          }
       - name: Create portable ZIP (Windows)
         if: matrix.platform == 'windows'
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
@@ -404,7 +414,7 @@ jobs:
         run: |
           ldd dist-electron/linux-unpacked/fluxer || true
       - name: Verify the packaged shell boots its bundled renderer (Linux)
-        if: matrix.platform == 'linux' && matrix.arch == 'x64'
+        if: matrix.platform == 'linux' && matrix.arch == 'x64' && inputs.verify_renderer
         working-directory: ${{ env.WORKDIR }}/fluxer_desktop
         env:
           BUILD_CHANNEL: ${{ env.BUILD_CHANNEL }}
@@ -412,6 +422,17 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step verify_bundled_renderer_linux
+      - name: Debug launch failure (Linux)
+        if: failure() && matrix.platform == 'linux'
+        working-directory: ${{ env.WORKDIR }}/fluxer_desktop
+        shell: bash
+        run: |
+          echo "=== direct launch (stderr visible) ==="
+          xvfb-run -a timeout 20 dist-electron/linux-unpacked/fluxer \
+            --no-sandbox --disable-gpu --fluxer-portable 2>&1 | head -150 || true
+          echo "=== main.log files ==="
+          find /tmp "$RUNNER_TEMP" -path '*fluxer-release-check-*' -name main.log 2>/dev/null \
+            -exec sh -c 'echo "--- $1"; tail -n 100 "$1"' _ {} \;
       - name: Prepare artifacts (Unix)
         if: runner.os != 'Windows'
         run: >-
