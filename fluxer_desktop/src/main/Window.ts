@@ -1153,7 +1153,7 @@ export function createWindow(options: CreateWindowOptions = {}): BrowserWindow {
 	registerDisplayMediaRequestHandler(webContents.session, webContents, () => true);
 	let rendererGoneReloaded = false;
 	let lastRendererGoneAt = 0;
-	session.webRequest.onHeadersReceived((details, callback) => {
+	webContents.session.webRequest.onHeadersReceived((details, callback) => {
 		const responseHeaders = Object.fromEntries(
 			Object.entries(details.responseHeaders ?? {}).filter(
 				([key]) => key.toLowerCase() !== 'content-security-policy',
