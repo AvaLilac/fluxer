@@ -1982,7 +1982,7 @@ msgstr "{displayName} цяпер у вашых сябрах!"
 #. Desktop tabs. Accessible name of an account on the rail. {host} is the instance host such as fluxer.com.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{displayName} on {host}"
-msgstr ""
+msgstr "{displayName} на {host}"
 
 #. Toast title announcing an incoming friend request.
 #: src/features/ui/state/Notification.ts
@@ -2313,22 +2313,42 @@ msgstr "Файл «{label}» занадта вялікі. Выберыце фа�
 msgid "{label} images cannot be animated. Use a static image."
 msgstr "Відарысы для «{label}» не могуць быць анімаванымі. Выкарыстайце статычны відарыс."
 
+#. Desktop tabs. Name of a tab when tabs of several accounts share the tab bar. {label} is the tab name, {account} says which account the tab belongs to, for example "alex on fluxer.app".
+#: src/tabstrip/StripMessages.ts
+msgid "{label}, {account}"
+msgstr "{label}, {account}"
+
 #. Desktop tabs. Accessible name of a collapsed tab group whose hidden tabs have unread mentions. {label} is the group name and tab count.
 #. Desktop tabs. Accessible name of a tab with unread mentions. {label} is the tab name such as a channel name.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
-#: src/features/desktop_tabs/components/TabGroupChip.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "{label}, {count, plural, one {# mention} other {# mentions}}"
 msgstr "{label}, {count, plural, one {# упамін} few {# упаміны} many {# упамінаў} other {# упаміна}}"
 
+#. Desktop tabs. Accessible name of a tab whose account cannot connect to its server. {label} is the tab name with its account and unread state. {host} is the server address.
+#: src/tabstrip/StripMessages.ts
+msgid "{label}, can't connect to {host}"
+msgstr "{label}, не ўдаецца падключыцца да {host}"
+
 #. Desktop tabs. Accessible name of a tab whose channel has your ongoing call. {label} is the tab name, possibly followed by its unread state.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "{label}, in a call"
-msgstr ""
+msgstr "{label}, ідзе выклік"
+
+#. Desktop tabs. Accessible name of a tab whose account is not loaded yet. {label} is the tab name with its account and unread state.
+#: src/tabstrip/StripMessages.ts
+msgid "{label}, not loaded"
+msgstr "{label}, уліковы запіс не загружаны"
+
+#. Desktop tabs. Accessible name of a tab whose account stopped working and needs a reload. {label} is the tab name with its account and unread state.
+#: src/tabstrip/StripMessages.ts
+msgid "{label}, stopped working"
+msgstr "{label}, уліковы запіс перастаў працаваць"
 
 #. Desktop tabs. Accessible name of a collapsed tab group whose hidden tabs have unread messages. {label} is the group name and tab count.
 #. Desktop tabs. Accessible name of a tab with unread messages. {label} is the tab name.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
-#: src/features/desktop_tabs/components/TabGroupChip.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "{label}, unread messages"
 msgstr "{label}, непрачытаныя паведамленні"
 
@@ -2534,7 +2554,7 @@ msgid "{name} is waiting"
 msgstr "{name} чакае"
 
 #. Desktop tabs. Accessible name of a tab group in the tab strip. {name} is the group name, or "Unnamed group". {count} is how many tabs the group holds.
-#: src/features/desktop_tabs/components/TabGroupChip.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "{name}, {count, plural, one {# tab} other {# tabs}}"
 msgstr "{name}, {count, plural, one {# укладка} few {# укладкі} many {# укладак} other {# укладкі}}"
 
@@ -2557,6 +2577,13 @@ msgstr "{name}, файл адсутнічае"
 #: src/features/voice/utils/StageMessageDescriptors.ts
 msgid "{name}, hand raised"
 msgstr "{name}, рука паднятая"
+
+#. Desktop tabs. Accessible name of a tab that is one half of split view. {name} is the tab name, possibly followed by its unread or call state.
+#. Desktop tabs. Accessible name of the right-hand pane of split view. {name} is the name of the conversation shown in it.
+#: src/features/desktop_tabs/components/LocationSplitLayout.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "{name}, in split view"
+msgstr "{name}, у падзеленым выглядзе"
 
 #. Accessible label of the tile of someone on stage. The placeholder is the display name.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -2962,7 +2989,7 @@ msgid "{productName} wordmark"
 msgstr "Тэкставы лагатып {productName}"
 
 #. Download progress shown under a file name in the downloads panel. {progress} is the formatted percentage downloaded so far, for example 42%. {total} is the formatted size of the whole file, for example 3.2 MB.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "{progress} of {total}"
 msgstr "{progress} з {total}"
 
@@ -3275,12 +3302,12 @@ msgstr "{username} пакідае групу."
 #. Desktop tabs. Body of the leave call dialog. {channel} is the channel name.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{username} is in a call in {channel}."
-msgstr ""
+msgstr "{username} удзельнічае ў выкліку ў канале {channel}."
 
 #. Desktop tabs. Body of the leave call dialog when the call has no channel name. {username} is the account.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{username} is in a call."
-msgstr ""
+msgstr "{username} удзельнічае ў выкліку."
 
 #. Plain text of the system message posted when someone goes on stage in a stage channel.
 #: src/features/messaging/utils/SystemMessageUtils.tsx
@@ -3291,7 +3318,7 @@ msgstr "{username} цяпер на сцэне."
 #. Desktop tabs. Second tooltip line on the account rail. {host} is the instance host such as fluxer.com.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "{username} on {host}"
-msgstr ""
+msgstr "{username} на {host}"
 
 #. Option under "Theme to edit" for the current account's own theme. {username} is the account's username and {instanceName} is the instance it is on, like fluxer.app.
 #: src/features/theme_settings/components/ThisAccountSection.tsx
@@ -4430,6 +4457,11 @@ msgstr "Дадайце апісанне (неабавязкова)"
 msgid "Add a friend to get started."
 msgstr "Дадайце сябра, каб пачаць."
 
+#. Shown in the empty Favorite GIFs view of the GIF picker.
+#: src/features/channel/components/pickers/gif/GifPickerView.tsx
+msgid "Add a GIF to Favorites to see it here."
+msgstr "Дадайце GIF у абранае, каб ён з’явіўся тут."
+
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
 msgid "Add a keybind"
@@ -4511,6 +4543,7 @@ msgstr "Дадаць дзеянне."
 #. Desktop tabs. Button and tooltip at the bottom of the account rail that starts signing in to another account.
 #. Last tile in the account switcher grid, and the title of the step it opens, where another saved account is added by signing in or registering.
 #: src/features/app/components/BootstrapErrorScreen.tsx
+#: src/features/app/components/floating/UserAreaAccountSwitchMenu.tsx
 #: src/features/app/components/floating/UserAreaPopout.tsx
 #: src/features/auth/components/accounts/account_switcher_modal/AccountSwitcherAuthFlow.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -4866,11 +4899,6 @@ msgstr "Дадаць эмодзі"
 msgid "Add emoji to question"
 msgstr "Дадаць эмодзі ў пытанне"
 
-#. Modal or page title for the add-favorite-channels flow.
-#: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
-msgid "Add favorite channels"
-msgstr "Дадаць каналы ў абранае"
-
 #. Relationship action or header for sending a friend request to another user.
 #: src/features/relationship/utils/RelationshipMessageDescriptors.ts
 msgid "Add friend"
@@ -5066,30 +5094,32 @@ msgstr "Дадаць у меню праграм"
 msgid "Add to dictionary"
 msgstr "Дадаць у слоўнік"
 
+#. Title of the dialog for picking channels to add to the Favorite channels list.
 #. Tooltip and menu item that adds the current channel or DM to the Favorite channels list in the community list.
+#: src/features/expressions/components/modals/AddFavoriteChannelModal.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Add to Favorite channels"
 msgstr "Дадаць у абраныя каналы"
-
-#. Action label that pins the current channel, DM, or attachment to the favorites list.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Add to favorites"
-msgstr "Дадаць у абранае"
 
 #. Menu item and button that adds an image, GIF, video, sticker or link to Favorites.
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Add to Favorites"
 msgstr "Дадаць у абранае"
 
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
+msgid "Add to Favorites button"
+msgstr "Кнопка «Дадаць у абранае»"
+
 #. Desktop tabs. Tab menu item that opens a list of existing tab groups to move the tab into.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 #: src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts
 msgid "Add to group"
 msgstr "Дадаць у групу"
 
 #. Desktop tabs. Tab menu item that puts the tab in a new tab group.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Add to new group"
 msgstr "Дадаць у новую групу"
 
@@ -5198,10 +5228,10 @@ msgstr "Дададзены тэг {name}"
 msgid "Added to bookmarks"
 msgstr "Дададзена ў закладкі"
 
-#. Toast confirming an item was added to the favorites list.
+#. Toast confirming a channel, DM or group DM was added to the Favorite channels list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Added to favorites"
-msgstr "Дададзена ў абранае"
+msgid "Added to Favorite channels"
+msgstr "Дададзена ў абраныя каналы"
 
 #. Toast shown after adding something to Favorites. Followed by an Open action.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
@@ -7380,7 +7410,7 @@ msgstr "Няма на месцы"
 #. Desktop tabs. Button that goes back in the history of the current tab.
 #: src/features/auth/flow/IpAuthorizationScreen.tsx
 #: src/features/connection/components/modals/AddConnectionModal.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateForm.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildJoinForm.tsx
 #: src/features/guild/components/modals/add_guild_modal/TemplateImportForm.tsx
@@ -7948,6 +7978,11 @@ msgstr "Тлусты"
 msgid "Bookmark"
 msgstr "Закладка"
 
+#. Shown under "No bookmarks yet" on the empty Bookmarks page.
+#: src/features/favorites/components/BookmarkMessages.ts
+msgid "Bookmark a message to find it here later."
+msgstr "Дадайце паведамленне ў закладкі, каб потым знайсці яго тут."
+
 #. Generic action label that saves a message to the bookmarks list.
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -7957,10 +7992,10 @@ msgstr "Закладка"
 msgid "Bookmark message"
 msgstr "Дадаць у закладкі"
 
-#. Description text in the saved messages page.
+#. When a message was bookmarked. {date} is a date such as 9 Dec 2026.
 #: src/features/favorites/components/BookmarkMessages.ts
-msgid "Bookmark messages to save them for later."
-msgstr "Дадавайце паведамленні ў закладкі, каб захаваць іх на потым."
+msgid "Bookmarked {date}"
+msgstr "Дададзена ў закладкі {date}"
 
 #. Short label in the buttons tab. Keep it concise.
 #: src/features/user/components/modals/tabs/component_gallery_tab/ComponentGalleryTabButtonsTab.tsx
@@ -7972,7 +8007,7 @@ msgstr "Дададзена ў закладкі."
 #. Short label in the saved messages page. Keep it concise.
 #. Tab label in the inbox popout listing the user bookmarks.
 #: src/features/channel/components/modals/BookmarksBottomSheet.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/messaging/components/pages/SavedMessagesPage.tsx
 #: src/features/messaging/components/popouts/InboxPopout.tsx
 msgid "Bookmarks"
@@ -8588,6 +8623,11 @@ msgstr "Зараз яго нельга атрымаць. Адрэдагуйце 
 msgid "Can't connect"
 msgstr "Не ўдаецца падключыцца"
 
+#. Desktop tabs. Tooltip line on a tab whose account cannot connect to its server. {host} is the server address, for example chat.example.com.
+#: src/tabstrip/StripMessages.ts
+msgid "Can't connect to {host}"
+msgstr "Не ўдаецца падключыцца да {host}"
+
 #. Shown for a linked theme in Settings > Themes when its CSS file was moved or deleted. {path} is the full path of the CSS file.
 #: src/features/theme_settings/utils/LinkedThemeFile.ts
 msgid "Can't find {path}. Using the last loaded version."
@@ -8667,7 +8707,7 @@ msgid "Cancel"
 msgstr "Скасаваць"
 
 #. Stops an in-progress download and deletes the partial file.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Cancel download"
 msgstr "Скасаваць спампоўку"
 
@@ -8711,11 +8751,13 @@ msgid "Cancel scheduled switch"
 msgstr "Скасаваць запланаваны пераход"
 
 #. Desktop tabs. Button in the window title bar while adding another account. Closes the sign-in screen and goes back to the account that was open before.
+#. Desktop tabs. Button on the sign-in tab that stops adding an account and closes the tab.
 #. Desktop tabs. Menu item on the account being signed in that stops the sign-in and removes it from the rail.
 #: src/features/desktop_tabs/components/PendingSignInCancel.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/tabstrip/StripMessages.ts
 msgid "Cancel sign-in"
-msgstr ""
+msgstr "Скасаваць уваход"
 
 #. Billing button that starts subscription cancellation.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
@@ -8755,7 +8797,7 @@ msgid "Cancellation"
 msgstr "Прыглушэнне рэха"
 
 #. Status shown under a file name in the downloads panel after the user cancels the download. The part of the file that had already downloaded is deleted.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Cancelled. The partial file was deleted."
 msgstr "Скасавана. Часткова спампаваны файл выдалены."
 
@@ -9376,6 +9418,7 @@ msgid "channel"
 msgstr "канал"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
+#. Desktop tabs. Name of a tab showing a channel whose name is not loaded yet.
 #. Field label in the follow announcement channel dialog. The user picks the text channel that receives updates.
 #. Select label for the channel a webhook posts into.
 #. Short label in the channel layout. Keep it concise.
@@ -9388,6 +9431,7 @@ msgstr "канал"
 #: src/features/invite/components/InviteListItem.tsx
 #: src/features/lexical/composer/nodes/SlashSlotNode.ts
 #: src/features/webhook/components/WebhookListItem.tsx
+#: src/tabstrip/StripMessages.ts
 msgid "Channel"
 msgstr "Канал"
 
@@ -9414,11 +9458,6 @@ msgstr "Доступ да канала абноўлены"
 #: src/features/channel/components/channel_header/shared.ts
 msgid "Channel actions"
 msgstr "Дзеянні з каналам"
-
-#. Toast confirming a channel was added to the favorites list.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Channel added to favorites"
-msgstr "Канал дададзены ў абранае"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
@@ -9532,11 +9571,6 @@ msgstr "Перавызначэнні дазволаў канала"
 #: src/features/devtools/components/debug/RecordDebugModal.tsx
 msgid "Channel record"
 msgstr "Запіс канала"
-
-#. Toast confirming a channel was removed from the favorites list.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Channel removed from favorites"
-msgstr "Канал прыбраны з абранага"
 
 #. Root label for channel settings modal and settings search paths.
 #: src/features/user/components/settings_utils/ChannelSettingsConstants.ts
@@ -9889,6 +9923,11 @@ msgstr "Выберыце акно ў сістэмным дыялогу выба�
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Choose an account"
 msgstr "Выберыце ўліковы запіс"
+
+#. Desktop tabs. Small arrow button next to the new tab button, shown with two or more accounts. It opens a menu with a new tab item for each account.
+#: src/tabstrip/StripMessages.ts
+msgid "Choose an account for a new tab"
+msgstr "Выбраць уліковы запіс для новай укладкі"
 
 #. Hint under the account switcher heading while manage mode is on. The order of accounts also sets which number key switches to each one.
 #: src/features/auth/components/accounts/account_switcher/AccountSwitcherMessages.ts
@@ -10300,7 +10339,7 @@ msgid "Clear friends search"
 msgstr "Ачысціць пошук сяброў"
 
 #. Removes finished downloads from the downloads panel. Downloaded files stay on disk and in-progress downloads stay in the list.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Clear list"
 msgstr "Ачысціць спіс"
 
@@ -10539,7 +10578,7 @@ msgid "Close DM"
 msgstr "Закрыць прыватны чат"
 
 #. Desktop tabs. Tab group menu item that closes every tab in the group.
-#: src/features/desktop_tabs/components/TabGroupContextMenu.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "Close group"
 msgstr "Закрыць групу"
 
@@ -10554,25 +10593,25 @@ msgid "Close modal"
 msgstr "Закрыць мадальнае акно"
 
 #. Desktop tabs. Tab menu item that closes every other tab except pinned tabs.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Close other tabs"
-msgstr ""
+msgstr "Закрыць іншыя ўкладкі"
 
 #. Desktop tabs. Button on a tab that closes it.
-#. Desktop tabs. Tab menu item that closes the tab.
+#. Desktop tabs. Menu item in the split view pane menu that closes the tab shown in that pane.
 #. Keyboard shortcut label for desktop tabs. Closes the current tab.
 #. macOS File menu item in desktop tabs mode. Closes the current tab.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/SplitViewMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 #: src/features/input/state/InputKeybind.ts
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Close tab"
-msgstr ""
+msgstr "Закрыць укладку"
 
 #. Desktop tabs. Tab menu item that closes the tabs after this one except pinned tabs.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Close tabs to the right"
-msgstr ""
+msgstr "Закрыць укладкі справа"
 
 #. Body of the close confirmation alert for a group DM. Reassures that the DM can be reopened.
 #: src/features/channel/components/direct_message/useDMListItemHandlers.tsx
@@ -10760,7 +10799,7 @@ msgid "Collapse devices"
 msgstr "Згарнуць прылады"
 
 #. Desktop tabs. Tab group menu item that folds the group so only its name shows.
-#: src/features/desktop_tabs/components/TabGroupContextMenu.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "Collapse group"
 msgstr "Згарнуць групу"
 
@@ -10799,7 +10838,7 @@ msgstr "колер"
 #. Desktop tabs. Label of the colour choices in the tab group dialog.
 #. Label of the role color choice.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/desktop_tabs/components/TabGroupEditModal.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 #: src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleMessages.ts
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
 msgid "Color"
@@ -11198,7 +11237,7 @@ msgid "Complete payment"
 msgstr "Завяршыць аплату"
 
 #. Status shown under a file name in the downloads panel once the file has finished downloading. Keep it short.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Completed"
 msgstr "Завершана"
 
@@ -13500,10 +13539,10 @@ msgstr "Стварыць прыватны чат"
 msgid "Create emoji & stickers"
 msgstr "Ствараць эмодзі і стыкеры"
 
-#. Accessible label for the create-favorite-category form.
+#. Accessible label for the form that creates a category in the Favorite channels list.
 #: src/features/expressions/components/modals/CreateFavoriteCategoryModal.tsx
-msgid "Create favorite category form"
-msgstr "Форма стварэння катэгорыі абранага"
+msgid "Create Favorite channels category form"
+msgstr "Форма стварэння катэгорыі ў абраных каналах"
 
 #. Accessible label for the create-from-template form element. Used by assistive tech only.
 #: src/features/guild/components/modals/add_guild_modal/shared.ts
@@ -15363,6 +15402,7 @@ msgstr "Прамы ўвод"
 
 #. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
 #. Context shown under a mention from a direct message on another account in the inbox.
+#. Desktop tabs. Name of a tab showing a direct message whose name is not loaded yet.
 #. Generic singular label for a direct message conversation (distinct from the plural DIRECT_MESSAGES section heading).
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
@@ -15370,6 +15410,7 @@ msgstr "Прамы ўвод"
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
+#: src/tabstrip/StripMessages.ts
 msgid "Direct message"
 msgstr "Прыватнае паведамленне"
 
@@ -15494,10 +15535,6 @@ msgstr "Адключыць убудаваныя"
 #: src/features/app/components/layout/app_layout/nagbars/DesktopNotificationNagbar.tsx
 msgid "Disable desktop notifications?"
 msgstr "Адключыць апавяшчэнні на камп’ютары?"
-
-#: src/features/expressions/components/FavoritesWelcomeSection.tsx
-msgid "Disable favorites"
-msgstr "Адключыць абранае"
 
 #. Troubleshooting menu item. Turns off Chromium hardware acceleration and restarts the desktop app.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -16225,7 +16262,7 @@ msgid "Downloading update {current} of {total}…"
 msgstr "Спампоўванне {current} абнаўлення (усяго {total})…"
 
 #. Heading of the downloads panel.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Downloads"
 msgstr "Спампоўкі"
 
@@ -16570,10 +16607,8 @@ msgstr "Рэдагуйце глабальныя налады, такія як н
 
 #. Action label for editing a group DM (name, icon, members).
 #. Desktop tabs. Tab group menu item that opens the dialog to rename the group and change its colour.
-#. Desktop tabs. Title of the dialog that names a tab group and picks its colour.
 #: src/features/channel/components/direct_message/GroupDMWelcomeSection.tsx
-#: src/features/desktop_tabs/components/TabGroupContextMenu.tsx
-#: src/features/desktop_tabs/components/TabGroupEditModal.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Edit group"
 msgstr "Рэдагаваць групу"
@@ -16759,8 +16794,8 @@ msgstr "зменена"
 
 #. Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text.
 #: src/features/favorites/components/BookmarkMessages.ts
-msgid "Edited after you saved it"
-msgstr "Зменена пасля таго, як вы яго захавалі"
+msgid "Edited after you bookmarked it"
+msgstr "Зменена пасля дадавання ў закладкі"
 
 #. Activity log detail row under a forum channel whose post tag was renamed or changed. It continues the entry summary, so it has no subject. It is a past tense record of a change the actor in the summary already made, never an instruction to the reader. {name} is the new tag name in bold.
 #: src/features/guild/utils/guild_tabs/audit_log/AuditLogForumPresentation.ts
@@ -17043,11 +17078,6 @@ msgstr "Смайлікі"
 msgid "Empty edit"
 msgstr "Пустое рэдагаванне"
 
-#. Short label in the app layout favorites channel list content.
-#: src/features/app/components/layout/FavoritesChannelListContent.tsx
-msgid "Empty favorites"
-msgstr "Абранае пустое"
-
 #. Button or menu action label in the invites disable invites button. Keep it concise.
 #. Primary button label in the enable-invites confirmation modal.
 #: src/features/app/components/layout/GuildLayout.tsx
@@ -17137,11 +17167,6 @@ msgstr "Уключыць хуткія дзеянні для кланіраван
 #: src/features/user/components/modals/tabs/component_gallery_tab/index.tsx
 msgid "Enable extra option"
 msgstr "Уключыць дадатковы параметр"
-
-#. Toggle label and settings search entry for controlling whether favorites are visible throughout the app.
-#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
-msgid "Enable favorites"
-msgstr "Уключыць абранае"
 
 #. Troubleshooting menu item. Turns Chromium hardware acceleration back on and restarts the desktop app.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -18002,6 +18027,13 @@ msgstr "Выйсці з рэжыму «карцінка ў карцінцы»"
 msgid "Exit preview"
 msgstr "Выйсці з папярэдняга прагляду"
 
+#. Desktop tabs. Button in the header of the right-hand split view pane that ends split view.
+#. Desktop tabs. Menu item that ends split view and keeps both tabs open.
+#: src/features/desktop_tabs/components/SplitConversationPane.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "Exit split view"
+msgstr "Выйсці з падзеленага выгляду"
+
 #. Short label in the unread channels content.
 #: src/features/app/components/floating/UnreadChannelsContent.tsx
 msgid "Expand"
@@ -18035,7 +18067,7 @@ msgid "Expand channel topic"
 msgstr "Разгарнуць тэму канала"
 
 #. Desktop tabs. Tab group menu item that unfolds a collapsed group to show its tabs.
-#: src/features/desktop_tabs/components/TabGroupContextMenu.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "Expand group"
 msgstr "Разгарнуць групу"
 
@@ -18158,7 +18190,7 @@ msgstr "Налада фільтра змесціва адкрытага хара
 #. Short label in the Explore page header.
 #: src/features/app/components/layout/DiscoveryGuildHeader.tsx
 #: src/features/channel/components/guild_members_page/MemberTableRow.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/navigation/utils/AppPageLinks.ts
 msgid "Explore"
 msgstr "Агляд"
@@ -18311,7 +18343,7 @@ msgid "Fail message sends"
 msgstr "Імітаваць збоі адпраўкі паведамленняў"
 
 #. Status shown under a file name in the downloads panel when the download did not finish. Keep it short.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Failed"
 msgstr "Памылка"
 
@@ -18462,11 +18494,6 @@ msgstr "Не ўдалося загрузіць вашы суполкі і гру
 msgid "Failed to pin DM"
 msgstr "Не ўдалося замацаваць прыватны чат"
 
-#. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
-#: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
-msgid "Failed to pin group"
-msgstr "Не ўдалося замацаваць групу"
-
 #. Error toast when pinning a group DM fails.
 #: src/features/ui/action_menu/items/dm_menu_data/shared.ts
 msgid "Failed to pin group DM"
@@ -18570,11 +18597,6 @@ msgstr "Не ўдалося перадаць правы ўладальніка"
 msgid "Failed to unpin DM"
 msgstr "Не ўдалося адмацаваць прыватны чат"
 
-#. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
-#: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
-msgid "Failed to unpin group"
-msgstr "Не ўдалося адмацаваць групу"
-
 #. Error toast when unpinning a group DM fails.
 #: src/features/ui/action_menu/items/dm_menu_data/shared.ts
 msgid "Failed to unpin group DM"
@@ -18629,31 +18651,14 @@ msgstr "Значок сайта"
 msgid "Favorite {gifProviderName} GIFs"
 msgstr "Абраныя GIF з {gifProviderName}"
 
+#. Desktop tabs. Label of a tab showing the Favorite channels list.
+#. Name of the list of channels and DMs someone added to it, shown in the community list and its header.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
-msgid "Favorite button"
-msgstr "Кнопка «У абранае»"
-
-#. Action that adds a channel to the favorites list.
-#. DM list context menu item that adds a community channel to favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Favorite channel"
-msgstr "Дадаць канал у абранае"
-
-#. Name of the list of channels and DMs someone starred, shown in the community list and its header.
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
 msgid "Favorite channels"
 msgstr "Абраныя каналы"
-
-#. Action that adds a DM to the favorites list.
-#. DM list context menu item that adds a one-on-one DM to favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Favorite DM"
-msgstr "Дадаць прыватны чат у абранае"
 
 #. Tooltip and label of the menu button in the favorite GIFs view of the gif picker.
 #: src/features/channel/components/pickers/gif/GifPickerHeader.tsx
@@ -18665,26 +18670,20 @@ msgstr "Параметры абраных GIF"
 msgid "Favorite GIFs"
 msgstr "Абраныя GIF"
 
-#. Action that adds a group DM to the favorites list.
-#. DM list context menu item that adds a group DM to favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Favorite group DM"
-msgstr "Дадаць групавы чат у абранае"
-
 #. Role description announced for an inline pill that shows a link to saved media sent from the favorites picker. Lowercase.
 #: src/features/messaging/components/markdown/renderers/LinkRenderer.tsx
 msgid "favorite link"
 msgstr "спасылка з абранага"
 
-#. Desktop tabs. Label of a tab showing favorites.
 #. Name of Favorites, the collection of images, GIFs, videos, stickers and links someone keeps. Used as a tab, a heading and a settings tab.
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-#: src/features/user/components/settings_utils/section_registry/AppearanceSections.ts
 msgid "Favorites"
 msgstr "Абранае"
+
+#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
+#: src/features/user/components/settings_utils/section_registry/ChatSettingsSections.ts
+msgid "Favorites autocomplete"
+msgstr "Аўтадапаўненне абранага"
 
 #. Tooltip and accessible label of the menu button next to the Favorites search box.
 #: src/features/favorites/components/FavoritesMessages.ts
@@ -19066,6 +19065,11 @@ msgstr "Fluxer не можа адкрыць гэту папку. Імпарту�
 msgid "Fluxer can't read this folder."
 msgstr "Fluxer не можа прачытаць гэту папку."
 
+#. Description of the switch that keeps copies of favorites on this computer.
+#: src/features/favorites/components/FavoritesSettings.tsx
+msgid "Fluxer copies every favorite into a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from its copy in that folder."
+msgstr "Fluxer капіюе кожны элемент абранага ў выбраную вамі папку і абнаўляе яе, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з копіі ў гэтай папцы."
+
 #. Problem shown at the top of the quick CSS editor when the whole sheet was left out.
 #: src/features/theme_settings/editor/CssLint.ts
 msgid "Fluxer couldn't apply this CSS. Check it for a broken comment, string or bracket."
@@ -19129,11 +19133,6 @@ msgstr "Fluxer трэба перазапусціць, каб ужыць гэту
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
 msgid "Fluxer needs to restart to apply this change. Your call will end."
 msgstr "Fluxer трэба перазапусціць, каб ужыць гэту змену. Ваш званок завершыцца."
-
-#. Description of the switch that keeps copies of favorites on this computer.
-#: src/features/favorites/components/FavoritesSettings.tsx
-msgid "Fluxer saves every favorite as a file in a folder you choose and updates the folder when you add or remove favorites. If the original file of a favorite is no longer available, you can restore it from this copy."
-msgstr "Fluxer захоўвае кожны элемент абранага як файл у выбранай вамі папцы і абнаўляе папку, калі вы дадаеце або прыбіраеце абранае. Калі арыгінальны файл элемента больш недаступны, яго можна аднавіць з гэтай копіі."
 
 #. Status shown when browser sign-in status polling gives up after repeated failures.
 #: src/features/auth/flow/auth_login_core/AuthLoginBrowserStep.tsx
@@ -19539,7 +19538,7 @@ msgstr "Форум"
 #. Tooltip on the forward button in the inline message hover action bar.
 #: src/features/channel/components/MessageActionBar.tsx
 #: src/features/channel/components/MessageActionMenu.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Forward"
 msgstr "Пераслаць"
 
@@ -19709,7 +19708,7 @@ msgstr "Сяброўскі бот"
 #: src/features/app/components/layout/sidebar_nav/FluxerButton.tsx
 #: src/features/channel/components/direct_message/DirectMessageList.tsx
 #: src/features/connection/components/modals/EditConnectionModal.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/search/utils/QuickSwitcherModalUtils.tsx
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -20559,7 +20558,7 @@ msgstr "Перайсці ў шостую суполку"
 #. Keyboard shortcut label for desktop tabs. {number} is the tab position from 1 to 9.
 #: src/features/input/state/InputKeybind.ts
 msgid "Go to tab {number}"
-msgstr ""
+msgstr "Перайсці да ўкладкі {number}"
 
 #. Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.
 #: src/features/input/state/input_keybind/shared.ts
@@ -20727,7 +20726,7 @@ msgstr "Групавы чат"
 #. Desktop tabs. Label of the name field in the tab group dialog.
 #. Short label in the edit group modal. Keep it concise.
 #: src/features/channel/components/modals/EditGroupModal.tsx
-#: src/features/desktop_tabs/components/TabGroupEditModal.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "Group name"
 msgstr "Назва групы"
 
@@ -21028,6 +21027,7 @@ msgid "Hide {productName} button"
 msgstr "Схаваць кнопку {productName}"
 
 #. Desktop tabs. Menu item that hides the bar of signed-in accounts on the left edge of the window.
+#: src/features/app/components/floating/UserAreaAccountSwitchMenu.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Hide account bar"
 msgstr "Схаваць панэль уліковых запісаў"
@@ -21081,10 +21081,10 @@ msgstr "Схаваць кнопку спампоўкі"
 msgid "Hide expiration footnotes"
 msgstr "Схаваць зноскі пра тэрмін дзеяння"
 
-#. Toggle / action label that collapses or hides the favorites section.
+#. Action label that hides the Favorite channels list and its buttons and menu items everywhere in the app.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Hide favorites"
-msgstr "Схаваць абранае"
+msgid "Hide Favorite channels"
+msgstr "Схаваць абраныя каналы"
 
 #. Button in the forum header that collapses the post guidelines.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -22012,7 +22012,7 @@ msgstr "У выкліку"
 #. Desktop tabs. Third tooltip line on the account rail. {duration} is a timer such as 4:05 or 1:02:30.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "In a call for {duration}"
-msgstr ""
+msgstr "У выкліку: {duration}"
 
 #. Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up.
 #: src/features/messaging/components/poll/PollPrivacyLine.tsx
@@ -23300,6 +23300,11 @@ msgstr "Пакінуць цяперашнія налады"
 msgid "Keep Neko still"
 msgstr "Не дазваляць Нэка рухацца"
 
+#. Button label in a popped-out voice window titlebar that keeps the window above other windows.
+#: src/features/ui/popout_window/PopoutTitlebar.tsx
+msgid "Keep on top"
+msgstr "Паказваць паверх іншых вокнаў"
+
 #. Button that closes the dialog that withdraws from one Operator Pass, without withdrawing.
 #: src/features/premium/components/operator_pass/OperatorPassWithdrawModal.tsx
 msgid "Keep pass"
@@ -23670,7 +23675,7 @@ msgstr "Пакінуць ціха"
 #. Desktop tabs. Title of the dialog shown before unloading or signing out of the account that is in a call.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Leave the call?"
-msgstr ""
+msgstr "Пакінуць выклік?"
 
 #. Button for a stage speaker that moves them back to the audience and turns off their camera and screen share. They stay connected and keep listening.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -24503,6 +24508,11 @@ msgstr "Канал зноў успадкоўвае наладу змесціва
 msgid "Mail"
 msgstr "Пошта"
 
+#. Desktop tabs. Accessible name of the left-hand pane of split view, which shows the current page.
+#: src/features/desktop_tabs/components/LocationSplitLayout.tsx
+msgid "Main view"
+msgstr "Асноўны выгляд"
+
 #. Maintenance banner message shown after a planned status-page maintenance finishes. Keep the tone plain.
 #: src/features/app/components/layout/app_layout/nagbars/ScheduledMaintenanceNagbar.tsx
 msgid "Maintenance is complete."
@@ -24706,8 +24716,10 @@ msgid "Mark {channelName} as read on {accountName}"
 msgstr "Пазначыць {channelName} як прачытаны ў уліковым запісе {accountName}"
 
 #. Action label in the inbox popout overflow menu. Marks every inbox channel as read.
+#. Desktop tabs. Account bar menu item that marks every community, channel and direct message of this account as read.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/messaging/components/popouts/InboxPopout.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/settings_utils/search_index/ChatSettingsIndex.ts
 msgid "Mark all as read"
 msgstr "Пазначыць усё як прачытанае"
@@ -25482,7 +25494,7 @@ msgstr "Згадаць гэту ролю?"
 #. Desktop tabs. Label of a tab showing recent mentions.
 #. Generic section / tab label for the mentions inbox.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/guild/components/modals/GuildNotificationSettingsModal.tsx
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 #: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
@@ -25514,7 +25526,7 @@ msgstr "Толькі ўпаміны"
 #. Desktop tabs. Part of the accessible name of an account on the rail, read after the account name. {count} is a number. Plural forms are not available here, so keep the number after a colon.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Mentions: {count}"
-msgstr ""
+msgstr "Упаміны: {count}"
 
 #: src/features/input/utils/KeybindUtils.ts
 msgctxt "keyboard-key-name"
@@ -26338,6 +26350,11 @@ msgstr "Перамясціць прыладу ў…"
 msgid "Move down"
 msgstr "Перамясціць ніжэй"
 
+#. Keyboard shortcut label for desktop tabs when tabs from all accounts share one bar. Moves keyboard focus from the page to the tab bar at the top of the window.
+#: src/features/input/state/InputKeybind.ts
+msgid "Move focus to the tab bar"
+msgstr "Перавесці фокус на панэль укладак"
+
 #. Label in the keybinds tab.
 #: src/features/user/components/modals/tabs/keybinds_tab/AssignableActionOptions.ts
 msgid "Move forward through page history"
@@ -26657,10 +26674,10 @@ msgstr "Адкл. апавяшчэнні ад асабістых чатаў"
 msgid "Mute entrance sound"
 msgstr "Выключыць гук уваходу"
 
-#. Action label that mutes notifications for the favourites pseudo-guild.
+#. Action label that mutes notifications for every channel in the Favorite channels list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Mute favorites"
-msgstr "Заглушыць абранае"
+msgid "Mute Favorite channels"
+msgstr "Выключыць апавяшчэнні абраных каналаў"
 
 #. Settings search entry label. Names the settings search entry in the settings UI.
 #: src/features/user/components/settings_utils/search_index/KeybindsIndex.ts
@@ -27227,9 +27244,14 @@ msgid "New settings stay here for 30 days."
 msgstr "Новыя налады застаюцца тут 30 дзён."
 
 #. Desktop tabs. Button after the last tab that opens a new tab.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "New tab"
-msgstr ""
+msgstr "Новая ўкладка"
+
+#. Desktop tabs. Item in the new tab menu that opens a tab for one signed-in account. {account} says which account, for example "alex on fluxer.app".
+#: src/tabstrip/StripMessages.ts
+msgid "New tab in {account}"
+msgstr "Новая ўкладка для {account}"
 
 #. Accessible name of the menu that chooses what a new desktop tab shows when it opens.
 #. Settings entry label for choosing what a new desktop tab shows when it opens.
@@ -27283,7 +27305,7 @@ msgstr "Наступнае далучэнне"
 #. Keyboard shortcut label for desktop tabs. Moves to the next tab.
 #: src/features/input/state/InputKeybind.ts
 msgid "Next tab"
-msgstr ""
+msgstr "Наступная ўкладка"
 
 #. Security settings: second paragraph of the confirmation modal for turning on passkey-based two-factor authentication. The button below it opens the passkey prompt of the browser or device.
 #: src/features/user/components/modals/tabs/account_security_tab/SecurityTab.tsx
@@ -27557,6 +27579,11 @@ msgstr "Тут не зададзены гук уваходу"
 msgid "No favorite {gifProviderName} GIFs"
 msgstr "Няма абраных GIF з {gifProviderName}"
 
+#. Empty state shown in the Favorite channels list when nothing has been added to it yet.
+#: src/features/app/components/layout/FavoritesChannelListContent.tsx
+msgid "No favorite channels yet"
+msgstr "Пакуль няма абраных каналаў"
+
 #. Empty-state text in the channel and chat gif picker view.
 #: src/features/channel/components/pickers/gif/GifPickerView.tsx
 msgid "No favorite GIFs yet"
@@ -27633,6 +27660,11 @@ msgstr "Запрашэнні не створаны"
 #: src/features/input/components/KeybindRecorder.tsx
 msgid "No keybind set"
 msgstr "Спалучэнне клавіш не зададзена"
+
+#. Shown in the keyboard shortcuts cheatsheet when no shortcut matches the search.
+#: src/features/input/components/modals/KeyboardShortcutsCheatsheetModal.tsx
+msgid "No keybinds found"
+msgstr "Спалучэнні клавіш не знойдзены"
 
 #: src/features/user/components/modals/tabs/keybinds_tab/DefaultKeybindsList.tsx
 msgid "No keybinds match that search."
@@ -28239,9 +28271,11 @@ msgid "Not listed."
 msgstr "Не на сцяне."
 
 #. Desktop tabs. Third tooltip line for an account that is signed in but not loaded to save memory.
+#. Desktop tabs. Tooltip line on a tab whose account is signed in but not loaded to save memory.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/tabstrip/StripMessages.ts
 msgid "Not loaded"
-msgstr ""
+msgstr "Не загружаны"
 
 #. Button in the bar above the message box that hides the send gift question. The gift stays ready to send.
 #. Button that cancels a subscription billing change.
@@ -28461,7 +28495,7 @@ msgstr "Гучнасць апавяшчэнняў"
 #. Desktop tabs. Label of a tab showing notifications.
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/app/components/layout/MobileBottomNav.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/notification/components/pages/NotificationsPage.tsx
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Notifications"
@@ -29136,6 +29170,11 @@ msgstr "Адкрыць аніміраваны GIF на ўвесь экран"
 msgid "Open animated GIF video in full view"
 msgstr "Адкрыць аніміраванае GIF-відэа на ўвесь экран"
 
+#. Desktop tabs. Button in the header of the right-hand split view pane that ends split view and shows this conversation full width.
+#: src/features/desktop_tabs/components/SplitConversationPane.tsx
+msgid "Open as main view"
+msgstr "Адкрыць як асноўны выгляд"
+
 #. Button or menu action label in the channel and chat attachment grid item. Keep it concise.
 #: src/features/channel/components/embeds/attachments/AttachmentGridItem.tsx
 msgid "Open audio in full view"
@@ -29298,15 +29337,15 @@ msgstr "Адкрыць панэль эмодзі"
 msgid "Open event sink"
 msgstr "Адкрыць прыёмнік падзей"
 
+#. Accessible label of the button in the Favorite channels header that opens its menu.
+#: src/features/app/components/layout/FavoritesGuildHeader.tsx
+msgid "Open Favorite channels menu"
+msgstr "Адкрыць меню абраных каналаў"
+
 #. Shown next to the keyboard shortcut that opens the Favorites tab.
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Open Favorites"
 msgstr "Адкрыць абранае"
-
-#. Short label in the app layout favorites guild header.
-#: src/features/app/components/layout/FavoritesGuildHeader.tsx
-msgid "Open favorites menu"
-msgstr "Адкрыць меню абранага"
 
 #. Media context menu action that opens the file URL in an external browser.
 #: src/features/ui/action_menu/items/MediaMenuData.tsx
@@ -29393,6 +29432,12 @@ msgstr "Адкрыць як асноўны канал"
 msgid "Open in new tab"
 msgstr "Адкрыць у новай укладцы"
 
+#. Desktop tabs. Label on the highlighted half of the window while a tab is dragged to its edge, showing where the tab will open in split view.
+#. Desktop tabs. Tab menu item that shows this conversation next to the current tab, with the current tab on the left and this one on the right.
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "Open in split view"
+msgstr "Адкрыць у падзеленым выглядзе"
+
 #. Button in the modal that applied a shared theme. Opens Settings > Themes.
 #: src/features/theme/components/modals/ThemeAcceptModal.tsx
 msgid "Open in Themes"
@@ -29423,12 +29468,17 @@ msgstr "Значок адкрыцця меню"
 #. Keyboard shortcut label for desktop tabs. Opens a new tab with the quick switcher.
 #: src/features/input/state/InputKeybind.ts
 msgid "Open new tab"
-msgstr ""
+msgstr "Адкрыць новую ўкладку"
 
 #. Button in the invite accept modal that switches to the signed-in account on another instance and opens the invite there, used when the account name is unknown. instanceName is a server or instance domain.
 #: src/features/invite/components/modals/InviteAcceptModal.tsx
 msgid "Open on {instanceName}"
 msgstr "Адкрыць на {instanceName}"
+
+#. Keyboard shortcut label for desktop tabs. Shows the current tab next to the nearest conversation tab, or ends split view when it is open.
+#: src/features/input/state/InputKeybind.ts
+msgid "Open or close split view"
+msgstr "Адкрыць або закрыць падзелены выгляд"
 
 #. Button in the Operator Pass checkout dialog while the app waits for the payment. It opens the same payment page again in the web browser.
 #: src/features/premium/components/modals/OperatorPassCheckoutModal.tsx
@@ -29699,7 +29749,7 @@ msgstr "Сертыфікат аператара"
 
 #. Desktop tabs. Label of a tab showing the Operator Pass page. Operator Pass is a product name.
 #. Product name of the Operator Pass, shown as a link on the Plutonium page that opens the Operator Pass page on the website.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts
 msgid "Operator Pass"
 msgstr "Operator Pass"
@@ -30941,7 +30991,7 @@ msgstr "Замацоўваць і адмацоўваць любыя паведа
 #. Keyboard shortcut label for desktop tabs. Pins or unpins the current tab.
 #: src/features/input/state/InputKeybind.ts
 msgid "Pin or unpin tab"
-msgstr ""
+msgstr "Замацаваць або адмацаваць укладку"
 
 #. Post menu action that pins a forum post to the top of the forum.
 #: src/features/forum/utils/ForumMessageDescriptors.ts
@@ -30949,20 +30999,24 @@ msgid "Pin post"
 msgstr "Замацаваць допіс"
 
 #. Desktop tabs. Tab menu item that pins the tab so navigating away opens a new tab instead.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Pin tab"
-msgstr ""
+msgstr "Замацаваць укладку"
 
 #. Body of the confirmation alert shown when pinning a message.
 #: src/features/channel/components/MessageActionUtils.tsx
 msgid "Pin this message to the channel for everyone to see."
 msgstr "Замацаваць гэта паведамленне ў канале, каб яго бачылі ўсе."
 
-#. Emoji context menu action that keeps the emoji at the top of the emoji picker.
-#. Sticker context menu action that keeps the sticker at the top of the sticker picker.
+#. Emoji context menu action that pins the emoji to the Pinned section at the top of your emoji picker.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Pin to top"
-msgstr "Замацаваць уверсе"
+msgid "Pin to emoji picker"
+msgstr "Замацаваць у панэлі выбару эмодзі"
+
+#. Sticker context menu action that pins the sticker to the Pinned section at the top of your sticker picker.
+#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
+msgid "Pin to sticker picker"
+msgstr "Замацаваць у панэлі выбару стыкераў"
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #. Voice stats field label (mobile voice lobby). Shows current latency in ms.
@@ -30986,10 +31040,15 @@ msgstr "Пінг: {currentLatency} мс"
 msgid "Pink"
 msgstr "Ружовы"
 
-#. Screen reader fragment for a pinned message. Lowercase because it appears inside a longer sentence.
 #. Screen-reader fragment announcing that the DM list row is pinned. Lowercase fragment.
 #: src/features/channel/components/direct_message/DMListItem.tsx
+msgctxt "pinned DM"
+msgid "pinned"
+msgstr "замацаваны"
+
+#. Screen reader fragment for a pinned message. Lowercase because it appears inside a longer sentence.
 #: src/features/messaging/utils/MessageAccessibleName.ts
+msgctxt "pinned message"
 msgid "pinned"
 msgstr "замацавана"
 
@@ -30998,11 +31057,9 @@ msgstr "замацавана"
 msgid "Pinned"
 msgstr "Замацавана"
 
-#. Heading of the emojis someone pinned to the top of the emoji picker.
-#. Heading of the stickers someone pinned to the top of the sticker picker.
-#: src/features/channel/components/emoji_picker/hooks/useVirtualRows.ts
-#: src/features/channel/components/sticker_picker/hooks/useVirtualRows.ts
-msgctxt "expression picker section"
+#. Heading of the section at the top of the emoji and sticker pickers that holds the emojis and stickers you pinned there.
+#: src/features/channel/components/pickers/shared/PickerRows.ts
+msgctxt "picker section"
 msgid "Pinned"
 msgstr "Замацаваныя"
 
@@ -31010,11 +31067,6 @@ msgstr "Замацаваныя"
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Pinned DM"
 msgstr "Прыватны чат замацаваны"
-
-#. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
-#: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
-msgid "Pinned group"
-msgstr "Група замацавана"
 
 #. Toast confirming a group DM was pinned in the sidebar.
 #: src/features/ui/action_menu/items/dm_menu_data/shared.ts
@@ -31635,7 +31687,7 @@ msgstr "За апошнюю гадзіну"
 #. Keyboard shortcut label for desktop tabs. Moves to the previous tab.
 #: src/features/input/state/InputKeybind.ts
 msgid "Previous tab"
-msgstr ""
+msgstr "Папярэдняя ўкладка"
 
 #. Label for the SHA-256 fingerprint of the instance certificate the person trusted before it changed.
 #: src/features/auth/flow/instance_selector/InstanceCertificateNotice.tsx
@@ -31768,7 +31820,7 @@ msgstr "Апрацоўка"
 
 #. Desktop tabs. Label of a tab opening the profile of someone whose name is not loaded yet.
 #. User settings tab for editing the current user profile.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 #: src/features/user/components/settings_utils/SettingsConstants.tsx
 msgid "Profile"
 msgstr "Профіль"
@@ -31889,6 +31941,7 @@ msgid "Pronouns"
 msgstr "Займеннікі"
 
 #: src/features/user/components/modals/user_profile_modal/UserProfileModalUserInfo.tsx
+#: src/features/user/components/modals/UserProfileMobileSheet.tsx
 #: src/features/user/components/profile/profile_card/ProfileCardUserInfo.tsx
 msgid "Pronouns: "
 msgstr "Займеннікі: "
@@ -33140,11 +33193,6 @@ msgstr "Выдаліць са слоўніка"
 msgid "Remove from Favorite channels"
 msgstr "Прыбраць з абраных каналаў"
 
-#. Action label that unpins the current channel, DM, or attachment from the favorites list.
-#: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Remove from favorites"
-msgstr "Прыбраць з абранага"
-
 #. Menu item and button that removes an item from Favorites.
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Remove from Favorites"
@@ -33153,14 +33201,14 @@ msgstr "Прыбраць з абранага"
 #. Desktop tabs. Tab menu item that takes the tab out of its tab group.
 #. Group DM action that removes the selected member from the group.
 #. Group DM action that removes the selected member from the group.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 #: src/features/ui/action_menu/GroupDMContextMenu.tsx
 #: src/features/ui/action_menu/UserContextMenu.tsx
 msgid "Remove from group"
 msgstr "Выдаліць з групы"
 
 #. Removes a finished download from the downloads panel.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Remove from list"
 msgstr "Выдаліць са спіса"
 
@@ -33180,11 +33228,6 @@ msgstr "Прыбраць з раздзела"
 #: src/features/threads/utils/ThreadMessageDescriptors.ts
 msgid "Remove from thread"
 msgstr "Выдаліць з ланцужка"
-
-#. Button label in a popped-out voice window titlebar that unpins the window from staying above others.
-#: src/features/ui/popout_window/PopoutTitlebar.tsx
-msgid "Remove from top"
-msgstr "Не паказваць паверх іншых вокнаў"
 
 #: src/features/channel/components/modals/EditGroupModal.tsx
 #: src/features/guild/components/modals/add_guild_modal/GuildCreateShared.tsx
@@ -33354,10 +33397,10 @@ msgstr "Роля {roleName} прыбрана"
 msgid "Removed from bookmarks"
 msgstr "Прыбрана з закладак"
 
-#. Toast confirming an item was removed from the favorites list.
+#. Toast confirming a channel, DM or group DM was removed from the Favorite channels list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Removed from favorites"
-msgstr "Прыбрана з абранага"
+msgid "Removed from Favorite channels"
+msgstr "Прыбрана з абраных каналаў"
 
 #. Toast shown after an item was removed from Favorites. Followed by an Undo action.
 #: src/features/favorites/commands/FavoriteItemCommands.tsx
@@ -34325,6 +34368,11 @@ msgstr "Змяніць памер замацаваных паведамленн�
 msgid "Resize sidebar"
 msgstr "Змяніць памер бакавой панэлі"
 
+#. Desktop tabs. Accessible name of the divider between the two panes of split view. The arrow keys move it.
+#: src/features/desktop_tabs/components/LocationSplitLayout.tsx
+msgid "Resize split view"
+msgstr "Змяніць памер падзеленага выгляду"
+
 #. Accessible label of the handle that resizes the floating quick CSS editor panel.
 #: src/features/theme_settings/components/QuickCssEditorPanel.tsx
 msgid "Resize the editor"
@@ -34353,7 +34401,7 @@ msgstr "Згенераваныя папярэднія прагляды і раз
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
 msgid "Restart"
-msgstr ""
+msgstr "Перазапусціць"
 
 #. Tray menu item that restarts the desktop app process.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -34382,7 +34430,7 @@ msgstr "Перазапусціць {productName}?"
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 #: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedExperimentalControls.tsx
 msgid "Restart Fluxer?"
-msgstr ""
+msgstr "Перазапусціць Fluxer?"
 
 #. Button in the instance selector that restarts the desktop app after trusting a replacement certificate.
 #. Confirm button that restarts the desktop app.
@@ -34401,7 +34449,7 @@ msgstr "Перазапусціць, каб абнавіць"
 #. Desktop tabs. Title of the dialog shown before applying an update while a call is active.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Restart to update?"
-msgstr ""
+msgstr "Перазапусціць, каб абнавіць?"
 
 #. Status line in the desktop update window right before the desktop app restarts to apply an update.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
@@ -34429,8 +34477,10 @@ msgstr "Аднавіць уліковы запіс"
 msgid "Restore all"
 msgstr "Аднавіць усё"
 
+#. Desktop tabs. Window button in the tab bar when the window is maximised.
 #. Short label in the app layout native titlebar.
 #: src/features/app/components/layout/NativeWindowControls.tsx
+#: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Restore window"
 msgstr "Аднавіць акно"
 
@@ -34564,6 +34614,11 @@ msgstr "Зваротны пошук аватара"
 #: src/features/ui/action_menu/items/UserImageMenuItems.tsx
 msgid "Reverse search banner"
 msgstr "Зваротны пошук банера"
+
+#. Desktop tabs. Menu item that swaps the left and right panes of split view.
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "Reverse views"
+msgstr "Памяняць выгляды месцамі"
 
 #. Button label on the policy-update nagbar. Opens the updated policies modal.
 #. Button that opens an incoming Operator Pass offer to accept or decline it.
@@ -35101,11 +35156,6 @@ msgstr "Захаваць тэму"
 msgid "Save your recovery kit"
 msgstr "Захавайце набор для аднаўлення"
 
-#. When a message was bookmarked. {date} is a date such as 9 Dec 2026.
-#: src/features/favorites/components/BookmarkMessages.ts
-msgid "Saved {date}"
-msgstr "Захавана {date}"
-
 #. Accessible label for the saved account list.
 #: src/features/auth/components/accounts/account_switcher_modal/AccountPickerShared.ts
 msgid "Saved accounts"
@@ -35552,6 +35602,8 @@ msgid "Search is getting ready for this community. Trying again shortly..."
 msgstr "Пошук у гэтай суполцы яшчэ рыхтуецца. Хутка паспрабуем зноў…"
 
 #. Button or menu action label in the keybinds tab. Keep it concise.
+#. Placeholder for the search field in the keyboard shortcuts cheatsheet. Filters by action or key.
+#: src/features/input/components/modals/KeyboardShortcutsCheatsheetModal.tsx
 #: src/features/user/components/modals/tabs/KeybindsTab.tsx
 msgid "Search keybinds"
 msgstr "Пошук спалучэнняў клавіш"
@@ -36307,6 +36359,11 @@ msgstr "Адправіць яшчэ адзін"
 msgid "Send another report"
 msgstr "Адправіць яшчэ адну скаргу"
 
+#. Action label for sending a message that looks like it contains a Fluxer token.
+#: src/features/channel/components/MentionEveryonePopout.tsx
+msgid "Send anyway"
+msgstr "Усё роўна адправіць"
+
 #. Button in the gift send dialog that sends the gift to the chosen person in a direct message.
 #: src/features/gift/components/GiftSendModal.tsx
 msgid "Send as DM"
@@ -36457,6 +36514,11 @@ msgstr "Адпраўляць паведамленні з агучваннем т
 #: src/features/app/components/shared/ChannelPinsContent.tsx
 msgid "Send this pin back in time?"
 msgstr "Адправіць гэта замацаванае паведамленне назад у мінулае?"
+
+#. Warning title before sending a message that looks like it contains a Fluxer token.
+#: src/features/channel/components/MentionEveryonePopout.tsx
+msgid "Send this token?"
+msgstr "Адправіць гэты токен?"
 
 #. Permission name: allows sending text-to-speech messages.
 #: src/features/permissions/utils/PermissionLabelDescriptors.ts
@@ -37401,6 +37463,7 @@ msgid "Show accent color only, ignoring your global profile"
 msgstr "Паказваць толькі акцэнтны колер, ігнаруючы ваш глабальны профіль"
 
 #. Desktop tabs. Menu item that shows the bar of signed-in accounts on the left edge of the window again.
+#: src/features/app/components/floating/UserAreaAccountSwitchMenu.tsx
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Show account bar"
 msgstr "Паказаць панэль уліковых запісаў"
@@ -37417,6 +37480,11 @@ msgstr "Паказваць «Цяпер актыўныя» на галоўным
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
 msgid "Show activity on other accounts"
 msgstr "Паказаць актыўнасць у іншых уліковых запісах"
+
+#. Toggle label for showing the Add to Favorites button on images, GIFs and videos in messages.
+#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedChatControls.tsx
+msgid "Show Add to Favorites button on media"
+msgstr "Паказваць кнопку «Дадаць у абранае» на медыя"
 
 #. Button on the stage card at the top of the channel list right after you hid it. Brings the card back. The card closes on your next click elsewhere.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -37574,10 +37642,15 @@ msgstr "Паказваць кнопку эмодзі"
 msgid "Show emoji reactions on messages"
 msgstr "Паказваць рэакцыі эмодзі на паведамленнях"
 
-#. Short label for an advanced media button preference.
-#: src/features/user/components/modals/tabs/advanced_settings_tab/AdvancedChatControls.tsx
-msgid "Show favorite button"
-msgstr "Паказваць кнопку «У абранае»"
+#. Toggle label and settings search entry for showing the Favorite channels list in the community list and its buttons and menu items.
+#: src/features/user/components/settings_utils/section_registry/SharedDescriptors.ts
+msgid "Show Favorite channels"
+msgstr "Паказваць абраныя каналы"
+
+#. Settings search entry description. One-line summary of what the setting controls.
+#: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
+msgid "Show Favorite channels in the community list and menus"
+msgstr "Паказваць абраныя каналы ў спісе суполак і меню"
 
 #. Switch that shows the Favorites button next to the message box.
 #. Switch that shows the Favorites button next to the message box.
@@ -37590,11 +37663,6 @@ msgstr "Паказваць кнопку абранага"
 #: src/features/favorites/components/FavoritesSettings.tsx
 msgid "Show favorites in suggestions"
 msgstr "Паказваць абранае ў падказках"
-
-#. Settings search entry description. One-line summary of what the setting controls.
-#: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
-msgid "Show favorites throughout the app"
-msgstr "Паказваць абранае ва ўсёй праграме"
 
 #. Button label in the sounds section for hiding less common sound effects.
 #: src/features/user/components/modals/tabs/notifications_tab/NotificationsTabSounds.tsx
@@ -37645,7 +37713,7 @@ msgstr "Паказваць у меню праграм"
 
 #. Desktop app menu item that shows the copy of a favorite in the folder on this computer.
 #. Opens the folder containing a downloaded file.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Show in folder"
 msgstr "Паказаць у папцы"
@@ -37901,6 +37969,11 @@ msgstr "Паказваць кнопку хавання ўбудаванняў"
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
 msgid "Show system tray icon"
 msgstr "Паказваць значок у сістэмным трэі"
+
+#. Settings entry label for the experimental desktop setting that puts the tabs of every signed-in account in one shared tab bar.
+#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
+msgid "Show tabs from all accounts in one bar"
+msgstr "Паказаць укладкі ўсіх уліковых запісаў на адной панэлі"
 
 #. Desktop setting description under the colored tray icon toggle on Windows and Linux.
 #: src/features/user/components/modals/tabs/DesktopSettingsTab.tsx
@@ -38193,7 +38266,7 @@ msgstr "Выйсці з уліковага запісу {displayName}?"
 #. Desktop tabs. Sign out confirmation title. {host} is the instance host such as fluxer.com.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Sign out of {username} on {host}?"
-msgstr ""
+msgstr "Выйсці з уліковага запісу {username} на {host}?"
 
 #. Button under the saved account list, and in the account switcher while managing accounts, that signs out every saved account whose session has expired, except the account in use. Only shown when two or more of those sessions have expired.
 #: src/features/auth/components/accounts/account_switcher_modal/AccountPickerShared.ts
@@ -39121,6 +39194,11 @@ msgstr "Застаўка"
 msgid "Splash images cannot be animated. Use a static image."
 msgstr "Відарысы застаўкі не могуць быць анімаванымі. Выкарыстайце статычны відарыс."
 
+#. Desktop tabs. Button in the header of the right-hand split view pane that opens a menu of split view actions.
+#: src/features/desktop_tabs/components/SplitConversationPane.tsx
+msgid "Split view options"
+msgstr "Параметры падзеленага выгляду"
+
 #. Word read aloud by screen readers and text to speech in place of hidden spoiler text. Lowercase because it appears inside a longer sentence.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "spoiler"
@@ -39287,16 +39365,6 @@ msgstr "Стандартны паўзунок з адзнакамі"
 msgid "Star"
 msgstr "Зорка"
 
-#. Description text in the channel and chat gif picker view.
-#: src/features/channel/components/pickers/gif/GifPickerView.tsx
-msgid "Star a GIF to see it here."
-msgstr "Дадайце GIF у абранае, каб ён з’явіўся тут."
-
-#. Settings search synonym. Used to match this term when the user types it in the settings search bar.
-#: src/features/user/components/settings_utils/search_index/AppearanceIndex.ts
-msgid "Starred channels"
-msgstr "Абраныя каналы"
-
 #: src/features/user/components/modals/EmailChangeModal.tsx
 #: src/features/user/components/modals/PasswordChangeModal.tsx
 msgid "Start"
@@ -39462,7 +39530,7 @@ msgid "Started displaying members with this role separately"
 msgstr "Удзельнікі з гэтай роляй цяпер паказваюцца асобна"
 
 #. Status shown under a file name in the downloads panel while the download is starting and no data has arrived yet. Keep it short.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "Starting"
 msgstr "Пачынаецца"
 
@@ -39543,11 +39611,6 @@ msgstr "Засяроджвайцеся на адной размове з дап�
 #: src/features/user/utils/UserMessageDescriptors.ts
 msgid "Stay fully interactive when unfocused"
 msgstr "Заставацца цалкам інтэрактыўным, калі акно не ў фокусе"
-
-#. Button label in a popped-out voice window titlebar that pins the window above other windows.
-#: src/features/ui/popout_window/PopoutTitlebar.tsx
-msgid "Stay on top"
-msgstr "Паверх іншых вокнаў"
 
 #. Short label in the settings dialog logout modal.
 #: src/features/app/components/dialogs/components/LogoutModal.tsx
@@ -39767,6 +39830,11 @@ msgstr "Адключыць спасылку на падарунак"
 msgid "Stop hiding muted channels by default?"
 msgstr "Больш не хаваць заглушаныя каналы прадвызначана?"
 
+#. Button label in a popped-out voice window titlebar that stops keeping the window above other windows.
+#: src/features/ui/popout_window/PopoutTitlebar.tsx
+msgid "Stop keeping on top"
+msgstr "Не паказваць паверх іншых вокнаў"
+
 #. Menu action on a sent gift in the gift inventory. The link stops working and the gift goes back to ready to send.
 #: src/features/user/components/modals/tabs/GiftInventoryTab.tsx
 msgid "Stop link"
@@ -39912,9 +39980,11 @@ msgid "Stopped the member from hearing others in this community"
 msgstr "Удзельніку выключаны гук у гэтай суполцы"
 
 #. Desktop tabs. Part of the accessible name of an account on the rail whose window part crashed.
+#. Desktop tabs. Tooltip line on a tab whose account stopped working and needs a reload.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
+#: src/tabstrip/StripMessages.ts
 msgid "Stopped working"
-msgstr ""
+msgstr "Перастаў працаваць"
 
 #. Description for the echo cancellation toggle in the custom voice processing settings.
 #: src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx
@@ -40236,12 +40306,12 @@ msgstr "Пераключайцеся паміж глабальным профі�
 #. Desktop tabs. Confirm button that leaves the other account call and joins this one.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Switch call"
-msgstr ""
+msgstr "Перайсці"
 
 #. Desktop tabs. Title of the dialog shown when joining a call while another signed-in account is already in a call.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Switch calls?"
-msgstr ""
+msgstr "Перайсці ў іншы выклік?"
 
 #. Short label in the authentication new device monitoring. Keep the tone plain and specific.
 #: src/features/auth/state/NewDeviceMonitoring.tsx
@@ -40626,7 +40696,7 @@ msgstr "Tab робіць водступ радка. Каб выйсці з рэ�
 #. Desktop tabs. Button on a pinned tab that opens its menu with pin and close actions.
 #: src/features/desktop_tabs/components/LocationTabStrip.tsx
 msgid "Tab options"
-msgstr ""
+msgstr "Параметры ўкладкі"
 
 #. Setting in "Editor settings" of the quick CSS editor. How many spaces wide one level of indentation is.
 #: src/features/theme_settings/components/QuickCssEditorSettings.tsx
@@ -40640,10 +40710,15 @@ msgstr "Табліцы"
 
 #. Desktop tabs. Accessible name of the tab strip in the window title bar.
 #. Settings entry label for the experimental desktop setting that shows tabs in the window title bar.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 #: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
 msgid "Tabs"
 msgstr "Укладкі"
+
+#. Settings entry description for the desktop setting that shows the tabs of every account in one bar.
+#: src/features/user/components/settings_utils/search_index/AdvancedSettingsIndex.ts
+msgid "Tabs from all your signed-in accounts share one bar, and clicking a tab switches to its account. Fluxer restarts to apply this."
+msgstr "Укладкі ўсіх уліковых запісаў, у якія вы ўвайшлі, сабраны на адной панэлі, а націсканне на ўкладку пераключае на яе ўліковы запіс. Fluxer перазапусціцца, каб ужыць гэту змену."
 
 #. Settings search synonym. Used to match this term when the user types it in the settings search bar.
 #: src/features/user/utils/UserMessageDescriptors.ts
@@ -41174,7 +41249,7 @@ msgid "The file contains the verification token we will fetch from <0>{dnsUrl}</
 msgstr "Файл змяшчае маркёр пацвярджэння, які мы атрымаем з <0>{dnsUrl}</0>."
 
 #. Status shown under a file name in the downloads panel when the download finished but the file is no longer where it was saved.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "The file was moved or deleted."
 msgstr "Файл перамешчаны або выдалены."
 
@@ -41844,7 +41919,7 @@ msgstr "Гэты ўліковы запіс"
 #. Desktop tabs. Shown when signing in again inside an account with credentials for a different account. {displayName} is the name of the account this tab belongs to.
 #: src/features/desktop_tabs/state/DesktopTabsCommands.ts
 msgid "This account belongs to {displayName}. Sign in with that account, or use Add an account for a different one."
-msgstr ""
+msgstr "Гэты ўліковы запіс належыць {displayName}. Увайдзіце ў гэты ўліковы запіс або скарыстайцеся «Дадаць уліковы запіс», каб увайсці ў іншы."
 
 #. Body of the block-user error modal when the target is a system account that cannot be blocked.
 #: src/features/relationship/components/alerts/RelationshipErrorModalUtils.tsx
@@ -41899,7 +41974,7 @@ msgstr "Гэты ўліковы запіс або сетка, якой вы ка
 #. Desktop tabs. Title shown in place of an account whose window part crashed.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "This account stopped working"
-msgstr ""
+msgstr "Гэты ўліковы запіс перастаў працаваць"
 
 #. Shown in the inbox under another signed-in account when that account filters out @everyone, role or community mentions that this inbox would show.
 #: src/features/messaging/components/popouts/inbox/OtherAccountsInboxSection.tsx
@@ -42414,6 +42489,10 @@ msgstr "Гэта група не пазначана як група са зме�
 msgid "This handoff code has expired. Generate a new one to continue."
 msgstr "Тэрмін дзеяння гэтага кода перадачы скончыўся. Каб працягнуць, стварыце новы."
 
+#: src/features/messaging/commands/FavoritesCommands.tsx
+msgid "This hides the Favorite channels list and its buttons and menu items everywhere. Your favorite channels aren't removed, and you can turn this back on in <0>{favoritesSettingsPath}</0>."
+msgstr "Абраныя каналы, іх кнопкі і пункты меню будуць схаваны ўсюды. Вашы абраныя каналы не выдаляцца, і іх можна зноў уключыць у раздзеле <0>{favoritesSettingsPath}</0>."
+
 #. Error on a branding image field in the setup wizard when the image was uploaded but loading it from the server failed. "Continue" is the label of the button that saves the step.
 #: src/features/app/components/setup/SetupBrandingAssetField.tsx
 msgid "This image could not be loaded after saving. Press \"Continue\" to try again, or choose a different file."
@@ -42739,6 +42818,21 @@ msgstr "Гэта паведамленне ўжо апублікавана"
 #: src/features/messaging/components/alerts/PublishedMessageEditLimitModal.tsx
 msgid "This message is at its editing limit"
 msgstr "Ліміт рэдагаванняў гэтага паведамлення вычарпаны"
+
+#. Warning text before sending a message that looks like it contains an access token that Fluxer gave to a third-party app.
+#: src/features/channel/components/MentionEveryonePopout.tsx
+msgid "This message looks like it contains a Fluxer app access token. Anyone who sees it could use your account through that app. Send it anyway?"
+msgstr "Падобна, у гэтым паведамленні ёсць токен доступу праграмы Fluxer. Кожны, хто яго ўбачыць, зможа карыстацца вашым акаўнтам праз гэтую праграму. Усё роўна адправіць?"
+
+#. Warning text before sending a message that looks like it contains a Fluxer bot token.
+#: src/features/channel/components/MentionEveryonePopout.tsx
+msgid "This message looks like it contains a Fluxer bot token. Anyone who sees it could control your bot. Send it anyway?"
+msgstr "Падобна, у гэтым паведамленні ёсць токен бота Fluxer. Кожны, хто яго ўбачыць, зможа кіраваць вашым ботам. Усё роўна адправіць?"
+
+#. Warning text before sending a message that looks like it contains a Fluxer login token.
+#: src/features/channel/components/MentionEveryonePopout.tsx
+msgid "This message looks like it contains a Fluxer login token. Anyone who sees it could sign in as you. Send it anyway?"
+msgstr "Падобна, у гэтым паведамленні ёсць токен уваходу Fluxer. Кожны, хто яго ўбачыць, зможа ўвайсці як вы. Усё роўна адправіць?"
 
 #. Shown instead of the message text in a desktop notification or inbox preview for another signed-in account, when the channel is marked as mature or has a content warning.
 #: src/features/account_engine/state/AccountEngineMessages.ts
@@ -43182,10 +43276,6 @@ msgstr "Гэта было паведамленне {silentMention}."
 #: src/features/voice/components/dialogs/DisableScreenSharePiPConfirmModal.tsx
 msgid "This will close the current popout and stop screen share picture-in-picture popouts from opening automatically. You can turn them back on in {audioVideoSettingsPath}."
 msgstr "Гэта закрые цяперашняе выплыўное акно, і выплыўныя вокны «карцінка ў карцінцы» для дэманстрацыі экрана больш не будуць адкрывацца аўтаматычна. Зноў уключыць іх можна ў раздзеле {audioVideoSettingsPath}."
-
-#: src/features/messaging/commands/FavoritesCommands.tsx
-msgid "This will hide all favorites-related UI elements including buttons and menu items. Your existing favorites will be preserved and can be re-enabled anytime from <0>{favoritesSettingsPath}</0>."
-msgstr "Будуць схаваны ўсе элементы інтэрфейсу, звязаныя з абраным, у тым ліку кнопкі і пункты меню. Ваша абранае захаваецца, і яго можна зноў уключыць у любы час у раздзеле <0>{favoritesSettingsPath}</0>."
 
 #. Security warning shown before replacing account recovery backup codes.
 #: src/features/auth/components/modals/BackupCodesRegenerateModal.tsx
@@ -44673,27 +44763,6 @@ msgstr "Адмяніць"
 msgid "Undo all changes"
 msgstr "Адмяніць усе змены"
 
-#. Action that removes a channel from the favorites list.
-#. DM list context menu item that removes a community channel from favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Unfavorite channel"
-msgstr "Прыбраць канал з абранага"
-
-#. Action that removes a DM from the favorites list.
-#. DM list context menu item that removes a one-on-one DM from favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Unfavorite DM"
-msgstr "Выдаліць прыватны чат з абранага"
-
-#. Action that removes a group DM from the favorites list.
-#. DM list context menu item that removes a group DM from favorites.
-#: src/features/channel/components/direct_message/DMListItemMenuGroups.tsx
-#: src/features/ui/action_menu/items/ChannelMenuItems.tsx
-msgid "Unfavorite group DM"
-msgstr "Прыбраць групавы чат з абранага"
-
 #. Voice call layout action that removes focus from the currently pinned participant.
 #: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
 msgid "Unfocus"
@@ -44749,7 +44818,7 @@ msgid "Unfurl debugger"
 msgstr "Адладчык разгортвання спасылак"
 
 #. Desktop tabs. Tab group menu item that removes the group and keeps its tabs open.
-#: src/features/desktop_tabs/components/TabGroupContextMenu.tsx
+#: src/features/desktop_tabs/components/TabGroupMessages.ts
 msgid "Ungroup"
 msgstr "Разгрупаваць"
 
@@ -44907,7 +44976,7 @@ msgstr "Адвязаць"
 #. Desktop tabs. Account rail menu item that frees memory by closing the account until it is opened again.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Unload"
-msgstr ""
+msgstr "Выгрузіць"
 
 #: src/features/channel/components/EmojiPicker.tsx
 #: src/features/channel/components/MobileEmojiPicker.tsx
@@ -45024,10 +45093,10 @@ msgstr "Укл. апавяшчэнні ад прыватнага чата"
 msgid "Unmute DMs"
 msgstr "Укл. апавяшчэнні ад прыватных чатаў"
 
-#. Action label that unmutes notifications for the favourites pseudo-guild.
+#. Action label that unmutes notifications for every channel in the Favorite channels list.
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
-msgid "Unmute favorites"
-msgstr "Уключыць апавяшчэнні абранага"
+msgid "Unmute Favorite channels"
+msgstr "Уключыць апавяшчэнні абраных каналаў"
 
 #. Short label in the app layout user area.
 #. Tray menu item shown while in a voice call. Unmutes the local microphone.
@@ -45089,11 +45158,15 @@ msgstr "Адмацаваць"
 msgid "Unpin DM"
 msgstr "Адмацаваць прыватны чат"
 
-#. Emoji context menu action that stops keeping the emoji at the top of the emoji picker.
-#. Sticker context menu action that stops keeping the sticker at the top of the sticker picker.
+#. Emoji context menu action that removes the emoji from the Pinned section at the top of your emoji picker.
 #: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
-msgid "Unpin from top"
-msgstr "Адмацаваць"
+msgid "Unpin from emoji picker"
+msgstr "Адмацаваць з панэлі выбару эмодзі"
+
+#. Sticker context menu action that removes the sticker from the Pinned section at the top of your sticker picker.
+#: src/features/ui/action_menu/items/ExpressionMenuConfig.ts
+msgid "Unpin from sticker picker"
+msgstr "Адмацаваць з панэлі выбару стыкераў"
 
 #. Action label for removing a group DM from the pinned DM list.
 #: src/features/channel/utils/ChannelMessageDescriptors.ts
@@ -45116,9 +45189,9 @@ msgid "Unpin post"
 msgstr "Адмацаваць допіс"
 
 #. Desktop tabs. Tab menu item that unpins a pinned tab.
-#: src/features/desktop_tabs/components/LocationTabContextMenu.tsx
+#: src/features/desktop_tabs/components/TabStripMessages.ts
 msgid "Unpin tab"
-msgstr ""
+msgstr "Адмацаваць укладку"
 
 #. Body of the confirmation alert shown when unpinning a message.
 #: src/features/channel/components/MessageActionUtils.tsx
@@ -45129,11 +45202,6 @@ msgstr "Адмацаваць гэта паведамленне?"
 #: src/features/i18n/utils/CommonMessageDescriptors.ts
 msgid "Unpinned DM"
 msgstr "Прыватны чат адмацаваны"
-
-#. Channel details bottom sheet label or action (channel type, settings, toast, confirmation, or notification option).
-#: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelDetailsBottomSheetShared.ts
-msgid "Unpinned group"
-msgstr "Група адмацавана"
 
 #. Toast confirming a group DM was unpinned in the sidebar.
 #: src/features/ui/action_menu/items/dm_menu_data/shared.ts
@@ -45475,7 +45543,7 @@ msgstr "Запампуйце ўласны гук, які аўтаматычна 
 msgid "Upload a file"
 msgstr "Запампаваць файл"
 
-#. Button on a favorite whose kept file expired. It opens a file picker to upload the same file again.
+#. Button on a favorite whose file is missing or whose kept file expired. It opens a file picker to upload the same file again.
 #: src/features/favorites/components/FavoritesMessages.ts
 msgid "Upload again"
 msgstr "Запампаваць зноў"
@@ -46772,12 +46840,12 @@ msgid "View devices that are signed in to your account"
 msgstr "Праглядаць прылады, на якіх выкананы ўваход у ваш уліковы запіс"
 
 #. Button in the app layout native titlebar that opens the downloads panel.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "View downloads"
 msgstr "Паказаць спампоўкі"
 
 #. Screen reader label of the titlebar button that opens the downloads panel, used while downloads are running. {count} is the number of downloads in progress.
-#: src/features/app/components/layout/NativeDownloads.tsx
+#: src/features/app/components/layout/DownloadsMessages.ts
 msgid "View downloads. {count, plural, one {# download in progress} other {# downloads in progress}}"
 msgstr "Паказаць спампоўкі. {count, plural, one {# спампоўка ў працэсе} few {# спампоўкі ў працэсе} many {# спамповак у працэсе} other {# спампоўкі ў працэсе}}"
 
@@ -47863,8 +47931,8 @@ msgid "Welcome to <0>{displayName}</0>. Add friends to get the group going."
 msgstr "Сардэчна запрашаем у <0>{displayName}</0>. Дадайце сяброў, каб група ажыла."
 
 #: src/features/expressions/components/FavoritesWelcomeSection.tsx
-msgid "Welcome to favorites"
-msgstr "Сардэчна запрашаем у абранае"
+msgid "Welcome to Favorite channels"
+msgstr "Сардэчна запрашаем у абраныя каналы"
 
 #. Randomly selected welcome message that appears as a system message when a user joins a community. Plural placeholder is the new member username. Tone is friendly and warm; keep variety across these strings.
 #: src/features/messaging/utils/SystemMessageUtils.tsx
@@ -48529,7 +48597,7 @@ msgstr "Учора ў {timeString}"
 #. First-person prefix used in DM list row preview when the current user is the message author.
 #: src/features/app/components/layout/MobileBottomNav.tsx
 #: src/features/channel/components/direct_message/DMListItem.tsx
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
+#: src/features/desktop_tabs/model/NamedTabRoutes.ts
 msgid "You"
 msgstr "Вы"
 
@@ -48655,7 +48723,7 @@ msgstr "Гэта можна змяніць у любы час у наладах 
 #. Note under the setup wizard choice of whether usernames are unique. An admin can change it later.
 #: src/features/app/components/setup/SetupIdentitySteps.tsx
 msgid "You can change this later in the admin panel."
-msgstr ""
+msgstr "Гэта можна змяніць пазней у панэлі адміністратара."
 
 #. Line after a successful Operator Pass purchase. The linked text opens the Operator Pass tab in the user settings, where the person can change how they show on the Operators' wall and the welcome in #operators. The Operators' wall is the list of Operators on the homepage. Keep #operators as is, it is a channel name. {OPERATOR_PASS_NAME} is a product name and stays untranslated.
 #: src/features/premium/components/operator_pass/checkout/CheckoutDoneStage.tsx
@@ -48697,15 +48765,15 @@ msgstr "Вы можаце вярнуць усю суму {amount} да {date} у
 msgid "You can have up to {count} sections."
 msgstr "Максімум раздзелаў: {count}."
 
-#. Desktop tabs. Tooltip on the disabled new tab button when 9 tabs are open.
-#: src/features/desktop_tabs/components/LocationTabStrip.tsx
-msgid "You can have up to 9 tabs open"
-msgstr ""
+#. Desktop tabs. Tooltip on the disabled new tab button when the most tabs allowed are open. {count} is that number.
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "You can have up to {count} tabs open"
+msgstr "Максімум адкрытых укладак: {count}"
 
-#. Desktop tabs. Toast shown when opening a tab while 9 tabs are already open.
-#: src/features/desktop_tabs/state/DesktopTabsCommands.ts
-msgid "You can have up to 9 tabs open. Close one to open another."
-msgstr ""
+#. Desktop tabs. Toast shown when opening a tab while the most tabs allowed are open. {count} is that number.
+#: src/features/desktop_tabs/components/TabStripMessages.ts
+msgid "You can have up to {count} tabs open. Close one to open another."
+msgstr "Максімум адкрытых укладак: {count}. Закрыйце адну, каб адкрыць новую."
 
 #. Shown to listeners on a stage that has not started yet, above the Join button.
 #: src/features/voice/utils/StageMessageDescriptors.ts
@@ -49265,10 +49333,10 @@ msgstr "Перавагі застаюцца ў вас да наступнай д
 msgid "You lose all {PREMIUM_PRODUCT_NAME} perks immediately and your subscriber history resets. This cannot be undone."
 msgstr "Вы адразу страціце ўсе перавагі {PREMIUM_PRODUCT_NAME}, а гісторыя падпіскі скінецца. Гэта дзеянне нельга адмяніць."
 
-#. Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it.
+#. Shown on a bookmark when the person no longer has access to the bookmarked message, with an option to remove the bookmark.
 #: src/features/app/components/shared/SavedMessageMissingCard.tsx
-msgid "You lost access to this saved message. Remove?"
-msgstr "Вы страцілі доступ да гэтага захаванага паведамлення. Прыбраць яго?"
+msgid "You lost access to this bookmarked message. Remove the bookmark?"
+msgstr "У вас больш няма доступу да гэтага паведамлення з закладак. Прыбраць закладку?"
 
 #: src/features/channel/components/CallMessage.tsx
 msgid "You missed a call from <0/> that lasted {durationText}."
@@ -49513,7 +49581,7 @@ msgstr "Вы ўжо сябруеце з гэтым карыстальнікам.
 #. Desktop tabs. Toast shown in the existing account when someone signs in to it again with Add an account.
 #: src/features/desktop_tabs/state/DesktopTabsCommands.ts
 msgid "You're already signed in to this account."
-msgstr ""
+msgstr "Вы ўжо ўвайшлі ў гэты ўліковы запіс."
 
 #. Modal title shown when a lifetime Visionary tier user tries to start a recurring Plutonium subscription.
 #: src/features/app/components/dialogs/components/plutonium/hooks/useCheckoutActions.tsx
@@ -49602,12 +49670,12 @@ msgstr "Вы тут, {username}! Рады, што вы з намі."
 #. Desktop tabs. Body of the switch calls dialog when the current call has no channel name. {username} is the other account, {host} is its instance host such as fluxer.com.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "You're in a call as {username} on {host}. Joining this one will leave that call."
-msgstr ""
+msgstr "Вы ў выкліку як {username} на {host}. Калі далучыцца да гэтага выкліку, вы пакінеце бягучы."
 
 #. Desktop tabs. Body of the switch calls dialog. {channel} is the channel name of the current call, {username} is the other account, {host} is its instance host such as fluxer.com.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "You're in a call in {channel} as {username} on {host}. Joining this one will leave that call."
-msgstr ""
+msgstr "Вы ў выкліку ў канале {channel} як {username} на {host}. Калі далучыцца да гэтага выкліку, вы пакінеце бягучы."
 
 #: src/features/invite/components/modals/InvitePagePreviewModal.tsx
 msgid "You're in preview mode"
@@ -49945,7 +50013,7 @@ msgstr "Ваш браўзер патрабуе, каб вы штосьці на�
 #. Desktop tabs. Body of the update dialog shown while a call is active.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Your call will end."
-msgstr ""
+msgstr "Ваш выклік завершыцца."
 
 #. Line in the dialog where you pick who gets one of your Operator Passes. The certificate is the Operator certificate PDF with the name chosen at checkout, and passing the pass on does not change it.
 #: src/features/premium/components/operator_pass/OperatorPassPassItOnModal.tsx
@@ -50288,7 +50356,7 @@ msgstr "Вашы варыянты"
 #. Desktop tabs. Body shown in place of an account whose window part crashed.
 #: src/features/platform/utils/DesktopLocaleBridge.ts
 msgid "Your other accounts are fine."
-msgstr ""
+msgstr "З іншымі вашымі ўліковымі запісамі ўсё ў парадку."
 
 #. Error after trying to pass on an Operator Pass when all your other passes are already offered to someone. A confirmation for passing on your last pass opens next.
 #: src/features/premium/components/operator_pass/OperatorPassPassItOnModal.tsx
@@ -50339,12 +50407,12 @@ msgid "Your pending billing change has been canceled."
 msgstr "Запланаваная змена аплаты скасавана."
 
 #: src/features/expressions/components/FavoritesWelcomeSection.tsx
-msgid "Your personal space for quick access to channels, DMs, and groups you love. Press the star on any channel to add it here."
-msgstr "Ваша асабістая прастора для хуткага доступу да любімых каналаў, прыватных чатаў і груп. Націсніце на зорку на любым канале, каб дадаць яго сюды."
+msgid "Your personal space for quick access to channels, DMs and group DMs you love. Select Add to Favorite channels on any channel or DM to add it here."
+msgstr "Ваша асабістая прастора для хуткага доступу да любімых каналаў, прыватных і групавых чатаў. Выберыце «Дадаць у абраныя каналы» на любым канале або ў прыватным чаце, каб дадаць яго сюды."
 
 #: src/features/expressions/components/FavoritesWelcomeSection.tsx
-msgid "Your personal space for quick access to the channels you love. Press the star on any channel to add it here."
-msgstr "Ваша асабістая прастора для хуткага доступу да любімых каналаў. Націсніце на зорку на любым канале, каб дадаць яго сюды."
+msgid "Your personal space for quick access to the channels you love. Select Add to Favorite channels on any channel to add it here."
+msgstr "Ваша асабістая прастора для хуткага доступу да любімых каналаў. Выберыце «Дадаць у абраныя каналы» на любым канале, каб дадаць яго сюды."
 
 #: src/features/channel/components/bottomsheets/channel_details_bottom_sheet/ChannelInfoHeader.tsx
 msgid "Your private space"
@@ -50527,7 +50595,7 @@ msgstr "Ваша імя карыстальніка задае ваш паста�
 #. Hint under the username field on the sign-in form of an instance where usernames have tags.
 #: src/features/auth/flow/auth_login_core/AuthLoginEmailPasswordForm.tsx
 msgid "Your username, with the tag if it has one, like alex#4821"
-msgstr ""
+msgstr "Ваша імя карыстальніка з тэгам, калі ён ёсць, напрыклад alex#4821"
 
 #. Success toast after removing a community vanity invite URL.
 #: src/features/guild/components/modals/guild_tabs/GuildVanityURLTab.tsx

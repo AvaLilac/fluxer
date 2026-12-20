@@ -16,7 +16,7 @@
 .navButton,
 .addButton,
 .slotButton {
-	-webkit-app-region: no-drag;
+	position: relative;
 	appearance: none;
 	flex: 0 0 auto;
 	display: grid;
@@ -26,6 +26,23 @@
 	background: transparent;
 	color: var(--text-secondary);
 	cursor: pointer;
+}
+
+.tab::before,
+.groupChip::before,
+.navButton::before,
+.addButton::before,
+.slotButton::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	top: calc(50% - var(--native-titlebar-height) / 2);
+	height: var(--native-titlebar-height);
+}
+
+.addButton,
+.addButton::before {
+	-webkit-app-region: no-drag;
 }
 
 .navButton,
@@ -48,6 +65,24 @@
 	color: var(--text-primary);
 }
 
+.controls {
+	position: relative;
+	display: flex;
+	align-items: center;
+	align-self: stretch;
+	gap: 0.125rem;
+	min-width: 0;
+	flex: 0 1 auto;
+}
+
+.controls::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	-webkit-app-region: no-drag;
+}
+
 .navGroup {
 	display: flex;
 	align-items: center;
@@ -59,6 +94,7 @@
 	display: flex;
 	align-items: center;
 	gap: 0.125rem;
+	align-self: stretch;
 	min-width: 0;
 	flex: 0 1 auto;
 	overflow-x: auto;
@@ -85,7 +121,6 @@
 }
 
 .tab {
-	-webkit-app-region: no-drag;
 	position: relative;
 	box-sizing: border-box;
 	display: flex;
@@ -132,8 +167,48 @@
 	color: var(--text-primary);
 }
 
+.tab.tabSplitStart {
+	margin-inline-end: -0.125rem;
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.tab.tabSplitEnd {
+	border-start-start-radius: 0;
+	border-end-start-radius: 0;
+}
+
+.tab.tabSplitEnd::after {
+	content: '';
+	position: absolute;
+	inset-block: 0.4375rem;
+	inset-inline-start: 0;
+	width: 0.0625rem;
+	background: var(--background-modifier-accent);
+}
+
+.tabSplitPartner,
+.tabSplitPartner:hover {
+	background-image: linear-gradient(
+		color-mix(in srgb, var(--background-modifier-selected) 45%, transparent),
+		color-mix(in srgb, var(--background-modifier-selected) 45%, transparent)
+	);
+	color: var(--text-primary);
+}
+
+.splitMark {
+	flex: 0 0 0.75rem;
+	display: grid;
+	place-items: center;
+	color: var(--text-primary-muted);
+}
+
+.tabIconOnly .splitMark {
+	display: none;
+}
+
 .groupChip {
-	-webkit-app-region: no-drag;
+	position: relative;
 	appearance: none;
 	box-sizing: border-box;
 	flex: 0 0 auto;
@@ -152,6 +227,12 @@
 	transition:
 		transform 180ms ease,
 		opacity 180ms ease;
+}
+
+.groupChip[data-dragging],
+.tab[data-drag-member] {
+	z-index: 1;
+	transition: none;
 }
 
 .groupChip:hover,
@@ -202,7 +283,8 @@
 	background: var(--tab-group-color);
 }
 
-.tab.tabActive {
+.tab.tabActive,
+.tab.tabSplitPartner {
 	min-width: 8rem;
 }
 

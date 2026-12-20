@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {Routes} from '@app/app/Routes';
-import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {ChannelIcon} from '@app/features/channel/components/ChannelIcon';
 import type {Channel} from '@app/features/channel/models/Channel';
 import Channels from '@app/features/channel/state/Channels';
@@ -10,49 +8,69 @@ import {LocationTabContextMenu} from '@app/features/desktop_tabs/components/Loca
 import styles from '@app/features/desktop_tabs/components/LocationTabStrip.module.css';
 import {TabGroupChip} from '@app/features/desktop_tabs/components/TabGroupChip';
 import colorStyles from '@app/features/desktop_tabs/components/TabGroupColors.module.css';
+import {TabGlyph} from '@app/features/desktop_tabs/components/TabIcons';
+import {
+	formatElapsed,
+	labelledTabIds,
+	labelledWithPartner,
+	layoutTabs,
+	type OverflowFade,
+	readOverflowFade,
+	type TabLayout,
+} from '@app/features/desktop_tabs/components/TabStripLayout';
+import {
+	BACK_DESCRIPTOR,
+	CLOSE_TAB_DESCRIPTOR,
+	FORWARD_DESCRIPTOR,
+	NEW_TAB_DESCRIPTOR,
+	TAB_CAP_TOOLTIP_DESCRIPTOR,
+	TAB_IN_CALL_DESCRIPTOR,
+	TAB_IN_SPLIT_VIEW_DESCRIPTOR,
+	TAB_WITH_MENTIONS_DESCRIPTOR,
+	TAB_WITH_UNREAD_DESCRIPTOR,
+	TABS_LABEL_DESCRIPTOR,
+} from '@app/features/desktop_tabs/components/TabStripMessages';
 import {type TabStripDragRules, useTabStripMotion} from '@app/features/desktop_tabs/components/useTabStripMotion';
-import {openNewLocationTab} from '@app/features/desktop_tabs/state/DesktopTabsCommands';
-import {isLocationTabsActive, isNavigationBarActive} from '@app/features/desktop_tabs/state/DesktopTabsMode';
-import LocationTabs, {
+import {
+	groupIdOfStripItem,
+	type LocationSplit,
 	type LocationTab,
 	locationTabChannelId,
 	type StripItem,
-} from '@app/features/desktop_tabs/state/LocationTabs';
+} from '@app/features/desktop_tabs/model/TabStripModel';
+import {openNewLocationTab} from '@app/features/desktop_tabs/state/DesktopTabsCommands';
+import {isLocationTabsActive, isNavigationBarActive} from '@app/features/desktop_tabs/state/DesktopTabsMode';
+import LocationTabs from '@app/features/desktop_tabs/state/LocationTabs';
+import {
+	type NamedRouteLabels,
+	namedRouteLabels,
+	namedTabRoute,
+	profileUserId,
+} from '@app/features/desktop_tabs/state/TabDescriptors';
 import {desktopVoiceCallSince} from '@app/features/desktop_tabs/state/VoiceLeaseClient';
 import {GuildIcon} from '@app/features/guild/components/popouts/GuildIcon';
 import Guilds from '@app/features/guild/state/Guilds';
 import {isolateBidi} from '@app/features/i18n/utils/BidiIsolate';
-import {getPremiumProductName, shouldShowFluxerPremiumIcon} from '@app/features/premium/utils/PremiumUtils';
 import ReadStates from '@app/features/read_state/state/ReadStates';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
 import {Avatar} from '@app/features/ui/components/Avatar';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
-import {getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
+import {appZoomPx, getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
 import Users from '@app/features/user/state/Users';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
+import {DESKTOP_TABS_MAX_LOCATION_TABS} from '@fluxer/desktop_ipc/src/DesktopTabsContract';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {
 	ArrowLeftIcon,
 	ArrowRightIcon,
-	AtIcon,
-	AtomIcon,
-	BellIcon,
-	BookmarkSimpleIcon,
-	ChatCircleIcon,
-	CompassIcon,
-	CrownIcon,
 	DotsThreeIcon,
 	PlusIcon,
 	PushPinIcon,
 	SpeakerHighIcon,
-	StarIcon,
-	TicketIcon,
-	UserCircleIcon,
-	UserIcon,
-	UsersIcon,
+	SquareSplitHorizontalIcon,
 	XIcon,
 } from '@phosphor-icons/react';
 import {clsx} from 'clsx';
@@ -60,102 +78,46 @@ import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
-const TAB_MIN_WIDTH_PX = 96;
-const TAB_ACTIVE_MIN_WIDTH_PX = 128;
-const TAB_ICON_ONLY_WIDTH_PX = 40;
 const VOICE_TICK_MS = 1000;
 const MAX_MENTION_COUNT = 99;
 const MAX_CORNER_MENTION_COUNT = 9;
 const CHANNEL_ROUTE_PREFIX = '/channels/';
 const ME_SEGMENT = '@me';
 
-const TABS_LABEL_DESCRIPTOR = msg({
-	message: 'Tabs',
-	comment: 'Desktop tabs. Accessible name of the tab strip in the window title bar.',
-});
-const NEW_TAB_DESCRIPTOR = msg({
-	message: 'New tab',
-	comment: 'Desktop tabs. Button after the last tab that opens a new tab.',
-});
-const BACK_DESCRIPTOR = msg({
-	message: 'Back',
-	comment: 'Desktop tabs. Button that goes back in the history of the current tab.',
-});
-const FORWARD_DESCRIPTOR = msg({
-	message: 'Forward',
-	comment: 'Desktop tabs. Button that goes forward in the history of the current tab.',
-});
-const CLOSE_TAB_DESCRIPTOR = msg({
-	message: 'Close tab',
-	comment: 'Desktop tabs. Button on a tab that closes it.',
-});
 const TAB_OPTIONS_DESCRIPTOR = msg({
 	message: 'Tab options',
 	comment: 'Desktop tabs. Button on a pinned tab that opens its menu with pin and close actions.',
 });
-const TAB_CAP_TOOLTIP_DESCRIPTOR = msg({
-	message: 'You can have up to 9 tabs open',
-	comment: 'Desktop tabs. Tooltip on the disabled new tab button when 9 tabs are open.',
-});
-const FRIENDS_DESCRIPTOR = msg({
-	message: 'Friends',
-	comment: 'Desktop tabs. Label of a tab showing the friends list.',
-});
-const TAB_IN_CALL_DESCRIPTOR = msg({
-	message: '{label}, in a call',
-	comment:
-		'Desktop tabs. Accessible name of a tab whose channel has your ongoing call. {label} is the tab name, possibly followed by its unread state.',
-});
-const TAB_WITH_MENTIONS_DESCRIPTOR = msg({
-	message: '{label}, {count, plural, one {# mention} other {# mentions}}',
-	comment:
-		'Desktop tabs. Accessible name of a tab with unread mentions. {label} is the tab name such as a channel name.',
-});
-const TAB_WITH_UNREAD_DESCRIPTOR = msg({
-	message: '{label}, unread messages',
-	comment: 'Desktop tabs. Accessible name of a tab with unread messages. {label} is the tab name.',
-});
 
-const FAVORITES_DESCRIPTOR = msg({
-	message: 'Favorites',
-	comment: 'Desktop tabs. Label of a tab showing favorites.',
-});
-const EXPLORE_DESCRIPTOR = msg({
-	message: 'Explore',
-	comment: 'Desktop tabs. Label of a tab showing the Explore page where people find communities.',
-});
-const BOOKMARKS_DESCRIPTOR = msg({
-	message: 'Bookmarks',
-	comment: 'Desktop tabs. Label of a tab showing saved messages.',
-});
-const MENTIONS_DESCRIPTOR = msg({
-	message: 'Mentions',
-	comment: 'Desktop tabs. Label of a tab showing recent mentions.',
-});
-const NOTIFICATIONS_DESCRIPTOR = msg({
-	message: 'Notifications',
-	comment: 'Desktop tabs. Label of a tab showing notifications.',
-});
-const YOU_DESCRIPTOR = msg({
-	message: 'You',
-	comment: 'Desktop tabs. Label of a tab showing the You page with your own profile and status.',
-});
-const OPERATOR_PASS_DESCRIPTOR = msg({
-	message: 'Operator Pass',
-	comment: 'Desktop tabs. Label of a tab showing the Operator Pass page. Operator Pass is a product name.',
-});
-const PROFILE_DESCRIPTOR = msg({
-	message: 'Profile',
-	comment: 'Desktop tabs. Label of a tab opening the profile of someone whose name is not loaded yet.',
-});
-
-const USER_PROFILE_PREFIX = '/users/';
 const STRIP_FOCUS_SELECTOR = '[role="tab"], [data-tab-group-chip]';
 
 const DRAG_RULES: TabStripDragRules = {
-	slotsFor: (id) => LocationTabs.slotsFor(id),
-	colorOf: (groupId) => (groupId === null ? 'none' : (LocationTabs.group(groupId)?.color ?? 'none')),
-	place: (id, slot) => LocationTabs.placeTab(id, slot),
+	slotsFor: (id) => {
+		const groupId = groupIdOfStripItem(id);
+		return groupId === null ? LocationTabs.slotsFor(id) : LocationTabs.groupSlotsFor(groupId);
+	},
+	blockOf: (id) => {
+		const groupId = groupIdOfStripItem(id);
+		if (groupId === null) return [id];
+		return [
+			id,
+			...LocationTabs.stripItems.flatMap((item) =>
+				item.kind === 'tab' && item.tab.groupId === groupId ? [item.tab.id] : [],
+			),
+		];
+	},
+	colorOf: (id, groupId) => {
+		if (groupIdOfStripItem(id) !== null) return undefined;
+		return groupId === null ? 'none' : (LocationTabs.group(groupId)?.color ?? 'none');
+	},
+	place: (id, slot) => {
+		const groupId = groupIdOfStripItem(id);
+		if (groupId === null) LocationTabs.placeTab(id, slot);
+		else LocationTabs.placeGroup(groupId, slot);
+	},
+	canSplit: (id, side) => groupIdOfStripItem(id) === null && LocationTabs.canDropToSplit(id, side),
+	split: (id, side) => LocationTabs.dropToSplit(id, side),
+	showSplitDrop: (side) => LocationTabs.showSplitDrop(side),
 };
 
 function stripKey(items: ReadonlyArray<StripItem>): string {
@@ -168,87 +130,6 @@ function stripKey(items: ReadonlyArray<StripItem>): string {
 		.join(' ');
 }
 
-type NamedRouteLabel =
-	| 'friends'
-	| 'favorites'
-	| 'explore'
-	| 'bookmarks'
-	| 'mentions'
-	| 'notifications'
-	| 'you'
-	| 'plutonium'
-	| 'operatorPass';
-type NamedRouteLabels = Readonly<Record<NamedRouteLabel | 'profile' | 'product', string>>;
-
-const NAMED_ROUTES: ReadonlyArray<{
-	readonly paths: ReadonlyArray<string>;
-	readonly label: NamedRouteLabel;
-	readonly icon: () => React.ReactNode;
-}> = [
-	{
-		paths: [Routes.ME],
-		label: 'friends',
-		icon: () => <UsersIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.users-icon" />,
-	},
-	{
-		paths: [Routes.FAVORITES],
-		label: 'favorites',
-		icon: () => <StarIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.star-icon" />,
-	},
-	{
-		paths: [Routes.DISCOVER, Routes.LEGACY_DISCOVER],
-		label: 'explore',
-		icon: () => (
-			<CompassIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.compass-icon" />
-		),
-	},
-	{
-		paths: [Routes.BOOKMARKS],
-		label: 'bookmarks',
-		icon: () => (
-			<BookmarkSimpleIcon
-				size={remFromPx(16)}
-				weight="fill"
-				data-flx="desktop-tabs.location-tab-strip.bookmark-simple-icon"
-			/>
-		),
-	},
-	{
-		paths: [Routes.MENTIONS],
-		label: 'mentions',
-		icon: () => <AtIcon size={remFromPx(16)} weight="bold" data-flx="desktop-tabs.location-tab-strip.at-icon" />,
-	},
-	{
-		paths: [Routes.NOTIFICATIONS],
-		label: 'notifications',
-		icon: () => <BellIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.bell-icon" />,
-	},
-	{
-		paths: [Routes.YOU],
-		label: 'you',
-		icon: () => (
-			<UserCircleIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.user-circle-icon" />
-		),
-	},
-	{
-		paths: [Routes.PLUTONIUM, Routes.LEGACY_PLUTONIUM],
-		label: 'plutonium',
-		icon: () =>
-			shouldShowFluxerPremiumIcon() ? (
-				<AtomIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.atom-icon" />
-			) : (
-				<CrownIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.crown-icon" />
-			),
-	},
-	{
-		paths: [Routes.OPERATOR_PASS],
-		label: 'operatorPass',
-		icon: () => (
-			<TicketIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.ticket-icon" />
-		),
-	},
-];
-
 interface TabDescription {
 	readonly label: string;
 	readonly channelId: string | null;
@@ -259,15 +140,6 @@ function routeSegments(route: string): Array<string> {
 	const path = route.split(/[?#]/u)[0] ?? route;
 	if (!path.startsWith(CHANNEL_ROUTE_PREFIX)) return [];
 	return path.slice(CHANNEL_ROUTE_PREFIX.length).split('/');
-}
-
-function formatElapsed(ms: number): string {
-	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-	const hours = Math.floor(totalSeconds / 3600);
-	const minutes = Math.floor((totalSeconds % 3600) / 60);
-	const seconds = totalSeconds % 60;
-	const pad = (value: number) => value.toString().padStart(2, '0');
-	return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`;
 }
 
 function channelIconFor(channel: Channel): React.ReactNode {
@@ -303,23 +175,26 @@ function iconSpan(glyph: React.ReactNode, flx: string): React.ReactNode {
 }
 
 function describeNamedRoute(route: string, labels: NamedRouteLabels): TabDescription | null {
-	const path = route.split(/[?#]/u)[0] ?? route;
-	const named = NAMED_ROUTES.find((candidate) => candidate.paths.includes(path));
-	if (named !== undefined) {
+	const named = namedTabRoute(route, labels);
+	if (named !== null) {
 		return {
-			label: labels[named.label],
+			label: named.label,
 			channelId: null,
-			icon: iconSpan(named.icon(), 'desktop-tabs.location-tab.route-icon'),
+			icon: iconSpan(
+				<TabGlyph kind={named.kind} size={remFromPx(16)} data-flx="desktop-tabs.location-tab-strip.route-glyph" />,
+				'desktop-tabs.location-tab.route-icon',
+			),
 		};
 	}
-	if (!path.startsWith(USER_PROFILE_PREFIX)) return null;
-	const user = Users.getUser(path.slice(USER_PROFILE_PREFIX.length).split('/')[0] ?? '');
+	const userId = profileUserId(route);
+	if (userId === null) return null;
+	const user = Users.getUser(userId);
 	if (user === undefined) {
 		return {
 			label: labels.profile,
 			channelId: null,
 			icon: iconSpan(
-				<UserIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.user-icon" />,
+				<TabGlyph kind="profile" size={remFromPx(16)} data-flx="desktop-tabs.location-tab-strip.user-icon" />,
 				'desktop-tabs.location-tab.route-icon',
 			),
 		};
@@ -374,7 +249,7 @@ function describeTab(tab: LocationTab, labels: NamedRouteLabels): TabDescription
 		label: labels.product,
 		channelId: null,
 		icon: iconSpan(
-			<ChatCircleIcon size={remFromPx(16)} weight="fill" data-flx="desktop-tabs.location-tab-strip.chat-circle-icon" />,
+			<TabGlyph kind="fallback" size={remFromPx(16)} data-flx="desktop-tabs.location-tab-strip.chat-circle-icon" />,
 			'desktop-tabs.location-tab.fallback-icon',
 		),
 	};
@@ -397,79 +272,52 @@ function focusActiveTab(container: HTMLElement | null): void {
 	});
 }
 
+type SplitHalf = 'start' | 'end';
+
 interface LocationTabItemProps {
 	readonly tab: LocationTab;
 	readonly active: boolean;
+	readonly splitHalf: SplitHalf | null;
+	readonly splitShown: boolean;
 	readonly position: number;
 	readonly iconOnly: boolean;
+}
+
+function splitHalfOf(id: string, split: LocationSplit | null): SplitHalf | null {
+	if (split?.leftId === id) return 'start';
+	return split?.rightId === id ? 'end' : null;
 }
 
 function tabGroupColor(tab: LocationTab): string | undefined {
 	return tab.groupId === null ? undefined : LocationTabs.group(tab.groupId)?.color;
 }
 
-type TabFit = 'full' | 'compact';
-
-interface TabLayout {
-	readonly fit: TabFit;
-	readonly labelledInactive: number;
-}
-
-function layoutTabs(count: number, available: number, tabGap: number, scale: number): TabLayout {
-	const inactive = Math.max(0, count - 1);
-	const minWidth = TAB_MIN_WIDTH_PX * scale;
-	const iconOnlyWidth = TAB_ICON_ONLY_WIDTH_PX * scale;
-	const spare = available - inactive * tabGap - TAB_ACTIVE_MIN_WIDTH_PX * scale;
-	if (inactive * minWidth <= spare) return {fit: 'full', labelledInactive: inactive};
-	const labelCost = minWidth - iconOnlyWidth;
-	const labelled = Math.floor((spare - inactive * iconOnlyWidth) / labelCost);
-	return {fit: 'compact', labelledInactive: Math.min(inactive, Math.max(0, labelled))};
-}
-
-function labelledTabIds(
-	tabs: ReadonlyArray<LocationTab>,
-	activeId: string | null,
-	layout: TabLayout,
-): ReadonlySet<string> {
-	const activeIndex = Math.max(
-		0,
-		tabs.findIndex((tab) => tab.id === activeId),
-	);
-	const byDistance = tabs
-		.map((tab, index) => ({id: tab.id, distance: Math.abs(index - activeIndex), index}))
-		.filter((entry) => entry.id !== activeId)
-		.sort((left, right) => left.distance - right.distance || left.index - right.index);
-	return new Set(byDistance.slice(0, layout.labelledInactive).map((entry) => entry.id));
-}
-
-const LocationTabItem = observer(function LocationTabItem({tab, active, position, iconOnly}: LocationTabItemProps) {
+const LocationTabItem = observer(function LocationTabItem({
+	tab,
+	active,
+	splitHalf,
+	splitShown,
+	position,
+	iconOnly,
+}: LocationTabItemProps) {
 	const {i18n} = useLingui();
-	const description = describeTab(tab, {
-		friends: i18n._(FRIENDS_DESCRIPTOR),
-		favorites: i18n._(FAVORITES_DESCRIPTOR),
-		explore: i18n._(EXPLORE_DESCRIPTOR),
-		bookmarks: i18n._(BOOKMARKS_DESCRIPTOR),
-		mentions: i18n._(MENTIONS_DESCRIPTOR),
-		notifications: i18n._(NOTIFICATIONS_DESCRIPTOR),
-		you: i18n._(YOU_DESCRIPTOR),
-		plutonium: getPremiumProductName(),
-		operatorPass: i18n._(OPERATOR_PASS_DESCRIPTOR),
-		profile: i18n._(PROFILE_DESCRIPTOR),
-		product: RuntimeConfig.productName,
-	});
+	const description = describeTab(tab, namedRouteLabels(i18n));
 	const channelId = description.channelId;
 	const inCall = channelId !== null && VoiceRuntime.channelId === channelId;
 	const elapsed = useCallElapsed(inCall ? desktopVoiceCallSince() : null);
-	const mentions = channelId === null || active ? 0 : ReadStates.getMentionCount(channelId);
-	const unread = channelId !== null && !active && mentions === 0 && ReadStates.hasUnread(channelId);
+	const onScreen = active || splitShown;
+	const mentions = channelId === null || onScreen ? 0 : ReadStates.getMentionCount(channelId);
+	const unread = channelId !== null && !onScreen && mentions === 0 && ReadStates.hasUnread(channelId);
 	const isolatedLabel = isolateBidi(description.label);
 	let stateName: string | null = null;
 	if (mentions > 0) stateName = i18n._(TAB_WITH_MENTIONS_DESCRIPTOR, {label: isolatedLabel, count: mentions});
 	else if (unread) stateName = i18n._(TAB_WITH_UNREAD_DESCRIPTOR, {label: isolatedLabel});
-	const accessibleName =
+	const baseName =
 		elapsed !== null
 			? i18n._(TAB_IN_CALL_DESCRIPTOR, {label: stateName ?? isolatedLabel})
 			: (stateName ?? description.label);
+	const accessibleName =
+		splitHalf === null ? baseName : i18n._(TAB_IN_SPLIT_VIEW_DESCRIPTOR, {name: isolateBidi(baseName)});
 	const closable = LocationTabs.canClose(tab.id, {evenIfPinned: false});
 	const mentionLabel = mentions > MAX_MENTION_COUNT ? `${MAX_MENTION_COUNT}+` : mentions;
 	const cornerMentionLabel = mentions > MAX_CORNER_MENTION_COUNT ? `${MAX_CORNER_MENTION_COUNT}+` : mentions;
@@ -481,13 +329,15 @@ const LocationTabItem = observer(function LocationTabItem({tab, active, position
 	};
 	const openMenuFromKeyboard = (element: HTMLElement) => {
 		const rect = element.getBoundingClientRect();
-		ContextMenuCommands.openForElement(element, renderMenu, {point: {x: rect.left, y: rect.bottom + 4}});
+		ContextMenuCommands.openForElement(element, renderMenu, {
+			point: {x: rect.left, y: rect.bottom + appZoomPx(4, element.ownerDocument)},
+		});
 	};
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		if (event.target !== event.currentTarget) return;
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
-			LocationTabs.activate(tab.id);
+			LocationTabs.selectTab(tab.id);
 			return;
 		}
 		if ((event.key === 'Delete' || event.key === 'Backspace') && closable) {
@@ -515,10 +365,13 @@ const LocationTabItem = observer(function LocationTabItem({tab, active, position
 						styles.tab,
 						colorStyles.color,
 						active && styles.tabActive,
+						splitHalf === 'start' && styles.tabSplitStart,
+						splitHalf === 'end' && styles.tabSplitEnd,
+						splitShown && !active && styles.tabSplitPartner,
 						elapsed !== null && styles.tabInCall,
 						iconOnly && styles.tabIconOnly,
 					)}
-					onClick={() => LocationTabs.activate(tab.id)}
+					onClick={() => LocationTabs.selectTab(tab.id)}
 					onAuxClick={(event) => {
 						if (event.button === 1) {
 							event.preventDefault();
@@ -550,6 +403,15 @@ const LocationTabItem = observer(function LocationTabItem({tab, active, position
 					<span className={styles.label} dir="auto" data-flx="desktop-tabs.location-tab.label">
 						{description.label}
 					</span>
+					{splitHalf === 'start' && (
+						<span className={styles.splitMark} aria-hidden data-flx="desktop-tabs.location-tab.split-mark">
+							<SquareSplitHorizontalIcon
+								size={remFromPx(12)}
+								weight="fill"
+								data-flx="desktop-tabs.location-tab.split-icon"
+							/>
+						</span>
+					)}
 					<span className={styles.trailing} data-flx="desktop-tabs.location-tab.trailing">
 						{!active && elapsed !== null && (
 							<span className={styles.voice} aria-hidden data-flx="desktop-tabs.location-tab.voice">
@@ -621,23 +483,6 @@ const LocationTabItem = observer(function LocationTabItem({tab, active, position
 	);
 });
 
-type OverflowFade = 'none' | 'left' | 'right' | 'both';
-
-function readOverflowFade(tablist: HTMLElement): OverflowFade {
-	if (tablist.scrollWidth <= tablist.clientWidth) return 'none';
-	const bounds = tablist.getBoundingClientRect();
-	let left = false;
-	let right = false;
-	for (const tab of tablist.querySelectorAll<HTMLElement>('[role="tab"]')) {
-		const rect = tab.getBoundingClientRect();
-		if (rect.left < bounds.left - 1) left = true;
-		if (rect.right > bounds.right + 1) right = true;
-	}
-	if (left && right) return 'both';
-	if (left) return 'left';
-	return right ? 'right' : 'none';
-}
-
 function revealTab(tab: Element | null): void {
 	tab?.scrollIntoView({block: 'nearest', inline: 'nearest'});
 }
@@ -659,6 +504,7 @@ function focusEdgeTab(container: HTMLElement | null, edge: 'first' | 'last'): vo
 export const LocationTabStrip = observer(function LocationTabStrip() {
 	const {i18n} = useLingui();
 	const stripRef = useRef<HTMLDivElement>(null);
+	const controlsRef = useRef<HTMLDivElement>(null);
 	const navRef = useRef<HTMLDivElement>(null);
 	const tabsRef = useRef<HTMLDivElement>(null);
 	const addRef = useRef<HTMLSpanElement>(null);
@@ -666,19 +512,25 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 	const [fade, setFade] = useState<OverflowFade>('none');
 	const items = LocationTabs.stripItems;
 	const tabs = LocationTabs.visibleTabs;
-	const activeId = LocationTabs.activeId;
+	const activeId = LocationTabs.focusedTabId;
+	const split = LocationTabs.pairedSplit;
+	const splitShown = LocationTabs.shownSplit !== null;
+	const anchorId = LocationTabs.activeId;
+	const partnerId = LocationTabs.shownSplit?.rightId ?? null;
 	const orderKey = stripKey(items);
 	const showTabs = isLocationTabsActive();
 	const showNav = isNavigationBarActive();
 	useLayoutEffect(() => {
 		const strip = stripRef.current;
+		const controls = controlsRef.current;
 		const nav = navRef.current;
 		const tablist = tabsRef.current;
 		const add = addRef.current;
-		if (strip === null || nav === null || tablist === null || add === null) return;
+		if (strip === null || controls === null || nav === null || tablist === null || add === null) return;
 		const measure = () => {
 			const stripStyle = getComputedStyle(strip);
 			const gap = Number.parseFloat(stripStyle.columnGap) || 0;
+			const controlsGap = Number.parseFloat(getComputedStyle(controls).columnGap) || 0;
 			const dragGap = Number.parseFloat(stripStyle.paddingInlineEnd) || 0;
 			const tabGap = Number.parseFloat(getComputedStyle(tablist).columnGap) || 0;
 			const navMargin = nav.hidden ? 0 : Number.parseFloat(getComputedStyle(nav).marginInlineEnd) || 0;
@@ -692,9 +544,17 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 				nav.getBoundingClientRect().width -
 				navMargin -
 				add.getBoundingClientRect().width -
-				gap * 2 -
+				gap -
+				controlsGap -
 				chipsWidth;
-			const next = layoutTabs(tabs.length, available, tabGap, getAppRemScale(strip.ownerDocument));
+			const next = layoutTabs(
+				tabs.length,
+				available,
+				tabGap,
+				getAppRemScale(strip.ownerDocument),
+				0,
+				partnerId !== null,
+			);
 			setLayout((current) =>
 				current.fit === next.fit && current.labelledInactive === next.labelledInactive ? current : next,
 			);
@@ -716,7 +576,7 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 			tablist.removeEventListener('scroll', measureFade);
 			tablist.removeEventListener('transitionend', measureFade);
 		};
-	}, [tabs.length, orderKey, showNav]);
+	}, [tabs.length, orderKey, showNav, partnerId]);
 	useLayoutEffect(() => {
 		const tablist = tabsRef.current;
 		if (tablist === null) return;
@@ -725,7 +585,7 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 	}, [activeId, layout]);
 	const motion = useTabStripMotion(tabsRef, orderKey, DRAG_RULES);
 	const atCap = LocationTabs.atCap;
-	const labelled = labelledTabIds(tabs, activeId, layout);
+	const labelled = labelledWithPartner(tabs, anchorId, partnerId, layout, labelledTabIds);
 	const newTabButton = (
 		<FocusRing offset={-2} data-flx="desktop-tabs.location-tab-strip.new-tab.focus-ring">
 			<button
@@ -742,91 +602,99 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 	);
 	return (
 		<div ref={stripRef} className={styles.strip} data-flx="desktop-tabs.location-tab-strip">
-			<div ref={navRef} className={styles.navGroup} hidden={!showNav} data-flx="desktop-tabs.location-tab-strip.nav">
-				<Tooltip
-					text={i18n._(BACK_DESCRIPTOR)}
-					position="bottom"
-					data-flx="desktop-tabs.location-tab-strip.back.tooltip"
+			<div ref={controlsRef} className={styles.controls} data-flx="desktop-tabs.location-tab-strip.controls">
+				<div ref={navRef} className={styles.navGroup} hidden={!showNav} data-flx="desktop-tabs.location-tab-strip.nav">
+					<Tooltip
+						text={i18n._(BACK_DESCRIPTOR)}
+						position="bottom"
+						data-flx="desktop-tabs.location-tab-strip.back.tooltip"
+					>
+						<FocusRing offset={-2} data-flx="desktop-tabs.location-tab-strip.back.focus-ring">
+							<button
+								type="button"
+								className={styles.navButton}
+								disabled={!LocationTabs.canGoBack()}
+								aria-label={i18n._(BACK_DESCRIPTOR)}
+								onClick={LocationTabs.goBack}
+								data-flx="desktop-tabs.location-tab-strip.back.button"
+							>
+								<ArrowLeftIcon
+									size={remFromPx(16)}
+									weight="bold"
+									data-flx="desktop-tabs.location-tab-strip.back.icon"
+								/>
+							</button>
+						</FocusRing>
+					</Tooltip>
+					<Tooltip
+						text={i18n._(FORWARD_DESCRIPTOR)}
+						position="bottom"
+						data-flx="desktop-tabs.location-tab-strip.forward.tooltip"
+					>
+						<FocusRing offset={-2} data-flx="desktop-tabs.location-tab-strip.forward.focus-ring">
+							<button
+								type="button"
+								className={styles.navButton}
+								disabled={!LocationTabs.canGoForward()}
+								aria-label={i18n._(FORWARD_DESCRIPTOR)}
+								onClick={LocationTabs.goForward}
+								data-flx="desktop-tabs.location-tab-strip.forward.button"
+							>
+								<ArrowRightIcon
+									size={remFromPx(16)}
+									weight="bold"
+									data-flx="desktop-tabs.location-tab-strip.forward.icon"
+								/>
+							</button>
+						</FocusRing>
+					</Tooltip>
+				</div>
+				<div
+					ref={tabsRef}
+					role="tablist"
+					hidden={!showTabs}
+					aria-label={i18n._(TABS_LABEL_DESCRIPTOR)}
+					className={styles.tabs}
+					data-overflow-fade={fade}
+					onFocus={(event) => revealTab(event.target.closest('[role="tab"]'))}
+					onWheel={(event) => {
+						const tablist = event.currentTarget;
+						if (event.deltaX !== 0 || tablist.scrollWidth <= tablist.clientWidth) return;
+						tablist.scrollLeft += event.deltaY;
+					}}
+					onPointerDown={motion.onPointerDown}
+					onPointerMove={motion.onPointerMove}
+					onPointerUp={motion.onPointerUp}
+					onPointerCancel={motion.onPointerCancel}
+					onKeyDown={(event) => {
+						const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+						const backward = document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+						if (event.key === forward) focusSiblingTab(tabsRef.current, 1);
+						else if (event.key === backward) focusSiblingTab(tabsRef.current, -1);
+						else if (event.key === 'Home') focusEdgeTab(tabsRef.current, 'first');
+						else if (event.key === 'End') focusEdgeTab(tabsRef.current, 'last');
+						else return;
+						event.preventDefault();
+					}}
+					data-flx="desktop-tabs.location-tab-strip.tabs"
 				>
-					<FocusRing offset={-2} data-flx="desktop-tabs.location-tab-strip.back.focus-ring">
-						<button
-							type="button"
-							className={styles.navButton}
-							disabled={!LocationTabs.canGoBack()}
-							aria-label={i18n._(BACK_DESCRIPTOR)}
-							onClick={LocationTabs.goBack}
-							data-flx="desktop-tabs.location-tab-strip.back.button"
-						>
-							<ArrowLeftIcon size={remFromPx(16)} weight="bold" data-flx="desktop-tabs.location-tab-strip.back.icon" />
-						</button>
-					</FocusRing>
-				</Tooltip>
-				<Tooltip
-					text={i18n._(FORWARD_DESCRIPTOR)}
-					position="bottom"
-					data-flx="desktop-tabs.location-tab-strip.forward.tooltip"
-				>
-					<FocusRing offset={-2} data-flx="desktop-tabs.location-tab-strip.forward.focus-ring">
-						<button
-							type="button"
-							className={styles.navButton}
-							disabled={!LocationTabs.canGoForward()}
-							aria-label={i18n._(FORWARD_DESCRIPTOR)}
-							onClick={LocationTabs.goForward}
-							data-flx="desktop-tabs.location-tab-strip.forward.button"
-						>
-							<ArrowRightIcon
-								size={remFromPx(16)}
-								weight="bold"
-								data-flx="desktop-tabs.location-tab-strip.forward.icon"
+					{items.map((item) =>
+						item.kind === 'group' ? (
+							<TabGroupChip key={item.group.id} group={item.group} data-flx="desktop-tabs.location-tab-strip.group" />
+						) : (
+							<LocationTabItem
+								key={item.tab.id}
+								tab={item.tab}
+								active={item.tab.id === activeId}
+								splitHalf={splitHalfOf(item.tab.id, split)}
+								splitShown={splitShown && splitHalfOf(item.tab.id, split) !== null}
+								position={tabs.indexOf(item.tab) + 1}
+								iconOnly={layout.fit === 'compact' && item.tab.id !== anchorId && !labelled.has(item.tab.id)}
+								data-flx="desktop-tabs.location-tab-strip.tab"
 							/>
-						</button>
-					</FocusRing>
-				</Tooltip>
-			</div>
-			<div
-				ref={tabsRef}
-				role="tablist"
-				hidden={!showTabs}
-				aria-label={i18n._(TABS_LABEL_DESCRIPTOR)}
-				className={styles.tabs}
-				data-overflow-fade={fade}
-				onFocus={(event) => revealTab(event.target.closest('[role="tab"]'))}
-				onWheel={(event) => {
-					const tablist = event.currentTarget;
-					if (event.deltaX !== 0 || tablist.scrollWidth <= tablist.clientWidth) return;
-					tablist.scrollLeft += event.deltaY;
-				}}
-				onPointerDown={motion.onPointerDown}
-				onPointerMove={motion.onPointerMove}
-				onPointerUp={motion.onPointerUp}
-				onPointerCancel={motion.onPointerCancel}
-				onKeyDown={(event) => {
-					const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-					const backward = document.documentElement.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
-					if (event.key === forward) focusSiblingTab(tabsRef.current, 1);
-					else if (event.key === backward) focusSiblingTab(tabsRef.current, -1);
-					else if (event.key === 'Home') focusEdgeTab(tabsRef.current, 'first');
-					else if (event.key === 'End') focusEdgeTab(tabsRef.current, 'last');
-					else return;
-					event.preventDefault();
-				}}
-				data-flx="desktop-tabs.location-tab-strip.tabs"
-			>
-				{items.map((item) =>
-					item.kind === 'group' ? (
-						<TabGroupChip key={item.group.id} group={item.group} data-flx="desktop-tabs.location-tab-strip.group" />
-					) : (
-						<LocationTabItem
-							key={item.tab.id}
-							tab={item.tab}
-							active={item.tab.id === activeId}
-							position={tabs.indexOf(item.tab) + 1}
-							iconOnly={layout.fit === 'compact' && item.tab.id !== activeId && !labelled.has(item.tab.id)}
-							data-flx="desktop-tabs.location-tab-strip.tab"
-						/>
-					),
-				)}
+						),
+					)}
+				</div>
 			</div>
 			<span
 				ref={addRef}
@@ -835,7 +703,10 @@ export const LocationTabStrip = observer(function LocationTabStrip() {
 				data-flx="desktop-tabs.location-tab-strip.new-tab.slot"
 			>
 				{atCap ? (
-					<Tooltip text={i18n._(TAB_CAP_TOOLTIP_DESCRIPTOR)} data-flx="desktop-tabs.location-tab-strip.new-tab.tooltip">
+					<Tooltip
+						text={i18n._(TAB_CAP_TOOLTIP_DESCRIPTOR, {count: DESKTOP_TABS_MAX_LOCATION_TABS})}
+						data-flx="desktop-tabs.location-tab-strip.new-tab.tooltip"
+					>
 						<span className={styles.addSlot} data-flx="desktop-tabs.location-tab-strip.new-tab.cap">
 							{newTabButton}
 						</span>

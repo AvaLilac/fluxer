@@ -56,6 +56,11 @@ const TABS_MENU_OPEN_DESCRIPTOR = msg({
 	message: 'Open',
 	comment: 'Desktop tabs. Account rail menu item that shows this account.',
 });
+const TABS_MENU_MARK_ALL_READ_DESCRIPTOR = msg({
+	message: 'Mark all as read',
+	comment:
+		'Desktop tabs. Account bar menu item that marks every community, channel and direct message of this account as read.',
+});
 const TABS_MENU_MOVE_UP_DESCRIPTOR = msg({
 	message: 'Move up',
 	comment: 'Desktop tabs. Account rail menu item that moves the account one place up.',
@@ -156,6 +161,10 @@ const TABS_WINDOW_MINIMIZE_DESCRIPTOR = msg({
 const TABS_WINDOW_MAXIMIZE_DESCRIPTOR = msg({
 	message: 'Maximize window',
 	comment: 'Desktop tabs. Window button above an account that crashed.',
+});
+const TABS_WINDOW_RESTORE_DESCRIPTOR = msg({
+	message: 'Restore window',
+	comment: 'Desktop tabs. Window button in the tab bar when the window is maximised.',
 });
 const TABS_WINDOW_CLOSE_DESCRIPTOR = msg({
 	message: 'Close window',
@@ -909,6 +918,7 @@ const NATIVE_MESSAGES: Record<string, NativeMessage> = {
 	'desktop.tabs.inCall': TABS_IN_CALL_DESCRIPTOR,
 	'desktop.tabs.crashed': TABS_CRASHED_DESCRIPTOR,
 	'desktop.tabs.menu.open': TABS_MENU_OPEN_DESCRIPTOR,
+	'desktop.tabs.menu.markAllRead': TABS_MENU_MARK_ALL_READ_DESCRIPTOR,
 	'desktop.tabs.menu.moveUp': TABS_MENU_MOVE_UP_DESCRIPTOR,
 	'desktop.tabs.menu.moveDown': TABS_MENU_MOVE_DOWN_DESCRIPTOR,
 	'desktop.tabs.menu.unload': TABS_MENU_UNLOAD_DESCRIPTOR,
@@ -929,6 +939,7 @@ const NATIVE_MESSAGES: Record<string, NativeMessage> = {
 	'desktop.tabs.switchCall': TABS_SWITCH_CALL_DESCRIPTOR,
 	'desktop.tabs.windowMinimize': TABS_WINDOW_MINIMIZE_DESCRIPTOR,
 	'desktop.tabs.windowMaximize': TABS_WINDOW_MAXIMIZE_DESCRIPTOR,
+	'desktop.tabs.windowRestore': TABS_WINDOW_RESTORE_DESCRIPTOR,
 	'desktop.tabs.windowClose': TABS_WINDOW_CLOSE_DESCRIPTOR,
 	'desktop.tabs.crashTitle': TABS_CRASH_TITLE_DESCRIPTOR,
 	'desktop.tabs.crashBody': TABS_CRASH_BODY_DESCRIPTOR,

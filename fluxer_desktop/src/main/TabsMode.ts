@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {getTabsEnabledSetting} from '@electron/common/DesktopConfig';
+import {getTabsEnabledSetting, getTabsFeaturesSetting} from '@electron/common/DesktopConfig';
 import {createChildLogger} from '@electron/common/Logger';
 import {getDesktopAppStorage} from '@electron/main/DesktopAppStorage';
 import {isStagedHarvestReplanted, readStagedHarvest} from '@electron/main/LegacyOriginHarvestStore';
 import {getDesktopLocalAppProtocol} from '@electron/main/LocalAppProtocol';
-import {DesktopTabsRefusal} from '@fluxer/desktop_ipc/src/DesktopTabsContract';
+import {type DesktopTabsFeatures, DesktopTabsRefusal} from '@fluxer/desktop_ipc/src/DesktopTabsContract';
 import {
+	DESKTOP_LEGACY_AUTHORITY_MARKER_KEY,
+	DESKTOP_LEGACY_AUTHORITY_MARKER_VALUE,
 	DESKTOP_LEGACY_IMPORT_MARKER_KEY,
 	DesktopLegacyImportPhase,
 	readDesktopLegacyImportPhase,
@@ -41,7 +43,8 @@ export async function resolveTabsMode(): Promise<boolean> {
 		return false;
 	}
 	const phase = readDesktopLegacyImportPhase(await storage.getMarker(DESKTOP_LEGACY_IMPORT_MARKER_KEY));
-	if (phase !== DesktopLegacyImportPhase.DONE) {
+	const authority = await storage.getMarker(DESKTOP_LEGACY_AUTHORITY_MARKER_KEY);
+	if (phase !== DesktopLegacyImportPhase.DONE || authority !== DESKTOP_LEGACY_AUTHORITY_MARKER_VALUE) {
 		waitingForFirstImport = true;
 		refusal = DesktopTabsRefusal.IMPORT_PENDING;
 		log.warn('Tabs are on but the account store has not finished its first import, starting a single window');
@@ -71,4 +74,29 @@ export async function resolveTabsModeAfterFirstImport(): Promise<boolean> {
 	if (!waitingForFirstImport) return false;
 	waitingForFirstImport = false;
 	return resolveTabsMode();
+}
+
+export function requestsGlobalStrip(features: DesktopTabsFeatures): boolean {
+	return features.globalTabs === true && features.locationTabs;
+}
+
+export async function resolveGlobalStrip(
+	features: DesktopTabsFeatures = getTabsFeaturesSetting(),
+): Promise<'on' | 'off' | 'unknown'> {
+	if (!requestsGlobalStrip(features)) return 'off';
+	try {
+		return (await getDesktopLocalAppProtocol().readServedPayloadSupportsGlobalTabs()) ? 'on' : 'off';
+	} catch (error) {
+		log.warn('Could not read the renderer payload while deciding on global tabs', {error});
+		return 'unknown';
+	}
+}
+
+export async function resolveShellOverlay(): Promise<boolean> {
+	try {
+		return await getDesktopLocalAppProtocol().readServedPayloadHasOverlay();
+	} catch (error) {
+		log.warn('Could not read the renderer payload while deciding on the shell overlay', {error});
+		return false;
+	}
 }
