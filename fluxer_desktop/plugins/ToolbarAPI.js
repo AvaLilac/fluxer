@@ -234,6 +234,21 @@
             }
         });
 
+        button.addEventListener("contextmenu", event => {
+            if (!item.onRightClick) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            hideTooltip();
+
+            try {
+                item.onRightClick(event);
+            } catch (error) {
+                console.error("[AviaToolbar]", error);
+            }
+        });
+
         return button;
     }
 
@@ -299,6 +314,18 @@
                 return;
             }
 
+            if (
+                item.onRightClick !== undefined &&
+                item.onRightClick !== null &&
+                typeof item.onRightClick !== "function"
+            ) {
+                console.error(
+                    "[AviaToolbar] register: item.onRightClick must be a function, got",
+                    typeof item.onRightClick
+                );
+                return;
+            }
+
             const id = item.id.trim();
 
             if (toolbarRegisteredItems.some(i => i.id === id)) {
@@ -324,7 +351,11 @@
                     typeof item.viewBox === "string" && item.viewBox.trim()
                         ? item.viewBox.trim()
                         : null,
-                onClick: item.onClick
+                onClick: item.onClick,
+                onRightClick:
+                    typeof item.onRightClick === "function"
+                        ? item.onRightClick
+                        : null
             });
 
             renderItems();
