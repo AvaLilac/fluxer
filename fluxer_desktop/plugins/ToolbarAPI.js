@@ -141,6 +141,97 @@
         return null;
     }
 
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    let svgInstanceCounter = 0;
+
+    function isSvgMarkup(value) {
+        return typeof value === "string" && value.trim().startsWith("<");
+    }
+
+    function parseSvgMarkup(markup) {
+        const source = markup.trim();
+
+        let wrapped = /^<svg[\s>]/i.test(source)
+            ? source
+            : `<svg xmlns="${SVG_NS}">${source}</svg>`;
+
+        if (!/^<svg[^>]*\sxmlns\s*=/i.test(wrapped)) {
+            wrapped = wrapped.replace(/^<svg/i, `<svg xmlns="${SVG_NS}"`);
+        }
+
+        const doc = new DOMParser().parseFromString(wrapped, "image/svg+xml");
+        const root = doc.documentElement;
+
+        if (!root || root.localName !== "svg" || doc.getElementsByTagName("parsererror").length) {
+            return null;
+        }
+
+        root.querySelectorAll("script, foreignObject, style").forEach(el => el.remove());
+
+        root.querySelectorAll("*").forEach(el => {
+            for (const attr of [...el.attributes]) {
+                const name = attr.name.toLowerCase();
+                const isHref = name === "href" || name === "xlink:href";
+
+                if (name.startsWith("on") || (isHref && !attr.value.trim().startsWith("#"))) {
+                    el.removeAttribute(attr.name);
+                }
+            }
+        });
+
+        return root;
+    }
+
+    function scopeIds(root, suffix) {
+        const ids = new Map();
+
+        root.querySelectorAll("[id]").forEach(el => {
+            const next = el.getAttribute("id") + "-" + suffix;
+
+            ids.set(el.getAttribute("id"), next);
+            el.setAttribute("id", next);
+        });
+
+        if (!ids.size) return;
+
+        root.querySelectorAll("*").forEach(el => {
+            for (const attr of [...el.attributes]) {
+                let value = attr.value;
+
+                ids.forEach((next, old) => {
+                    value = value.split(`url(#${old})`).join(`url(#${next})`);
+
+                    if ((attr.name === "href" || attr.name === "xlink:href") && value === `#${old}`) {
+                        value = `#${next}`;
+                    }
+                });
+
+                if (value !== attr.value) {
+                    el.setAttributeNS(attr.namespaceURI, attr.name, value);
+                }
+            }
+        });
+    }
+
+    function applySvgMarkup(svg, item, fallbackViewBox) {
+        const root = parseSvgMarkup(item.svg);
+
+        if (!root) return;
+
+        scopeIds(root, "avia" + (++svgInstanceCounter));
+
+        const viewBox = item.viewBox || root.getAttribute("viewBox") || fallbackViewBox;
+
+        if (viewBox) {
+            svg.setAttribute("viewBox", viewBox);
+        }
+
+        svg.replaceChildren(
+            ...[...root.childNodes].map(node => document.importNode(node, true))
+        );
+    }
+
     function buildButton(item, template) {
         const button = template.cloneNode(true);
 
@@ -159,7 +250,9 @@
         const icon = button.querySelector(ICON_SELECTOR) || button.querySelector("svg");
 
         if (icon) {
-            if (item.svg) {
+            if (item.svg && isSvgMarkup(item.svg)) {
+                applySvgMarkup(icon, item);
+            } else if (item.svg) {
                 if (item.viewBox) {
                     icon.setAttribute("viewBox", item.viewBox);
                 }
@@ -326,6 +419,13 @@
                 return;
             }
 
+            if (isSvgMarkup(item.svg) && !parseSvgMarkup(item.svg)) {
+                console.error(
+                    "[AviaToolbar] register: item.svg markup could not be parsed"
+                );
+                return;
+            }
+
             const id = item.id.trim();
 
             if (toolbarRegisteredItems.some(i => i.id === id)) {
@@ -417,6 +517,13 @@
                 console.error(
                     "[AviaToolbar] update: item.name must be a non-empty string, got",
                     item.name
+                );
+                return;
+            }
+
+            if (hasSvg && isSvgMarkup(item.svg) && !parseSvgMarkup(item.svg)) {
+                console.error(
+                    "[AviaToolbar] update: item.svg markup could not be parsed"
                 );
                 return;
             }
