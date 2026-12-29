@@ -186,6 +186,7 @@ cleanupLinuxChromiumSpellcheckDictionaries(userDataConfig.base);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const AVIA_PLUGINS: string[] = [
+	'WebSocketAPI.js'
 	'menu.js',
 	'ModalAPI.js',
 	'ToastAPI.js',
