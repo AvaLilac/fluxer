@@ -478,7 +478,7 @@ export class WebhookService {
 			embeds: data.embeds,
 			attachments,
 			message_reference: data.message_reference,
-			allowed_mentions: data.allowed_mentions ?? WebhookService.NO_ALLOWED_MENTIONS,
+			allowed_mentions: data.allowed_mentions,
 			flags: data.flags,
 			nonce: data.nonce,
 			favorite_meme_id: data.favorite_meme_id,
@@ -490,7 +490,6 @@ export class WebhookService {
 		const threadName = forumPost?.thread_name;
 		if (threadName !== undefined && !thread) {
 			await this.channelService.messages.send.validateWebhookForumStarter({
-				webhook,
 				parent: channel,
 				data: messageData,
 			});

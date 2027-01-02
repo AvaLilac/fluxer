@@ -4,9 +4,12 @@ use super::parse_form_number;
 use crate::{
     api::types::{
         DomainMigrationConfigUpdateRequest, EXPERIMENT_MAX_ROLLOUT_COUNTRY_CODES,
-        EXPERIMENT_MAX_TARGETED_USERS, ExperimentDeliveryConfigUpdateRequest, FAVORITES_PHASES,
-        FavoritesConfigUpdateRequest, GuildVisitsConfigUpdateRequest, InstanceConfigUpdateRequest,
-        PollsConfigUpdateRequest, STAGE_CHANNELS_LIMITS, SelfAssignableRolesConfigUpdateRequest,
+        EXPERIMENT_MAX_TARGETED_USERS, ExperimentDeliveryConfigUpdateRequest,
+        FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_RANGE, FLUXER_VOICE_DIRECT_PROBE_MS_RANGE,
+        FLUXER_VOICE_NATIVE_PLATFORMS, FluxerVoiceConfigUpdateRequest,
+        FluxerVoiceDesktopNativeUpdateRequest, GuildVisitsConfigUpdateRequest,
+        InstanceConfigUpdateRequest, PUBLIC_STATS_GRANULARITIES, PublicStatsConfigUpdateRequest,
+        STAGE_CHANNELS_LIMITS, SelfAssignableRolesConfigUpdateRequest,
         StageChannelsConfigUpdateRequest, VOICE_P2P_MAX_PARTICIPANTS_RANGE,
         VoiceP2pConfigUpdateRequest,
     },
@@ -186,6 +189,119 @@ pub(super) fn build_voice_p2p_update(
     })
 }
 
+fn parse_room_limit(
+    form: &MultiValueForm,
+    key: &str,
+    label: &str,
+) -> Result<Option<Option<u32>>, String> {
+    let Some(raw) = form.first(key) else {
+        return Ok(None);
+    };
+    let raw = raw.trim();
+    if raw.is_empty() {
+        return Ok(Some(None));
+    }
+    raw.parse::<u32>()
+        .map(|limit| Some(Some(limit)))
+        .map_err(|_| format!("{label} must be a whole number, or empty for no limit"))
+}
+
+fn ids_field(form: &MultiValueForm, key: &str, label: &str) -> Result<Option<Vec<String>>, String> {
+    parse_experiment_user_ids(form.first(key).unwrap_or_default(), label).map(Some)
+}
+
+pub(super) fn build_fluxer_voice_update(
+    form: &MultiValueForm,
+) -> Result<InstanceConfigUpdateRequest, String> {
+    let platforms = FLUXER_VOICE_NATIVE_PLATFORMS
+        .iter()
+        .map(|(platform, _)| *platform)
+        .filter(|platform| {
+            form.list_values("fluxer_voice_native_platforms[]")
+                .iter()
+                .any(|value| value == platform)
+        })
+        .map(str::to_owned)
+        .collect();
+    Ok(InstanceConfigUpdateRequest {
+        fluxer_voice: Some(FluxerVoiceConfigUpdateRequest {
+            enabled: Some(form.bool_value("fluxer_voice_enabled")),
+            scope_guild_voice: Some(form.bool_value("fluxer_voice_scope_guild_voice")),
+            scope_guild_voice_by_user: Some(
+                form.bool_value("fluxer_voice_scope_guild_voice_by_user"),
+            ),
+            scope_dm: Some(form.bool_value("fluxer_voice_scope_dm")),
+            scope_group_dm: Some(form.bool_value("fluxer_voice_scope_group_dm")),
+            scope_p2p: Some(form.bool_value("fluxer_voice_scope_p2p")),
+            direct_enabled: Some(form.bool_value("fluxer_voice_direct_enabled")),
+            direct_mesh: Some(form.bool_value("fluxer_voice_direct_mesh")),
+            direct_relay_only: Some(form.bool_value("fluxer_voice_direct_relay_only")),
+            direct_probe_ms: parse_form_number(
+                form,
+                "fluxer_voice_direct_probe_ms",
+                "Direct connect timeout",
+                *FLUXER_VOICE_DIRECT_PROBE_MS_RANGE.start(),
+                *FLUXER_VOICE_DIRECT_PROBE_MS_RANGE.end(),
+            )?,
+            direct_attempts_max: parse_form_number(
+                form,
+                "fluxer_voice_direct_attempts_max",
+                "Direct attempts per call",
+                *FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_RANGE.start(),
+                *FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_RANGE.end(),
+            )?,
+            forced_guild_ids: ids_field(form, "fluxer_voice_forced_guild_ids", "Forced guild IDs")?,
+            excluded_guild_ids: ids_field(
+                form,
+                "fluxer_voice_excluded_guild_ids",
+                "Excluded guild IDs",
+            )?,
+            forced_user_ids: ids_field(form, "fluxer_voice_forced_user_ids", "Forced user IDs")?,
+            forced_user_basis_points: parse_form_number(
+                form,
+                "fluxer_voice_forced_user_basis_points",
+                "Forced user basis points",
+                0,
+                EXPERIMENT_ROLLOUT_BASIS_POINTS_MAX,
+            )?,
+            user_salt: parse_experiment_rollout_salt(form, "fluxer_voice_user_salt")?,
+            excluded_user_ids: ids_field(
+                form,
+                "fluxer_voice_excluded_user_ids",
+                "Excluded user IDs",
+            )?,
+            room_users_max: parse_room_limit(
+                form,
+                "fluxer_voice_room_users_max",
+                "Users per room",
+            )?,
+            room_connections_max: parse_room_limit(
+                form,
+                "fluxer_voice_room_connections_max",
+                "Connections per room",
+            )?,
+            soundboard_enabled: Some(form.bool_value("fluxer_voice_soundboard_enabled")),
+            desktop_native: Some(FluxerVoiceDesktopNativeUpdateRequest {
+                enabled: Some(form.bool_value("fluxer_voice_native_enabled")),
+                platforms: Some(platforms),
+                forced_user_ids: ids_field(
+                    form,
+                    "fluxer_voice_native_forced_user_ids",
+                    "Native forced user IDs",
+                )?,
+                user_basis_points: parse_form_number(
+                    form,
+                    "fluxer_voice_native_user_basis_points",
+                    "Native user basis points",
+                    0,
+                    EXPERIMENT_ROLLOUT_BASIS_POINTS_MAX,
+                )?,
+            }),
+        }),
+        ..Default::default()
+    })
+}
+
 pub(super) fn build_guild_visits_update(
     form: &MultiValueForm,
 ) -> Result<InstanceConfigUpdateRequest, String> {
@@ -249,75 +365,23 @@ pub(super) fn build_self_assignable_roles_update(
     })
 }
 
-pub(super) fn build_polls_update(
-    form: &MultiValueForm,
-) -> Result<InstanceConfigUpdateRequest, String> {
-    Ok(InstanceConfigUpdateRequest {
-        polls: Some(PollsConfigUpdateRequest {
-            enabled: Some(form.bool_value("polls_enabled")),
-            user_basis_points: parse_form_number(
-                form,
-                "polls_user_basis_points",
-                "Rollout basis points",
-                0,
-                EXPERIMENT_ROLLOUT_BASIS_POINTS_MAX,
-            )?,
-            user_salt: parse_experiment_rollout_salt(form, "polls_user_salt")?,
-            included_user_ids: Some(parse_experiment_user_ids(
-                form.first("polls_included_user_ids").unwrap_or_default(),
-                "Included user IDs",
-            )?),
-            included_guild_ids: Some(parse_experiment_user_ids(
-                form.first("polls_included_guild_ids").unwrap_or_default(),
-                "Included guild IDs",
-            )?),
-            excluded_user_ids: Some(parse_experiment_user_ids(
-                form.first("polls_excluded_user_ids").unwrap_or_default(),
-                "Excluded user IDs",
-            )?),
+pub(super) fn build_public_stats_update(form: &MultiValueForm) -> InstanceConfigUpdateRequest {
+    let shared = form.values("public_stats_granularities");
+    InstanceConfigUpdateRequest {
+        public_stats: Some(PublicStatsConfigUpdateRequest {
+            enabled: Some(form.bool_value("public_stats_enabled")),
+            user_history: Some(form.bool_value("public_stats_user_history")),
+            signups: Some(form.bool_value("public_stats_signups")),
+            granularities: Some(
+                PUBLIC_STATS_GRANULARITIES
+                    .iter()
+                    .filter(|(value, _)| shared.iter().any(|selected| selected == value))
+                    .map(|(value, _)| (*value).to_owned())
+                    .collect(),
+            ),
         }),
         ..Default::default()
-    })
-}
-
-pub(super) fn build_favorites_update(
-    form: &MultiValueForm,
-) -> Result<InstanceConfigUpdateRequest, String> {
-    let phase = match form.first("favorites_phase") {
-        Some(phase) if FAVORITES_PHASES.contains(&phase) => Some(phase.to_owned()),
-        Some(_) => return Err("Unknown Favorites phase".to_owned()),
-        None => None,
-    };
-    Ok(InstanceConfigUpdateRequest {
-        favorites: Some(FavoritesConfigUpdateRequest {
-            phase,
-            enabled: Some(form.bool_value("favorites_enabled")),
-            user_basis_points: parse_form_number(
-                form,
-                "favorites_user_basis_points",
-                "Rollout basis points",
-                0,
-                EXPERIMENT_ROLLOUT_BASIS_POINTS_MAX,
-            )?,
-            user_salt: parse_experiment_rollout_salt(form, "favorites_user_salt")?,
-            included_user_ids: Some(parse_experiment_user_ids(
-                form.first("favorites_included_user_ids")
-                    .unwrap_or_default(),
-                "Included user IDs",
-            )?),
-            included_guild_ids: Some(parse_experiment_user_ids(
-                form.first("favorites_included_guild_ids")
-                    .unwrap_or_default(),
-                "Included guild IDs",
-            )?),
-            excluded_user_ids: Some(parse_experiment_user_ids(
-                form.first("favorites_excluded_user_ids")
-                    .unwrap_or_default(),
-                "Excluded user IDs",
-            )?),
-        }),
-        ..Default::default()
-    })
+    }
 }
 
 pub(super) fn build_stage_channels_update(
@@ -331,12 +395,7 @@ pub(super) fn build_stage_channels_update(
         }
     }
     Ok(InstanceConfigUpdateRequest {
-        stage_channels: Some(StageChannelsConfigUpdateRequest {
-            enabled: Some(form.bool_value("stage_channels_enabled")),
-            everyone: Some(form.bool_value("stage_channels_everyone")),
-            shards_enabled: Some(form.bool_value("stage_channels_shards_enabled")),
-            limits,
-        }),
+        stage_channels: Some(StageChannelsConfigUpdateRequest { limits }),
         ..Default::default()
     })
 }

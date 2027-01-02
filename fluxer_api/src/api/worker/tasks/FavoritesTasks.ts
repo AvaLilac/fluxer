@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {createFavoriteItemID, createUserID, type UserID} from '@app/api/BrandedTypes';
+import {createAttachmentID, createFavoriteItemID, createUserID, type UserID} from '@app/api/BrandedTypes';
 import {fetchMany, hasDatabaseQueryExecutor} from '@app/api/database/CassandraQueryExecution';
 import {Db} from '@app/api/database/CassandraTypes';
-import {favoritesIsTruth, favoritesIsWritten, getFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
-import {favoriteGifEntries} from '@app/api/favorites/FavoritesGifSync';
+import {favoriteGifEntries} from '@app/api/favorites/FavoritesBackfill';
+import {FAVORITES_BACKFILL_USERS_PER_SECOND} from '@app/api/favorites/FavoritesConfig';
 import {enqueueFavoritesBackfillSweep} from '@app/api/favorites/FavoritesJobs';
 import {getFavorites} from '@app/api/favorites/FavoritesModule';
 import {favoritesSearchDocument} from '@app/api/favorites/FavoritesSearch';
@@ -12,6 +12,7 @@ import {FavoritesLeaseBusyError, isBackfilled} from '@app/api/favorites/Favorite
 import {Logger} from '@app/api/Logger';
 import {getFavoritesSearchService} from '@app/api/SearchFactory';
 import {FavoriteMemes, UserSettings} from '@app/api/Tables';
+import {JOBS_STREAM_MAX_AGE_SECONDS} from '@app/api/worker/JetStreamWorkerQueue';
 import {getWorkerDependencies} from '@app/api/worker/WorkerContext';
 import type {WorkerTaskHandler} from '@pkgs/worker/src/contracts/WorkerTask';
 import {z} from 'zod';
@@ -19,12 +20,13 @@ import {z} from 'zod';
 const SnowflakeString = z.string().regex(/^\d{1,20}$/);
 const UserPayload = z.object({userId: SnowflakeString});
 const ItemPayload = z.object({userId: SnowflakeString, itemId: SnowflakeString});
-const GifSyncPayload = z.object({userId: SnowflakeString, allowRemovals: z.boolean()});
 const SweepPayload = z.object({cursor: z.string().max(64).optional()});
+const SourcesGonePayload = z.object({attachmentIds: z.array(SnowflakeString).min(1).max(1000)});
 
 const LEASE_RETRY_MS = 2000;
 const SWEEP_PAGE = 200;
 const SWEEP_RUN_MS = 60_000;
+const SWEEP_DONE_KEY = 'favorites:backfill_sweep:done';
 const REINDEX_CHUNK = 500;
 
 function favorites() {
@@ -45,7 +47,6 @@ async function retryLater(task: 'favoritesBackfillUser', userId: UserID): Promis
 }
 
 export const favoritesBackfillUser: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsWritten()) return;
 	const userId = createUserID(BigInt(UserPayload.parse(payload).userId));
 	try {
 		await favorites().backfill.run(userId);
@@ -99,12 +100,12 @@ async function sweepPage(
 }
 
 export const favoritesBackfillSweep: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsWritten()) return;
+	const {kvClient} = getWorkerDependencies();
+	if ((await kvClient.exists(SWEEP_DONE_KEY)) > 0) return;
 	const startedAt = Date.now();
 	const [sourceRaw, afterRaw] = (SweepPayload.parse(payload).cursor ?? 'm:').split(':');
 	let source: 'm' | 's' = sourceRaw === 's' ? 's' : 'm';
 	let after: string | null = afterRaw || null;
-	const perSecond = getFavoritesConfig().backfill_users_per_second;
 	const module = favorites();
 	while (Date.now() - startedAt < SWEEP_RUN_MS) {
 		const page = await sweepPage(source, after);
@@ -118,11 +119,12 @@ export const favoritesBackfillSweep: WorkerTaskHandler = async (payload) => {
 					}
 				});
 			}
-			const wait = 1000 / perSecond - (Date.now() - slot);
+			const wait = 1000 / FAVORITES_BACKFILL_USERS_PER_SECOND - (Date.now() - slot);
 			if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 		if (page.last === null) {
 			if (source === 's') {
+				await kvClient.set(SWEEP_DONE_KEY, '1', 'EX', JOBS_STREAM_MAX_AGE_SECONDS);
 				Logger.info('Favorites backfill sweep finished');
 				return;
 			}
@@ -135,20 +137,7 @@ export const favoritesBackfillSweep: WorkerTaskHandler = async (payload) => {
 	await enqueueFavoritesBackfillSweep(`${source}:${after ?? ''}`);
 };
 
-export const favoritesGifMirror: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsTruth()) return;
-	const userId = createUserID(BigInt(UserPayload.parse(payload).userId));
-	await favorites().gifSync.mirror(userId);
-};
-
-export const favoritesApplyGifSync: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsWritten()) return;
-	const parsed = GifSyncPayload.parse(payload);
-	await favorites().gifSync.reconcile(createUserID(BigInt(parsed.userId)), parsed.allowRemovals);
-};
-
 export const favoritesResolveItem: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsWritten()) return;
 	const parsed = ItemPayload.parse(payload);
 	await favorites().service.resolveItem(
 		createUserID(BigInt(parsed.userId)),
@@ -157,7 +146,6 @@ export const favoritesResolveItem: WorkerTaskHandler = async (payload) => {
 };
 
 export const favoritesReindexUser: WorkerTaskHandler = async (payload) => {
-	if (!favoritesIsWritten()) return;
 	const userId = createUserID(BigInt(UserPayload.parse(payload).userId));
 	const search = getFavoritesSearchService();
 	if (!search) return;
@@ -168,4 +156,14 @@ export const favoritesReindexUser: WorkerTaskHandler = async (payload) => {
 		await search.bulkIndexDocuments(rows.map(favoritesSearchDocument));
 	}
 	await module.service.stateStore.update(userId, () => ({search_dirty: Db.set(false)}));
+};
+
+export const favoritesCheckSources: WorkerTaskHandler = async (payload) => {
+	const userId = createUserID(BigInt(UserPayload.parse(payload).userId));
+	await favorites().service.checkSources(userId);
+};
+
+export const favoritesSourcesGone: WorkerTaskHandler = async (payload) => {
+	const {attachmentIds} = SourcesGonePayload.parse(payload);
+	await favorites().service.markSourcesGone(attachmentIds.map((id) => createAttachmentID(BigInt(id))));
 };

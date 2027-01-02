@@ -68,6 +68,7 @@ pub const NAV_SECTIONS: &[NavSection] = &[
                 "bulk-actions",
                 [
                     acl::BULK_UPDATE_USER_FLAGS,
+                    acl::BULK_UPDATE_USER_BADGES,
                     acl::BULK_UPDATE_GUILD_FEATURES,
                     acl::BULK_ADD_GUILD_MEMBERS,
                     acl::BULK_DELETE_USERS,
@@ -234,6 +235,28 @@ pub const NAV_SECTIONS: &[NavSection] = &[
                 "/voice-servers",
                 "voice-servers",
                 [acl::VOICE_SERVER_LIST]
+            ),
+            item!(
+                "Voice quality",
+                "/voice-quality",
+                "voice-quality",
+                [
+                    acl::VOICE_QOS_RULE_LIST,
+                    acl::VOICE_QOS_PROFILE_LIST,
+                    acl::VOICE_QOS_LIVE_LIST,
+                    acl::VOICE_QOS_NODE_LIST
+                ]
+            ),
+            item!(
+                "Voice operations",
+                "/voice-operations",
+                "voice-operations",
+                [
+                    acl::VOICE_OPS_NODE_LIST,
+                    acl::VOICE_OPS_JOB_LIST,
+                    acl::VOICE_OPS_MOVE_RUN,
+                    acl::VOICE_OPS_PIN_LIST
+                ]
             ),
         ],
     },

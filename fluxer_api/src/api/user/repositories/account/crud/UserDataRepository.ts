@@ -21,6 +21,7 @@ import {Users} from '@app/api/Tables';
 import {shiftGiftExtensionPastPremiumUntil} from '@app/api/user/GiftExtensionShift';
 import {isPendingDeletionBlocked} from '@app/api/user/services/PendingDeletionCoordinator';
 import {isAccountClosed} from '@app/api/user/UserHelpers';
+import {enqueueVoiceQos, enqueueVoiceQosForUserChange} from '@app/api/voice/qos/VoiceQosHooks';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
 import {DELETED_USER_ID, UserFlags} from '@fluxer/constants/src/UserConstants';
 import {ConflictError} from '@fluxer/errors/src/domains/core/ConflictError';
@@ -165,6 +166,7 @@ export class UserDataRepository {
 		);
 		const updatedData = {...data, version: result.finalVersion ?? data.version};
 		emitUserStateChanged(result.previousData, updatedData);
+		enqueueVoiceQosForUserChange(result.previousData, updatedData);
 		return {finalVersion: result.finalVersion, previousData: result.previousData, updatedData};
 	}
 
@@ -172,6 +174,7 @@ export class UserDataRepository {
 		userId: UserID,
 		patch: UserPatch,
 		oldData?: UserRow | null,
+		expected?: Partial<UserRow>,
 	): Promise<{
 		finalVersion: number | null;
 		previousData: UserRow | null;
@@ -189,7 +192,7 @@ export class UserDataRepository {
 				return {pk: {user_id: userId}, patch: written};
 			},
 			Users,
-			{initialData: oldData},
+			{initialData: oldData, expected},
 		);
 		const previousData = result.previousData;
 		const updatedData = {
@@ -198,6 +201,7 @@ export class UserDataRepository {
 			version: result.finalVersion ?? nextVersion(previousData?.version),
 		};
 		emitUserStateChanged(previousData, updatedData);
+		enqueueVoiceQosForUserChange(previousData, updatedData);
 		return {finalVersion: result.finalVersion, previousData, updatedData};
 	}
 
@@ -240,6 +244,7 @@ export class UserDataRepository {
 		}
 		const updatedData = {...previousData, ...applyPatchToRow(previousData, patch), version: finalVersion};
 		emitUserStateChanged(previousData, updatedData, 'deletion');
+		enqueueVoiceQosForUserChange(previousData, updatedData);
 		return {finalVersion, previousData, updatedData};
 	}
 
@@ -259,6 +264,7 @@ export class UserDataRepository {
 			if (!applied) continue;
 			const updatedData = {...previousData, flags, version};
 			emitUserStateChanged(previousData, updatedData);
+			enqueueVoiceQosForUserChange(previousData, updatedData);
 			return {previousData, updatedData};
 		}
 		return null;
@@ -296,6 +302,7 @@ export class UserDataRepository {
 			if (!applied) continue;
 			const updatedData = {...previousData, flags, temp_banned_until: null, enforcement_decision_id: null, version};
 			emitUserStateChanged(previousData, updatedData);
+			enqueueVoiceQosForUserChange(previousData, updatedData);
 			return {previousData, updatedData};
 		}
 		return null;
@@ -418,6 +425,7 @@ export class UserDataRepository {
 			},
 			Users,
 		);
+		enqueueVoiceQos({kind: 'user', userId: userId.toString()});
 		return {finalVersion: result.finalVersion};
 	}
 }

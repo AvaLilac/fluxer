@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {randomUUID} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -9,6 +10,11 @@ import {errorMessage} from '@electron/common/ErrorMessage';
 import {configureUserDataPath} from '@electron/common/UserDataPath';
 import {isAccountEngineAvailable} from '@electron/main/AccountEngineHost';
 import {startAccountEngine, stopAccountEngine} from '@electron/main/AccountEngineIpc';
+import {
+	getAccountViewRegistry,
+	handBackStoredTabsWorkspace,
+	startAccountViewRegistry,
+} from '@electron/main/AccountViewRegistry';
 import {registerApiAttachmentAuthorizationIpc} from '@electron/main/ApiAttachmentAuthorizationIpc';
 import {
 	APP_STORE_ADDON_PACKAGE,
@@ -42,7 +48,7 @@ import {
 	openDesktopAppStorage,
 	recoverDesktopAppStorage,
 } from '@electron/main/DesktopAppStorage';
-import {retainBootStateForStoredAccounts} from '@electron/main/DesktopAppStorageIpc';
+import {retainStoredAccountData} from '@electron/main/DesktopAppStorageIpc';
 import {
 	DesktopAppStoreHealth,
 	desktopAppStoreStateFile,
@@ -50,6 +56,7 @@ import {
 	readDesktopAppStoreState,
 	recordDesktopAppStoreSuccess,
 } from '@electron/main/DesktopAppStoreHealth';
+import {DesktopCapabilityManifestCache, type InProcessCapabilities} from '@electron/main/DesktopCapabilityResolution';
 import {
 	formatDesktopDebugInfo,
 	getDesktopDebugInfo,
@@ -58,17 +65,26 @@ import {
 	logDesktopDebugInfo,
 	shouldResetWindowStateOnLaunch,
 } from '@electron/main/DesktopDebugInfo';
+import {registerDesktopInstanceCertificateHandlers} from '@electron/main/DesktopInstanceCertificatesIpc';
 import {recordDesktopLastRoute} from '@electron/main/DesktopLastRoute';
 import {cleanupDesktopOutboundHTTP} from '@electron/main/DesktopOutboundHTTP';
 import {registerDesktopRuntimeConfigHandlers} from '@electron/main/DesktopRuntimeConfigIpc';
-import {installDesktopSystemTrustVerifier} from '@electron/main/DesktopSystemTrustVerifier';
+import {installDesktopCertificateVerifier} from '@electron/main/DesktopSystemTrustVerifier';
+import {registerDesktopTabsIpc} from '@electron/main/DesktopTabsIpc';
 import {destroyDesktopTray, hasActiveDesktopTray, initializeDesktopTray} from '@electron/main/DesktopTray';
 import {cleanupDesktopTrustedCertificates} from '@electron/main/DesktopTrustedCertificates';
 import {registerDisplayMediaHandlers} from '@electron/main/DisplayMedia';
 import {initializeDockMenu} from '@electron/main/DockMenu';
+import {
+	registerFluxerVoiceHost,
+	resolveFluxerVoiceNative,
+	stopFluxerVoiceHost,
+} from '@electron/main/FluxerVoiceHostIpc';
 import {GATEWAY_SOCKET_ADDON_PACKAGE, loadGatewaySocketBinding} from '@electron/main/GatewaySocketNativeBoundary';
 import {cleanupGlobalShortcuts, initializeGlobalShortcuts} from '@electron/main/GlobalShortcutsIpc';
+import {hideDockWhenHeadless, isHeadless} from '@electron/main/HeadlessLaunch';
 import {
+	applyUnreadBadge,
 	cleanupGatewayTransportHandlers,
 	cleanupIpcHandlers,
 	registerDesktopAppStorageHandlers,
@@ -77,7 +93,11 @@ import {
 	warmGatewayTransport,
 } from '@electron/main/IpcHandlers';
 import {initializeJumpList} from '@electron/main/JumpList';
-import {describeLaunchDiagnosticOptions, shouldDisableModuleUpdatesForLaunch} from '@electron/main/LaunchOptions';
+import {
+	describeLaunchDiagnosticOptions,
+	requiresVoiceVirtualAudio,
+	shouldDisableModuleUpdatesForLaunch,
+} from '@electron/main/LaunchOptions';
 import {cleanupLegacyHarvestHandlers, registerLegacyHarvestHandlers} from '@electron/main/LegacyHarvestIpc';
 import {initializeLegacyOriginHarvest} from '@electron/main/LegacyOriginHarvest';
 import {cleanupVirtmic, registerVirtmicHandlers} from '@electron/main/LinuxAudioCapture';
@@ -103,10 +123,12 @@ import {type NativeModulePreflightResult, runNativeModulePreflight} from '@elect
 import {isPrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {settleShutdownCleanups} from '@electron/main/ShutdownCleanup';
 import {cleanupLinuxChromiumSpellcheckDictionaries} from '@electron/main/Spellcheck';
+import {isTabsModeRequested, recordTabsStartFailure, resolveTabsMode} from '@electron/main/TabsMode';
 import {registerUpdater} from '@electron/main/Updater';
 import {
 	clearSavedWindowBounds,
 	createWindow,
+	getAppContents,
 	getMainWindow,
 	hideWindow,
 	isAppDocumentWindowContents,
@@ -119,10 +141,13 @@ import {removeLegacySquirrelUninstallEntry} from '@electron/main/WindowsLegacyUn
 import {removeFluxerVulkanLayerRegistrations} from '@electron/main/WindowsVulkanLayerCleanup';
 import {ACCOUNT_ENGINE_CHANNELS} from '@fluxer/desktop_ipc/src/AccountEngineContract';
 import {
+	DESKTOP_APP_LAUNCH_ID_CHANNEL,
 	DESKTOP_CAPABILITY_MANIFEST_CHANNEL,
 	type DesktopCapabilityManifest,
+	readDesktopCapabilityManifestRequest,
+	UNAVAILABLE_DESKTOP_CAPABILITY_MANIFEST,
 } from '@fluxer/desktop_ipc/src/CapabilityManifest';
-import {DESKTOP_LAST_ROUTE_CHANNEL} from '@fluxer/desktop_ipc/src/LastRouteContract';
+import {DESKTOP_LAST_ROUTE_CHANNEL, isRestorableDesktopRoutePath} from '@fluxer/desktop_ipc/src/LastRouteContract';
 import {
 	ACTIVE_ACCOUNT_STORAGE_KEY,
 	DESKTOP_LEGACY_IMPORT_FAILURE_MARKER_KEY,
@@ -403,23 +428,26 @@ const loadAppStoreAddon = (): boolean => {
 	appStoreAddonLoaded ??= loadNativeAddon(APP_STORE_ADDON_PACKAGE, loadAppStoreBinding);
 	return appStoreAddonLoaded;
 };
-let desktopCapabilityManifest: DesktopCapabilityManifest | null = null;
-const resolveDesktopCapabilityManifest = (): DesktopCapabilityManifest => {
-	if (desktopCapabilityManifest === null) {
-		desktopCapabilityManifest = {
-			appStore: loadAppStoreAddon(),
-			gatewaySocket: loadNativeAddon(GATEWAY_SOCKET_ADDON_PACKAGE, loadGatewaySocketBinding),
-			youtubeNoCookie: true,
-		};
-		log.info('[Capabilities] Desktop capability manifest', desktopCapabilityManifest);
-	}
-	return desktopCapabilityManifest;
+let inProcessCapabilities: InProcessCapabilities | null = null;
+const resolveInProcessCapabilities = (): InProcessCapabilities => {
+	inProcessCapabilities ??= {
+		appStore: loadAppStoreAddon(),
+		gatewaySocket: loadNativeAddon(GATEWAY_SOCKET_ADDON_PACKAGE, loadGatewaySocketBinding),
+		youtubeNoCookie: true,
+		tabs: true,
+	};
+	return inProcessCapabilities;
 };
-
+const desktopCapabilityManifestCache = new DesktopCapabilityManifestCache({
+	inProcess: resolveInProcessCapabilities,
+	nativeRequired: () => requiresVoiceVirtualAudio(process.argv, app.isPackaged),
+	resolveNative: resolveFluxerVoiceNative,
+	logManifest: (manifest) => log.info('[Capabilities] Desktop capability manifest', manifest),
+});
 export function prepareMainProcess(): boolean {
 	let launchDiagnosticOptions: Record<string, unknown>;
 	try {
-		launchDiagnosticOptions = describeLaunchDiagnosticOptions(process.argv);
+		launchDiagnosticOptions = describeLaunchDiagnosticOptions(process.argv, app.isPackaged);
 	} catch (error) {
 		const message = errorMessage(error);
 		console.error(`Fluxer desktop launch configuration error: ${message}`);
@@ -468,29 +496,49 @@ export function prepareMainProcess(): boolean {
 	return true;
 }
 
+const unavailableDesktopCapabilityManifest = (): DesktopCapabilityManifest => ({
+	...UNAVAILABLE_DESKTOP_CAPABILITY_MANIFEST,
+	fluxerVoiceNativeRequired: requiresVoiceVirtualAudio(process.argv, app.isPackaged),
+});
+
+const appLaunchId = randomUUID();
+
 export function initializeMainWindowStartup(): void {
-	ipcMain.on(DESKTOP_CAPABILITY_MANIFEST_CHANNEL, (event) => {
+	ipcMain.on(DESKTOP_APP_LAUNCH_ID_CHANNEL, (event) => {
+		event.returnValue = appLaunchId;
+	});
+	ipcMain.on(DESKTOP_CAPABILITY_MANIFEST_CHANNEL, (event, request: unknown) => {
 		void syncAnswersReady
-			.then(() => {
+			.then(() =>
+				hasQuitStarted()
+					? unavailableDesktopCapabilityManifest()
+					: desktopCapabilityManifestCache.resolve(readDesktopCapabilityManifestRequest(request)),
+			)
+			.then((manifest) => {
 				if (event.sender.isDestroyed()) return;
-				event.returnValue = hasQuitStarted()
-					? {appStore: false, gatewaySocket: false, youtubeNoCookie: true}
-					: resolveDesktopCapabilityManifest();
+				event.returnValue = hasQuitStarted() ? unavailableDesktopCapabilityManifest() : manifest;
 			})
 			.catch((error: unknown) => {
 				log.error('[Capabilities] Failed to resolve the desktop capability manifest:', error);
-				event.returnValue = {appStore: false, gatewaySocket: false, youtubeNoCookie: true};
+				if (event.sender.isDestroyed()) return;
+				event.returnValue = unavailableDesktopCapabilityManifest();
 			});
 	});
 	ipcMain.on(ACCOUNT_ENGINE_CHANNELS.isAvailable, (event) => {
 		void syncAnswersReady.then(() => {
 			if (event.sender.isDestroyed()) return;
-			event.returnValue = !hasQuitStarted() && isAccountEngineAvailable();
+			event.returnValue = !hasQuitStarted() && isAccountEngineAvailable() && getAccountViewRegistry() === null;
 		});
 	});
-	ipcMain.on(DESKTOP_LAST_ROUTE_CHANNEL, (_event, routePath: unknown) => {
-		recordDesktopLastRoute(app.getPath('userData'), routePath);
+	ipcMain.on(DESKTOP_LAST_ROUTE_CHANNEL, (event, routePath: unknown) => {
+		const registry = getAccountViewRegistry();
+		if (registry === null) {
+			recordDesktopLastRoute(app.getPath('userData'), routePath);
+		} else if (isRestorableDesktopRoutePath(routePath)) {
+			registry.reportLastRoute(event.sender, routePath);
+		}
 	});
+	registerDesktopTabsIpc();
 	setMainWindowFactory(() => createWindow());
 	app.on('activate', () => {
 		if (hasQuitStarted()) return;
@@ -568,6 +616,7 @@ export function initializeMainWindowStartup(): void {
 		const asyncCleanups = [
 			{name: 'local-app-protocol', run: cleanupDesktopLocalAppProtocol},
 			{name: 'account-engine', run: stopAccountEngine},
+			{name: 'fluxer-voice-host', run: stopFluxerVoiceHost},
 			{name: 'certificate-stores', run: cleanupDesktopTrustedCertificates},
 		];
 		if (netLog.currentlyLogging) {
@@ -607,7 +656,12 @@ const deferQuitForBootStateFlush = (): boolean => {
 	if (isStartupWindowPending() || mainWindow === null || mainWindow.isDestroyed()) return false;
 	bootStateQuitFlush = 'flushing';
 	const startedAt = Date.now();
-	void requestBootStateFlush(mainWindow.webContents, BOOT_STATE_QUIT_FLUSH_TIMEOUT_MS)
+	const registry = getAccountViewRegistry();
+	const flushing: Promise<unknown> =
+		registry === null
+			? requestBootStateFlush(mainWindow.webContents, BOOT_STATE_QUIT_FLUSH_TIMEOUT_MS)
+			: Promise.all([registry.flushAll(), registry.flushBootStateAll(BOOT_STATE_QUIT_FLUSH_TIMEOUT_MS)]);
+	void flushing
 		.then((result) => {
 			log.info('[Shutdown] Boot state flush before quit settled', {result, elapsedMs: Date.now() - startedAt});
 		})
@@ -705,9 +759,35 @@ export async function prepareStartupBootFrame(
 	await prepareMainWindowBootFrame(admitted ? () => takeBootFrame(userDataConfig.base, activeAccountKey) : null);
 }
 
+let startupTabsMode: Promise<boolean> | null = null;
+
+export function decideStartupTabsMode(moduleReady: Promise<void>, storageReady: Promise<unknown>): Promise<boolean> {
+	startupTabsMode ??= (async () => {
+		if (!isTabsModeRequested()) return false;
+		try {
+			await storageReady;
+			await moduleReady;
+			const storage = getDesktopAppStorage();
+			if (storage === null) return false;
+			if (await runStartupPhaseAsync('tabs-mode', resolveTabsMode)) return true;
+			await handBackStoredTabsWorkspace(storage);
+		} catch (error) {
+			log.error('[Tabs] Failed to decide on tabs, starting a single window', error);
+			recordTabsStartFailure();
+		}
+		return false;
+	})();
+	return startupTabsMode;
+}
+
+export async function readStartupBootAccountKey(storageReady: Promise<string | null>): Promise<string | null> {
+	const pointer = await storageReady;
+	return isTabsModeRequested() ? readActiveAccountKey() : pointer;
+}
+
 export async function startMainApp(
 	moduleReady: Promise<void>,
-	storageReady: Promise<unknown>,
+	storageReady: Promise<string | null>,
 	frameAdmission: Promise<void>,
 ): Promise<boolean | null> {
 	stopStartupIfQuitting();
@@ -722,13 +802,25 @@ export async function startMainApp(
 		log.error('[Init] Failed to configure the host resolver:', error);
 	}
 	try {
-		await runStartupPhaseAsync('system-trust', () => installDesktopSystemTrustVerifier(session.defaultSession));
+		await runStartupPhaseAsync('system-trust', () => installDesktopCertificateVerifier(session.defaultSession));
 	} catch (error) {
 		log.error('[Init] Failed to install the system trust verifier:', error);
 	}
 	const recoveredStorage = getDesktopAppStorage();
 	if (recoveredStorage !== null) {
-		void retainBootStateForStoredAccounts(recoveredStorage);
+		void retainStoredAccountData(recoveredStorage);
+	}
+	stopStartupIfQuitting();
+	if (recoveredStorage !== null && (await decideStartupTabsMode(moduleReady, storageReady))) {
+		try {
+			await runStartupPhaseAsync('tabs-registry', () =>
+				startAccountViewRegistry(recoveredStorage, userDataConfig.base, applyUnreadBadge),
+			);
+		} catch (error) {
+			log.error('[Tabs] Failed to start tabs, starting a single window', error);
+			recordTabsStartFailure();
+			await handBackStoredTabsWorkspace(recoveredStorage);
+		}
 	}
 	stopStartupIfQuitting();
 	try {
@@ -794,6 +886,11 @@ export async function startMainApp(
 			log.error('[Init] Failed to register native hardware encoder handlers:', error);
 		}
 		try {
+			runStartupPhase('fluxer-voice-host', registerFluxerVoiceHost);
+		} catch (error: unknown) {
+			log.error('[FluxerVoice] Failed to register the voice host:', error);
+		}
+		try {
 			runStartupPhase('legacy-harvest-ipc', registerLegacyHarvestHandlers);
 		} catch (error: unknown) {
 			log.error('[LegacyHarvest] Failed to register legacy harvest IPC handlers:', error);
@@ -812,6 +909,11 @@ export async function startMainApp(
 			log.error('[LocalApp] Failed to register runtime config IPC handlers:', error);
 		}
 		try {
+			runStartupPhase('instance-certificate-ipc', registerDesktopInstanceCertificateHandlers);
+		} catch (error: unknown) {
+			log.error('[LocalApp] Failed to register instance certificate IPC handlers:', error);
+		}
+		try {
 			runStartupPhase('account-engine', () => startAccountEngine(userDataConfig.base));
 		} catch (error) {
 			log.error('[AccountEngine] Failed to start the account engine:', error);
@@ -822,7 +924,7 @@ export async function startMainApp(
 		} catch (error) {
 			log.error('[Init] Failed to initialize deep links:', error);
 		}
-		runStartupPhase('native-addons', resolveDesktopCapabilityManifest);
+		runStartupPhase('native-addons', resolveInProcessCapabilities);
 	} finally {
 		finishSyncAnswers();
 	}
@@ -832,13 +934,14 @@ export async function startMainApp(
 	setOpenUrlSink(handleOpenUrl);
 	const initialTask = consumeInitialJumpListTask();
 	if (initialTask) {
-		const mainWindow = getMainWindow();
-		mainWindow?.webContents.once('did-finish-load', () => {
-			if (initialTask === 'open-settings') {
-				mainWindow.webContents.send('open-settings');
-			} else {
-				mainWindow.webContents.send('jump-list-new-dm');
-			}
+		onMainWindowReady(() => {
+			const contents = getAppContents();
+			if (contents === null || contents.isDestroyed()) return;
+			const send = (): void => {
+				contents.send(initialTask === 'open-settings' ? 'open-settings' : 'jump-list-new-dm');
+			};
+			if (contents.isLoadingMainFrame() || contents.getURL() === '') contents.once('did-finish-load', send);
+			else send();
 		});
 	}
 	const bootSession = await readBootSession();
@@ -883,7 +986,7 @@ export async function finishMainAppStartup(): Promise<void> {
 		log.error('[Init] Failed to initialize JumpList:', error);
 	}
 	try {
-		runStartupPhase('dock-menu', initializeDockMenu);
+		runStartupPhase('dock-menu', isHeadless() ? hideDockWhenHeadless : initializeDockMenu);
 	} catch (error) {
 		log.error('[Init] Failed to initialize macOS dock menu:', error);
 	}
@@ -893,6 +996,7 @@ export async function finishMainAppStartup(): Promise<void> {
 		log.error('[Init] Failed to create application menu:', error);
 	}
 	runStartupPhase('desktop-tray', () => {
+		if (isHeadless()) return;
 		initializeDesktopTray({
 			createWindow,
 			getMainWindow,

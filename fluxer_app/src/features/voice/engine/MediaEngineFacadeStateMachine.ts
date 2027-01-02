@@ -2,6 +2,7 @@
 
 import type {GatewayErrorCode} from '@fluxer/constants/src/GatewayConstants';
 import {GatewayErrorCodes} from '@fluxer/constants/src/GatewayConstants';
+import type {FluxerVoiceJoinGateReason} from '@fluxer/voice_client/support';
 import {assign, initialTransition, type SnapshotFrom, setup, transition} from 'xstate';
 
 export interface MediaEngineFacadeConnectionTarget {
@@ -56,31 +57,21 @@ export type MediaEngineFacadeConnectRequestDecision =
 	| {type: 'start'}
 	| {type: 'move-user'; guildId: string | null; channelId: string};
 
-export interface MediaEngineFacadeConnectPreflightInput {
-	targetAvailable: boolean;
-	isTimedOut: boolean;
-	accountGateDenied: boolean;
-	hasGatewaySocket: boolean;
-	blockedByMatureGate: boolean;
-	channelLimitAllowed: boolean;
-}
-
-export type MediaEngineFacadeConnectPreflightDecision =
-	| {type: 'cleanup-unavailable-target'; showToast: true}
-	| {type: 'toast'; reason: 'timed-out' | 'account-gate'}
-	| {type: 'abort'; reason: 'missing-gateway-socket' | 'channel-limit'}
-	| {type: 'navigate-channel-gate'}
-	| {type: 'proceed'};
-
 export interface MediaEngineFacadeGatewayErrorInput {
 	code: GatewayErrorCode;
 	connecting: boolean;
 	connected: boolean;
 	channelId: string | null;
+	fluxerVoiceRefusal: FluxerVoiceJoinGateReason | null;
+	reconnectRetryLeft: boolean;
+	grantConnecting: boolean;
+	fluxerVoice: boolean;
 }
 
 export type MediaEngineFacadeGatewayErrorDecision =
 	| {type: 'ignore'}
+	| {type: 'answeredJoin'}
+	| {type: 'retryReconnect'}
 	| {
 			type: 'handle';
 			clearPendingSessionRestore: boolean;
@@ -90,10 +81,11 @@ export type MediaEngineFacadeGatewayErrorDecision =
 			showUnavailableToast: boolean;
 			disconnectReason: 'server' | null;
 			toast: MediaEngineFacadeGatewayErrorToast | null;
+			fluxerVoiceRefusal: FluxerVoiceJoinGateReason | null;
 			p2pRefusal: MediaEngineFacadeP2pRefusal | null;
 	  };
 
-export type MediaEngineFacadeP2pRefusal = 'consent-required' | 'unavailable' | 'channel-full';
+export type MediaEngineFacadeP2pRefusal = 'consent-required' | 'unavailable' | 'native-required' | 'channel-full';
 
 export interface MediaEngineFacadeDeferredDisconnectInput {
 	connectionId: string;
@@ -109,6 +101,10 @@ export interface MediaEngineFacadeServerVoiceStateRemovalInput {
 	currentChannelId: string | null;
 	connected: boolean;
 	connecting: boolean;
+	abandonedForRetry: boolean;
+	expired: boolean;
+	rejoining: boolean;
+	fluxerVoice: boolean;
 }
 
 function createInitialMediaEngineFacadeContext(): MediaEngineFacadeMachineContext {
@@ -368,38 +364,17 @@ export function selectMediaEngineConnectRequestDecision(
 	return {type: 'start'};
 }
 
-export function selectMediaEngineConnectPreflightDecision(
-	input: MediaEngineFacadeConnectPreflightInput,
-): MediaEngineFacadeConnectPreflightDecision {
-	if (!input.targetAvailable) {
-		return {type: 'cleanup-unavailable-target', showToast: true};
-	}
-	if (input.isTimedOut) {
-		return {type: 'toast', reason: 'timed-out'};
-	}
-	if (input.accountGateDenied) {
-		return {type: 'toast', reason: 'account-gate'};
-	}
-	if (!input.hasGatewaySocket) {
-		return {type: 'abort', reason: 'missing-gateway-socket'};
-	}
-	if (input.blockedByMatureGate) {
-		return {type: 'navigate-channel-gate'};
-	}
-	if (!input.channelLimitAllowed) {
-		return {type: 'abort', reason: 'channel-limit'};
-	}
-	return {type: 'proceed'};
-}
-
 export type MediaEngineFacadeGatewayErrorToast =
 	| 'timed-out'
 	| 'connection-limit'
 	| 'unclaimed-account'
+	| 'age-restricted'
 	| 'e2ee-required'
 	| 'stage-full'
 	| 'stage-client-unsupported'
-	| 'stage-unavailable';
+	| 'stage-unavailable'
+	| 'engine-unavailable'
+	| 'not-configured';
 
 const voiceGatewayErrorCodes = new Set<GatewayErrorCode>([
 	GatewayErrorCodes.STAGE_CLIENT_UNSUPPORTED,
@@ -419,9 +394,13 @@ const voiceGatewayErrorCodes = new Set<GatewayErrorCode>([
 	GatewayErrorCodes.VOICE_TOKEN_FAILED,
 	GatewayErrorCodes.VOICE_UNCLAIMED_ACCOUNT,
 	GatewayErrorCodes.VOICE_P2P_CONSENT_REQUIRED,
+	GatewayErrorCodes.VOICE_P2P_NATIVE_REQUIRED,
 	GatewayErrorCodes.VOICE_P2P_UNAVAILABLE,
 	GatewayErrorCodes.VOICE_ACCOUNT_VERIFICATION_REQUIRED,
+	GatewayErrorCodes.VOICE_AGE_RESTRICTED,
 	GatewayErrorCodes.VOICE_E2EE_REQUIRED,
+	GatewayErrorCodes.VOICE_ENGINE_UNAVAILABLE,
+	GatewayErrorCodes.VOICE_NOT_CONFIGURED,
 ]);
 
 const unavailableGatewayErrorCodes = new Set<GatewayErrorCode>([
@@ -445,14 +424,24 @@ const preConnectAbortGatewayErrorCodes = new Set<GatewayErrorCode>([
 	GatewayErrorCodes.VOICE_MEMBER_TIMED_OUT,
 	GatewayErrorCodes.VOICE_UNCLAIMED_ACCOUNT,
 	GatewayErrorCodes.VOICE_P2P_CONSENT_REQUIRED,
+	GatewayErrorCodes.VOICE_P2P_NATIVE_REQUIRED,
 	GatewayErrorCodes.VOICE_P2P_UNAVAILABLE,
 	GatewayErrorCodes.VOICE_ACCOUNT_VERIFICATION_REQUIRED,
+	GatewayErrorCodes.VOICE_AGE_RESTRICTED,
 	GatewayErrorCodes.VOICE_E2EE_REQUIRED,
+	GatewayErrorCodes.VOICE_ENGINE_UNAVAILABLE,
+	GatewayErrorCodes.VOICE_NOT_CONFIGURED,
+]);
+
+const tokenFetchGatewayErrorCodes = new Set<GatewayErrorCode>([
+	GatewayErrorCodes.VOICE_ENGINE_UNAVAILABLE,
+	GatewayErrorCodes.VOICE_TOKEN_FAILED,
 ]);
 
 const p2pRefusalsByGatewayErrorCode = new Map<GatewayErrorCode, MediaEngineFacadeP2pRefusal>([
 	[GatewayErrorCodes.VOICE_P2P_CONSENT_REQUIRED, 'consent-required'],
 	[GatewayErrorCodes.VOICE_P2P_UNAVAILABLE, 'unavailable'],
+	[GatewayErrorCodes.VOICE_P2P_NATIVE_REQUIRED, 'native-required'],
 	[GatewayErrorCodes.VOICE_CHANNEL_FULL, 'channel-full'],
 ]);
 
@@ -461,6 +450,18 @@ export function selectMediaEngineGatewayErrorDecision(
 	input: MediaEngineFacadeGatewayErrorInput,
 ): MediaEngineFacadeGatewayErrorDecision {
 	if (!voiceGatewayErrorCodes.has(input.code)) return {type: 'ignore'};
+	if (input.fluxerVoice && input.grantConnecting && tokenFetchGatewayErrorCodes.has(input.code)) {
+		return {type: 'answeredJoin'};
+	}
+	if (
+		input.fluxerVoice &&
+		input.reconnectRetryLeft &&
+		input.connecting &&
+		!input.connected &&
+		tokenFetchGatewayErrorCodes.has(input.code)
+	) {
+		return {type: 'retryReconnect'};
+	}
 
 	const abortConnection =
 		input.connecting &&
@@ -480,6 +481,7 @@ export function selectMediaEngineGatewayErrorDecision(
 				showUnavailableToast: unavailableChannelId !== null,
 				disconnectReason: null,
 				toast: null,
+				fluxerVoiceRefusal: null,
 				p2pRefusal: null,
 			};
 		}
@@ -489,10 +491,13 @@ export function selectMediaEngineGatewayErrorDecision(
 	}
 
 	let toast: MediaEngineFacadeGatewayErrorToast | null = null;
+	let fluxerVoiceRefusal: FluxerVoiceJoinGateReason | null = null;
 	if (input.code === GatewayErrorCodes.VOICE_MEMBER_TIMED_OUT) {
 		toast = 'timed-out';
 	} else if (input.code === GatewayErrorCodes.VOICE_CONNECTION_LIMIT_REACHED) {
 		toast = 'connection-limit';
+	} else if (input.code === GatewayErrorCodes.VOICE_E2EE_REQUIRED && input.fluxerVoiceRefusal !== null) {
+		fluxerVoiceRefusal = input.fluxerVoiceRefusal;
 	} else if (input.code === GatewayErrorCodes.VOICE_E2EE_REQUIRED) {
 		toast = 'e2ee-required';
 	} else if (input.code === GatewayErrorCodes.STAGE_FULL) {
@@ -501,11 +506,17 @@ export function selectMediaEngineGatewayErrorDecision(
 		toast = 'stage-client-unsupported';
 	} else if (input.code === GatewayErrorCodes.STAGE_CHANNELS_UNAVAILABLE) {
 		toast = 'stage-unavailable';
+	} else if (input.code === GatewayErrorCodes.VOICE_ENGINE_UNAVAILABLE) {
+		toast = 'engine-unavailable';
+	} else if (input.code === GatewayErrorCodes.VOICE_NOT_CONFIGURED) {
+		toast = 'not-configured';
 	} else if (
 		input.code === GatewayErrorCodes.VOICE_UNCLAIMED_ACCOUNT ||
 		input.code === GatewayErrorCodes.VOICE_ACCOUNT_VERIFICATION_REQUIRED
 	) {
 		toast = 'unclaimed-account';
+	} else if (input.code === GatewayErrorCodes.VOICE_AGE_RESTRICTED) {
+		toast = 'age-restricted';
 	}
 
 	return {
@@ -517,6 +528,7 @@ export function selectMediaEngineGatewayErrorDecision(
 		showUnavailableToast: unavailableChannelId !== null,
 		disconnectReason,
 		toast,
+		fluxerVoiceRefusal,
 		p2pRefusal: p2pRefusalsByGatewayErrorCode.get(input.code) ?? null,
 	};
 }
@@ -541,12 +553,32 @@ function isCurrentServerVoiceStateRemoval(input: MediaEngineFacadeServerVoiceSta
 	);
 }
 
+export function isMediaEngineExpiryOfLiveAttempt(input: MediaEngineFacadeServerVoiceStateRemovalInput): boolean {
+	return (
+		input.fluxerVoice &&
+		input.expired &&
+		isCurrentServerVoiceStateRemoval(input) &&
+		(input.connected || input.connecting || input.rejoining)
+	);
+}
+
 export function shouldImmediatelyDisconnectMediaEngineForServerVoiceStateRemoval(
 	input: MediaEngineFacadeServerVoiceStateRemovalInput,
 ): boolean {
 	if (!isCurrentServerVoiceStateRemoval(input)) return false;
+	if (isMediaEngineExpiryOfLiveAttempt(input)) return false;
 	if (input.connected) return false;
 	return input.connecting || input.currentChannelId != null;
+}
+
+export function isMediaEngineAbandonEchoForRetry(input: MediaEngineFacadeServerVoiceStateRemovalInput): boolean {
+	return (
+		input.fluxerVoice &&
+		input.abandonedForRetry &&
+		isCurrentServerVoiceStateRemoval(input) &&
+		!input.connected &&
+		!input.connecting
+	);
 }
 
 export function shouldCancelMediaEngineReconnectForServerVoiceStateRemoval(

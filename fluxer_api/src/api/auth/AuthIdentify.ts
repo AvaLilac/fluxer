@@ -31,9 +31,10 @@ import {
 	assertAccountCreationPastSetup,
 	assertRegistrationConsent,
 	assertRegistrationEmailDeliverable,
+	assertRegistrationRateLimitsOpen,
 	assertRequestedProfileAllowed,
 	createAccount,
-	enforceRegistrationRateLimits,
+	enforceSignUpCodeSendLimit,
 	type RegistrationDependencies,
 	resolveInstantAccountAvailabilityFor,
 	resolveRegistrationAccess,
@@ -256,18 +257,17 @@ export async function sendEmailCode(
 		throw new EmailCodeResendCooldownError(Math.ceil((RESEND_COOLDOWN_MS - (now - existing.sent_at)) / 1000));
 	}
 	const steps = await emailSendCaptchaSteps(env, {emailKey, requester, clientIp: params.clientIp});
+	const enforceRegistrationLimits = !ctx.services.config.dev.relaxRegistrationRateLimits;
 	if (purpose === 'sign_up') {
 		await assertAccountCreationPastSetup(ctx, getInstanceConfigRepository(), params.clientIp);
 		await params.captcha(steps ?? 0);
 		await resolveRegistrationAccess(getInstanceConfigRepository(), params.registrationUrlCode, record.identifier);
 		await assertRegistrationEmailDeliverable(record.identifier, ctx.services.emailDnsValidation);
-		if (!existing) {
-			await enforceRegistrationRateLimits(ctx, {
-				enforceRateLimits: !ctx.services.config.dev.relaxRegistrationRateLimits,
-				clientIp: params.clientIp,
-				emailKey: record.identifier,
-			});
-		}
+		await assertRegistrationRateLimitsOpen(ctx, {
+			enforceRateLimits: enforceRegistrationLimits,
+			clientIp: params.clientIp,
+			emailKey: record.identifier.toLowerCase(),
+		});
 	} else if (steps !== null) {
 		await params.captcha(steps);
 	}
@@ -277,6 +277,13 @@ export async function sendEmailCode(
 		clientIp: params.clientIp,
 		userId: record.user_id ?? undefined,
 	});
+	if (purpose === 'sign_up') {
+		await enforceSignUpCodeSendLimit(ctx, {
+			enforceRateLimits: enforceRegistrationLimits,
+			emailKey,
+			clientIp: params.clientIp,
+		});
+	}
 	const expiresAt = new Date(now + CODE_TTL_SECONDS * 1000);
 	const owner = record.user_id ? await ctx.services.users.findUnique(createUserID(BigInt(record.user_id))) : null;
 	if (!owner?.emailBounced) {
@@ -406,6 +413,11 @@ export async function verifyEmailCode(
 			params.consent,
 		);
 		await assertRequestedProfileAllowed(ctx, deps, {username: params.username, globalName: params.globalName});
+		await assertRegistrationRateLimitsOpen(ctx, {
+			enforceRateLimits: !ctx.services.config.dev.relaxRegistrationRateLimits,
+			clientIp: params.clientIp,
+			emailKey: ticket.identifier.toLowerCase(),
+		});
 	}
 	const record = await consumeCode(ctx, {
 		ticketId: params.ticket,
@@ -438,24 +450,20 @@ async function takeOverUnconfirmedAccount(ctx: ApiContext, user: User): Promise<
 	const {users, gateway, botMfaMirror} = ctx.services;
 	const traits = withoutSsoIdentityTraits(user.traits);
 	traits.delete(UserTraits.PASSKEY);
-	const updated = await users.patchUpsert(
-		user.id,
-		{
-			email_verified: true,
-			email_bounced: false,
-			totp_secret: null,
-			authenticator_types: null,
-			password_hash: null,
-			password_last_changed_at: new Date(),
-			traits: traits.size > 0 ? traits : null,
-		},
-		user.toRow(),
-	);
+	const updated = await users.patchCredentials(user, {
+		email_verified: true,
+		email_bounced: false,
+		totp_secret: null,
+		authenticator_types: null,
+		password_hash: null,
+		password_last_changed_at: new Date(),
+		traits: traits.size > 0 ? traits : null,
+	});
 	await users.deleteAllWebAuthnCredentials(user.id);
 	await users.deleteAllMfaBackupCodes(user.id);
 	await new SsoIdentityRepository().releaseIdentitiesForUser(user.id);
 	await new RecoveryKitRepository().delete(user.id);
-	await users.deleteAllAuthorizedIps(user.id);
+	await users.deleteAllAuthorizedIps(user);
 	await revokeAppGrants(user.id);
 	await revokeAllAuthSessions(ctx.services, user.id);
 	await dispatchUserUpdate(gateway, updated);
@@ -477,12 +485,11 @@ async function completeCodeSignIn(
 	if (owner.traits.has(REGISTRATION_REJECTED_TRAIT)) throw new RegistrationRejectedError();
 	if (owner.traits.has(BELOW_MINIMUM_AGE_TRAIT)) throw new AccountBelowMinimumAgeError();
 	const allowed = await AuthUtility.assertSignInAllowed(ctx, owner);
-	const hasMfa =
-		allowed.authenticatorTypes.has(UserAuthenticatorTypes.TOTP) ||
-		allowed.authenticatorTypes.has(UserAuthenticatorTypes.WEBAUTHN);
+	const webauthnIsSecondFactor = await resolveWebAuthnSecondFactor(ctx, allowed);
+	const hasMfa = allowed.authenticatorTypes.has(UserAuthenticatorTypes.TOTP) || webauthnIsSecondFactor;
 	if (hasMfa) {
 		AuthUtility.assertMfaTicketAllowed(ctx, allowed);
-		const mfa = await createMfaTicketResponse(ctx, allowed, await resolveWebAuthnSecondFactor(ctx, allowed));
+		const mfa = await createMfaTicketResponse(ctx, allowed, webauthnIsSecondFactor);
 		return {kind: 'mfa', mfa};
 	}
 	const user = allowed.emailVerified ? allowed : await takeOverUnconfirmedAccount(ctx, allowed);

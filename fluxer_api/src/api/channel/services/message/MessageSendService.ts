@@ -47,8 +47,8 @@ import {enqueueThreadSearchSync} from '@app/api/channel/threads/ThreadJobs';
 import {SYSTEM_USER_ID} from '@app/api/constants/Core';
 import type {MessageAttachment, MessageEmbed, MessageReference} from '@app/api/database/types/MessageTypes';
 import type {ThreadViewer} from '@app/api/experiment/ChannelThreadsGate';
-import {accountPollsActive, webhookPollsActive} from '@app/api/experiment/PollsGate';
 import type {FavoriteMemeRepository} from '@app/api/favorite_meme/FavoriteMemeRepository';
+import {getFavorites} from '@app/api/favorites/FavoritesModule';
 import {emitProductEvent} from '@app/api/infrastructure/events/ProductEvents';
 import type {GatewayChannelMention, IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {ISnowflakeService} from '@app/api/infrastructure/ISnowflakeService';
@@ -70,6 +70,7 @@ import {startEarly} from '@app/api/utils/ConcurrencyUtils';
 import {assertGuildMemberCanCommunicate} from '@app/api/utils/GuildCommunicationUtils';
 import {checkGuildVerificationWithResponse} from '@app/api/utils/GuildVerificationUtils';
 import {
+	AllowedMentionParseTypes,
 	ChannelTypes,
 	MessageReferenceTypes,
 	MessageTypes,
@@ -84,7 +85,6 @@ import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {CannotForwardPollError} from '@fluxer/errors/src/domains/channel/CannotForwardPollError';
 import {CannotSendPollInPersonalNotesError} from '@fluxer/errors/src/domains/channel/CannotSendPollInPersonalNotesError';
 import {DirectMessagesDisabledError} from '@fluxer/errors/src/domains/channel/DirectMessagesDisabledError';
-import {PollsUnavailableError} from '@fluxer/errors/src/domains/channel/PollsUnavailableError';
 import {UnknownChannelError} from '@fluxer/errors/src/domains/channel/UnknownChannelError';
 import {UnknownMessageError} from '@fluxer/errors/src/domains/channel/UnknownMessageError';
 import {CannotExecuteOnDmError} from '@fluxer/errors/src/domains/core/CannotExecuteOnDmError';
@@ -96,8 +96,11 @@ import {SlowmodeRateLimitError} from '@fluxer/errors/src/domains/core/SlowmodeRa
 import {NsfwContentAgeRestrictedError} from '@fluxer/errors/src/domains/moderation/NsfwContentAgeRestrictedError';
 import type {GuildMemberResponse} from '@fluxer/schema/src/domains/guild/GuildMemberSchemas';
 import type {GuildResponse} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
+import type {AllowedMentionsRequest} from '@fluxer/schema/src/domains/message/SharedMessageSchemas';
 import {snowflakeToDate} from '@fluxer/snowflake/src/Snowflake';
 import type {IRateLimitService} from '@pkgs/rate_limit/src/IRateLimitService';
+
+const WEBHOOK_DEFAULT_ALLOWED_MENTIONS: AllowedMentionsRequest = {parse: [AllowedMentionParseTypes.USERS]};
 
 interface MessageSendServiceDeps {
 	threadActivity: ThreadMessageActivity;
@@ -327,7 +330,6 @@ export class MessageSendService {
 			throw InputValidationError.fromCode('content', ValidationErrorCodes.MUST_START_SESSION_BEFORE_SENDING);
 		}
 		const {channel, guild, member, checkPermission, hasPermission} = parentAuth;
-		await this.assertPollsActive(data, () => accountPollsActive(user, guild?.features));
 		await this.checkMessageSendPermissions({guild, member, channel, data, user, checkPermission, hasPermission});
 		this.ensureMessageRequestIsValid({user, data, guildFeatures: guild?.features ?? null});
 		this.deps.embedAttachmentResolver.validateAttachmentReferences({
@@ -342,22 +344,13 @@ export class MessageSendService {
 		});
 	}
 
-	async validateWebhookForumStarter({
-		webhook,
-		parent,
-		data,
-	}: {
-		webhook: Webhook;
-		parent: Channel;
-		data: MessageRequest;
-	}): Promise<void> {
+	async validateWebhookForumStarter({parent, data}: {parent: Channel; data: MessageRequest}): Promise<void> {
 		if (!parent.guildId) throw new CannotExecuteOnDmError();
 		const guild = await this.deps.gatewayService.getGuildData({
 			guildId: parent.guildId,
 			userId: createUserID(0n),
 			skipMembershipCheck: true,
 		});
-		await this.assertPollsActive(data, () => webhookPollsActive(webhook.creatorId, guild?.features));
 		this.ensureMessageRequestIsValid({user: null, data, guildFeatures: guild?.features ?? null});
 		this.deps.embedAttachmentResolver.validateAttachmentReferences({
 			embeds: data.embeds,
@@ -431,12 +424,6 @@ export class MessageSendService {
 		}
 		if (uploadedAttachmentSizes.length > 0) {
 			this.deps.validationService.validateTotalAttachmentSize(uploadedAttachmentSizes, user, guildFeatures);
-		}
-	}
-
-	private async assertPollsActive(data: MessageRequest, active: () => Promise<boolean>): Promise<void> {
-		if (data.poll && !(await active())) {
-			throw new PollsUnavailableError();
 		}
 	}
 
@@ -704,7 +691,6 @@ export class MessageSendService {
 		}
 		assertAccountNotLimited(user);
 		const {channel, guild, member} = authChannel;
-		await this.assertPollsActive(data, () => accountPollsActive(user, guild?.features));
 		if (
 			(channel.type === ChannelTypes.DM || channel.type === ChannelTypes.GROUP_DM) &&
 			user.id !== SYSTEM_USER_ID &&
@@ -1035,6 +1021,11 @@ export class MessageSendService {
 					void enqueueDeferredEmbeds().catch((error) => {
 						Logger.warn({error, messageId: messageId.toString()}, 'Failed to enqueue deferred embed extraction');
 					});
+					void Promise.resolve()
+						.then(() => getFavorites().service.touchSentCopies(user.id, data.content))
+						.catch((error) => {
+							Logger.warn({error, messageId: messageId.toString()}, 'Failed to keep sent favorite copies');
+						});
 					if (authChannel.thread) enqueueThreadSearchSync(channel.id, {activity: true});
 					if (channel.indexedAt != null && !suppressDmRecipientDelivery) {
 						this.deps.searchService.indexMessage(message, user.isBot);
@@ -1145,7 +1136,6 @@ export class MessageSendService {
 			userId: createUserID(0n),
 			skipMembershipCheck: true,
 		});
-		await this.assertPollsActive(data, () => webhookPollsActive(webhook.creatorId, guild?.features));
 		const isForwardMessage = this.ensureMessageRequestIsValid({
 			user: null,
 			data,
@@ -1225,6 +1215,7 @@ export class MessageSendService {
 								channel,
 								guildFeatures: guild?.features ?? null,
 								author: null,
+								webhookId: webhook.id,
 								createdAt: snowflakeToDate(messageId),
 							})
 						: undefined;
@@ -1244,7 +1235,7 @@ export class MessageSendService {
 								flags: this.deps.validationService.calculateMessageFlags(data),
 							} as Message,
 							channelType: channel.type,
-							allowedMentions: data.allowed_mentions || null,
+							allowedMentions: data.allowed_mentions ?? WEBHOOK_DEFAULT_ALLOWED_MENTIONS,
 							guild,
 						});
 						const {validUserIds, validRoleIds, validChannelMentions} = await this.deps.mentionService.validateMentions({
@@ -1333,6 +1324,7 @@ export class MessageSendService {
 		thread,
 		messageId,
 		data,
+		requestCache,
 	}: {
 		webhook: Webhook;
 		thread?: Channel | null;
@@ -1369,7 +1361,7 @@ export class MessageSendService {
 			});
 		}
 		const attachmentUploadUserId = await this.resolveWebhookAttachmentUploadUserId(webhook, data.attachments);
-		const {message: updatedMessage, enqueueDeferredEmbeds} = await this.deps.messageWriteLock.withFreshMessage(
+		const {message: editedMessage, enqueueDeferredEmbeds} = await this.deps.messageWriteLock.withFreshMessage(
 			channelId,
 			messageId,
 			async (fresh) => {
@@ -1387,6 +1379,13 @@ export class MessageSendService {
 				);
 			},
 		);
+		const updatedMessage = await this.reparseWebhookEditMentions({
+			channel,
+			guild,
+			message: editedMessage,
+			data,
+			requestCache,
+		});
 		await dispatchMessageUpdateBroadcast({gatewayService: this.deps.gatewayService, channel, message: updatedMessage});
 		await this.deps.crosspostPropagation.propagateEdit(updatedMessage);
 		void enqueueDeferredEmbeds().catch((error) => {
@@ -1396,6 +1395,40 @@ export class MessageSendService {
 			this.deps.searchService.updateMessageIndex(updatedMessage);
 		}
 		return updatedMessage;
+	}
+
+	private async reparseWebhookEditMentions({
+		channel,
+		guild,
+		message,
+		data,
+		requestCache,
+	}: {
+		channel: Channel;
+		guild: GuildResponse | null;
+		message: Message;
+		data: MessageUpdateRequest;
+		requestCache: RequestCache;
+	}): Promise<Message> {
+		if (data.content === undefined && data.allowed_mentions === undefined && data.embeds === undefined) return message;
+		const referencedMessage = message.reference?.messageId
+			? await this.deps.channelRepository.messages.getMessage(message.channelId, message.reference.messageId)
+			: null;
+		const repliedAuthorId = referencedMessage?.authorId;
+		const result = await this.deps.processingService.handleMentions({
+			channel,
+			message,
+			referencedMessageOnSend: referencedMessage,
+			allowedMentions: data.allowed_mentions ?? {
+				...WEBHOOK_DEFAULT_ALLOWED_MENTIONS,
+				replied_user: repliedAuthorId != null && message.mentionedUserIds.has(repliedAuthorId),
+			},
+			guild,
+			canMentionEveryone: true,
+			canMentionRoles: true,
+		});
+		this.cacheMentionChannels({requestCache, messageId: message.id, mentionChannels: result.mentionChannels});
+		return result.message;
 	}
 
 	private async sendPersonalNoteMessage({

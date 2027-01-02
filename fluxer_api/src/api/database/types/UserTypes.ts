@@ -4,11 +4,12 @@ import type {
 	AttachmentID,
 	ChannelID,
 	EmojiID,
-	EntranceSoundID,
 	GuildID,
+	LegacySoundID,
 	MemeID,
 	MessageID,
 	SavedMessageItemID,
+	SoundboardSoundID,
 	UserID,
 } from '@app/api/BrandedTypes';
 import type {LocalDate} from '@app/api/database/LocalDate';
@@ -92,6 +93,9 @@ export interface UserRow {
 	age_attested_at?: Date | null;
 	email_bounced_reason?: string | null;
 	email_bounced_at?: Date | null;
+	email_bounced_provider?: string | null;
+	email_bounced_details?: string | null;
+	email_delivered_after_bounce_at?: Date | null;
 	version: number;
 }
 
@@ -164,6 +168,9 @@ export const USER_COLUMNS = [
 	'age_attested_at',
 	'email_bounced_reason',
 	'email_bounced_at',
+	'email_bounced_provider',
+	'email_bounced_details',
+	'email_delivered_after_bounce_at',
 	'version',
 ] as const satisfies ReadonlyArray<keyof UserRow>;
 export const EMPTY_USER_ROW: UserRow = {
@@ -235,6 +242,9 @@ export const EMPTY_USER_ROW: UserRow = {
 	age_attested_at: null,
 	email_bounced_reason: null,
 	email_bounced_at: null,
+	email_bounced_provider: null,
+	email_bounced_details: null,
+	email_delivered_after_bounce_at: null,
 	version: 1,
 };
 
@@ -345,6 +355,8 @@ export interface UserGuildSettingsRow {
 	hide_muted_channels: boolean;
 	channel_overrides: Map<ChannelID, ChannelOverride> | null;
 	unread_badges: number | null;
+	join_sound_id: SoundboardSoundID | null;
+	join_sound_guild_id: GuildID | null;
 	version: number;
 }
 
@@ -559,6 +571,8 @@ export const USER_GUILD_SETTINGS_COLUMNS = [
 	'hide_muted_channels',
 	'channel_overrides',
 	'unread_badges',
+	'join_sound_id',
+	'join_sound_guild_id',
 	'version',
 ] as const satisfies ReadonlyArray<keyof UserGuildSettingsRow>;
 export const RELATIONSHIP_COLUMNS = [
@@ -667,9 +681,9 @@ export const USER_DM_HISTORY_COLUMNS = ['user_id', 'channel_id'] as const satisf
 	keyof UserDmHistoryRow
 >;
 
-export interface UserEntranceSoundRow {
+export interface LegacySoundRow {
 	user_id: UserID;
-	sound_id: EntranceSoundID;
+	sound_id: LegacySoundID;
 	name: string;
 	hash: string;
 	extension: string;
@@ -680,7 +694,7 @@ export interface UserEntranceSoundRow {
 	version: number;
 }
 
-export const USER_ENTRANCE_SOUND_COLUMNS = [
+export const LEGACY_SOUND_COLUMNS = [
 	'user_id',
 	'sound_id',
 	'name',
@@ -691,16 +705,14 @@ export const USER_ENTRANCE_SOUND_COLUMNS = [
 	'size_bytes',
 	'created_at',
 	'version',
-] as const satisfies ReadonlyArray<keyof UserEntranceSoundRow>;
+] as const satisfies ReadonlyArray<keyof LegacySoundRow>;
 
-export interface UserEntranceSoundSelectionRow {
+export interface LegacySoundSelectionRow {
 	user_id: UserID;
 	scope_id: string;
-	sound_id: EntranceSoundID;
+	sound_id: LegacySoundID;
 }
 
-export const USER_ENTRANCE_SOUND_SELECTION_COLUMNS = [
-	'user_id',
-	'scope_id',
-	'sound_id',
-] as const satisfies ReadonlyArray<keyof UserEntranceSoundSelectionRow>;
+export const LEGACY_SOUND_SELECTION_COLUMNS = ['user_id', 'scope_id', 'sound_id'] as const satisfies ReadonlyArray<
+	keyof LegacySoundSelectionRow
+>;

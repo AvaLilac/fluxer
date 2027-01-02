@@ -16,19 +16,22 @@ import {MessageEmbedAttachmentResolver} from '@app/api/channel/services/message/
 import {
 	assertAttachmentFileSizesWithinLimit,
 	collectMessageAttachments,
+	embedsKeptOnLinkChange,
 	isCrosspostCopy,
+	isMessageEmpty,
 	isOwnedEmbedAttachment,
 	keepOwnedEmbedAttachments,
 	makeAttachmentCdnKey,
 	ownedEmbedAttachmentKeys,
+	withEmbedsFromLinks,
 } from '@app/api/channel/services/message/MessageHelpers';
 import {MessageStickerService} from '@app/api/channel/services/message/MessageStickerService';
+import {guildResponseToContentWarningView} from '@app/api/channel/utils/EffectiveContentWarning';
 import {
-	channelToContentWarningView,
-	computeEffectiveChannelNsfw,
-	guildResponseToContentWarningView,
-} from '@app/api/channel/utils/EffectiveContentWarning';
-import {resolveNsfwScopeChannel} from '@app/api/channel/utils/ThreadNsfwScope';
+	resolveEffectiveChannelNsfw,
+	resolveInheritedParentCategory,
+	resolveNsfwScopeChannel,
+} from '@app/api/channel/utils/ThreadNsfwScope';
 import {getContentMessage} from '@app/api/content_i18n/ContentI18n';
 import type {
 	MessageAttachment,
@@ -47,21 +50,20 @@ import type {IStorageService} from '@app/api/infrastructure/IStorageService';
 import {resolveAttachmentMaxFileSize} from '@app/api/limits/AttachmentFileSizeLimit';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
 import type {Channel} from '@app/api/models/Channel';
-import type {Message} from '@app/api/models/Message';
+import {Message} from '@app/api/models/Message';
 import {MessageSnapshot} from '@app/api/models/MessageSnapshot';
 import type {User} from '@app/api/models/User';
 import type {ReadStateService} from '@app/api/read_state/ReadStateService';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {
-	ChannelTypes,
 	EmbedMediaFlags,
 	MessageEmbedTypes,
 	MessageFlags,
 	Permissions,
 	SENDABLE_MESSAGE_FLAGS,
 } from '@fluxer/constants/src/ChannelConstants';
-import {GuildNSFWLevel} from '@fluxer/constants/src/GuildConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
+import {CannotSendEmptyMessageError} from '@fluxer/errors/src/domains/channel/CannotSendEmptyMessageError';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import type {GuildMemberResponse} from '@fluxer/schema/src/domains/guild/GuildMemberSchemas';
 import type {GuildResponse} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
@@ -195,30 +197,22 @@ export class MessagePersistenceService {
 		return this.channelRepository.channelData.findUnique(channelId);
 	}
 
-	private parentCategory(channel: Channel): Promise<Channel | null> {
-		if (!channel.guildId || !channel.parentId || channel.type === ChannelTypes.GUILD_CATEGORY) {
-			return Promise.resolve(null);
-		}
-		return this.findChannel(channel.parentId);
-	}
-
 	private async nsfwScope(
 		channel: Channel,
 		guild: GuildResponse | null | undefined,
-		hasMedia: boolean,
+		needsScope: boolean,
 	): Promise<{channel: Channel; parentCategory: Channel | null}> {
 		const scopeChannel = await resolveNsfwScopeChannel(channel, (channelId) => this.findChannel(channelId));
-		const needsCategory =
-			hasMedia && guild?.nsfw_level === GuildNSFWLevel.AGE_RESTRICTED && scopeChannel.nsfwOverride === null;
-		return {channel: scopeChannel, parentCategory: needsCategory ? await this.parentCategory(scopeChannel) : null};
+		const parentCategory =
+			needsScope && guild
+				? await resolveInheritedParentCategory(scopeChannel, (channelId) => this.findChannel(channelId))
+				: null;
+		return {channel: scopeChannel, parentCategory};
 	}
 
-	async isEffectivelyNsfw(channel: Channel, guild: GuildResponse): Promise<boolean> {
-		const parentCategory = channel.nsfwOverride === null ? await this.parentCategory(channel) : null;
-		return computeEffectiveChannelNsfw(
-			channelToContentWarningView(channel),
-			parentCategory ? channelToContentWarningView(parentCategory) : null,
-			guildResponseToContentWarningView(guild),
+	isEffectivelyNsfw(channel: Channel, guild: GuildResponse): Promise<boolean> {
+		return resolveEffectiveChannelNsfw(channel, guildResponseToContentWarningView(guild), (channelId) =>
+			this.findChannel(channelId),
 		);
 	}
 
@@ -243,7 +237,7 @@ export class MessagePersistenceService {
 		const stripEmbeds =
 			hasEmbeds &&
 			this.contentService.isMatureContext({
-				channel: await resolveNsfwScopeChannel(source.channel, (id) => this.findChannel(id)),
+				...(await this.nsfwScope(source.channel, source.guild, true)),
 				guild: source.guild,
 			});
 		const screened = await Promise.all(
@@ -355,7 +349,10 @@ export class MessagePersistenceService {
 				? await this.nsfwScope(
 						params.channel,
 						params.guild,
-						(params.attachments?.length ?? 0) > 0 || params.favoriteMemeAttachment != null,
+						(params.attachments?.length ?? 0) > 0 ||
+							params.favoriteMemeAttachment != null ||
+							(params.embeds?.length ?? 0) > 0 ||
+							(params.content?.includes(':') ?? false),
 					)
 				: {}),
 			guild: params.guild,
@@ -427,7 +424,10 @@ export class MessagePersistenceService {
 			content: messageContent,
 			edited_timestamp: null,
 			pinned_timestamp: null,
-			flags: mentionData.flags,
+			flags: withEmbedsFromLinks(
+				mentionData.flags,
+				!params.processedEmbeds && !params.embeds?.length && (initialEmbeds !== null || hasUncachedUrls),
+			),
 			mention_everyone: mentionData.mentionEveryone,
 			mention_users: mentionData.mentionUserIds.length > 0 ? new Set(mentionData.mentionUserIds) : null,
 			mention_roles: mentionData.mentionRoleIds.length > 0 ? new Set(mentionData.mentionRoleIds) : null,
@@ -605,7 +605,11 @@ export class MessagePersistenceService {
 			...(await this.nsfwScope(
 				channel,
 				guild,
-				(data.attachments ?? []).some((attachment) => 'upload_filename' in attachment && !!attachment.upload_filename),
+				(data.attachments ?? []).some(
+					(attachment) => 'upload_filename' in attachment && !!attachment.upload_filename,
+				) ||
+					(data.embeds?.length ?? 0) > 0 ||
+					(data.content?.includes(':') ?? false),
 			)),
 			guild,
 			member,
@@ -732,15 +736,25 @@ export class MessagePersistenceService {
 			if (embedsExplicitlyProvided) {
 				keepOwnedEmbedAttachments(message, initialEmbeds);
 				updatedRowData.embeds = initialEmbeds;
+				updatedRowData.flags = withEmbedsFromLinks(
+					updatedRowData.flags,
+					!resolvedEmbeds?.length && (initialEmbeds !== null || embedUrls),
+				);
 			} else {
-				const preservedEmbeds = message.embeds
-					.map((embed) => embed.toMessageEmbed())
-					.filter((embed) => embed.type === 'rich');
+				const preservedEmbeds = embedsKeptOnLinkChange(message);
 				const nextEmbeds = [...preservedEmbeds, ...(initialEmbeds ?? [])];
 				updatedRowData.embeds = nextEmbeds.length > 0 ? nextEmbeds : null;
+				updatedRowData.flags = withEmbedsFromLinks(
+					updatedRowData.flags,
+					preservedEmbeds.length === 0 && (initialEmbeds !== null || embedUrls),
+				);
 			}
 			hasUncachedUrls = embedUrls;
 			hasChanges = true;
+		}
+		const editsMessageBody = data.content !== undefined || data.embeds !== undefined || data.attachments !== undefined;
+		if (editsMessageBody && isMessageEmpty(new Message(updatedRowData))) {
+			throw new CannotSendEmptyMessageError();
 		}
 		let updatedMessage = message;
 		if (hasChanges) {

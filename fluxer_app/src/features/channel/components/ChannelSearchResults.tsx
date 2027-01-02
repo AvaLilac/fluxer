@@ -2,6 +2,8 @@
 
 import {registerJumpSectionFocusHandler} from '@app/features/accessibility/utils/JumpSections';
 import {useSearchResultCollapsedGroups} from '@app/features/channel/hooks/useSearchResultCollapsedGroups';
+import {locationTabLinkProps, openInLocationTabFromEvent} from '@app/features/desktop_tabs/utils/OpenInLocationTab';
+import {messageRoute} from '@app/features/messaging/utils/MessageNavigator';
 import {getMessageSelector} from '@app/features/messaging/utils/MessageNodeSelectors';
 import '@app/features/channel/components/ChannelSearchHighlight.css';
 import * as PrivateChannelCommands from '@app/features/channel/commands/PrivateChannelCommands';
@@ -90,6 +92,10 @@ interface ChannelSearchResultsProps {
 
 const SEARCH_RESULT_MESSAGE_SELECTOR = `[role="article"]${getMessageSelector()}`;
 
+function searchResultRoute(channel: Channel, message: Message): string | null {
+	return Channels.getChannel(channel.id) ? messageRoute(channel.id, message.id) : null;
+}
+
 export const ChannelSearchResults = observer(
 	({channel, searchQuery, searchSegments, onClose, refreshKey}: ChannelSearchResultsProps) => {
 		const {i18n} = useLingui();
@@ -104,7 +110,6 @@ export const ChannelSearchResults = observer(
 		const currentSearchSegments = useRef(searchSegments);
 		const channelId = useRef(channel.id);
 		const channelGuildId = useRef(channel.guildId ?? null);
-		const channelIsMatureContent = useRef(channel.isMature());
 		const lastSearchAttempt = useRef<{
 			query: string;
 			segments: Array<SearchSegment>;
@@ -501,6 +506,7 @@ export const ChannelSearchResults = observer(
 					event.stopPropagation();
 					return;
 				}
+				if (openInLocationTabFromEvent(event, searchResultRoute(targetChannel, message))) return;
 				void handleSearchMessageJump(targetChannel, message);
 			},
 			[handleSearchMessageJump],
@@ -593,6 +599,7 @@ export const ChannelSearchResults = observer(
 														onClick={() => {
 															void handleSearchMessageJump(messageChannel, message);
 														}}
+														{...locationTabLinkProps(searchResultRoute(messageChannel, message))}
 														data-flx="channel.channel-search-results.render-message-actions.jump-button"
 													>
 														{i18n._(JUMP_DESCRIPTOR)}
@@ -612,6 +619,10 @@ export const ChannelSearchResults = observer(
 													className={styles.messageItem}
 													onClick={(event) => {
 														handleResultRowClick(event, messageChannel, message);
+													}}
+													onAuxClick={(event) => {
+														if (!shouldSearchResultRowJump(event.target as Node, event.currentTarget)) return;
+														openInLocationTabFromEvent(event, searchResultRoute(messageChannel, message));
 													}}
 													onKeyDown={(event) => {
 														handleResultRowKeyDown(event, messageChannel, message);
@@ -785,9 +796,8 @@ export const ChannelSearchResults = observer(
 				currentChannelId.current = channel.id;
 				channelId.current = channel.id;
 				channelGuildId.current = channel.guildId ?? null;
-				channelIsMatureContent.current = channel.isMature();
 			}
-		}, [channel.id, channel.guildId, channel.isMature, stopPolling]);
+		}, [channel.id, channel.guildId, stopPolling]);
 		useEffect(() => {
 			if (machineState.status !== 'indexing') {
 				stopPolling();

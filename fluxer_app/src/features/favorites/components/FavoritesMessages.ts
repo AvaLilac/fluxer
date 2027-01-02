@@ -4,6 +4,29 @@ import type {FavoriteKindFilter, FavoriteSort} from '@app/features/favorites/sta
 import type {MessageDescriptor} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 
+export const ADD_FROM_LINKS_DESCRIPTOR = msg({
+	message: 'Add from links',
+	comment:
+		'Menu item, button and dialog title for adding web links to Favorites. People can paste one link or many at once.',
+});
+export const UPLOAD_FILES_DESCRIPTOR = msg({
+	message: 'Upload files',
+	comment:
+		'Menu item and button that adds one or more images, GIFs, videos or audio files from this device to Favorites.',
+});
+export const DROP_TO_ADD_DESCRIPTOR = msg({
+	message: 'Drop files to add them to Favorites',
+	comment: 'Shown over Favorites while someone drags files from their device over it.',
+});
+export const DROP_LINKS_TO_ADD_DESCRIPTOR = msg({
+	message: 'Drop links to add them to Favorites',
+	comment: 'Shown over Favorites while someone drags links or text with links in it over it.',
+});
+export const OPEN_FAVORITE_PREVIEW_DESCRIPTOR = msg({
+	message: 'Open {title}',
+	comment:
+		'Accessible label for a favorite thumbnail in the Favorites library that opens the media viewer. Preserve {title}; it is inserted by code.',
+});
 export const ADD_TO_FAVORITES_DESCRIPTOR = msg({
 	message: 'Add to Favorites',
 	comment: 'Menu item and button that adds an image, GIF, video, sticker or link to Favorites.',
@@ -57,6 +80,35 @@ export const NAMED_FILE_MISSING_DESCRIPTOR = msg({
 	comment:
 		'Accessible label of a tile in the Favorites tab whose original file is no longer available. name is the item name.',
 });
+export const COPY_EXPIRED_DESCRIPTOR = msg({
+	message: 'Copy expired',
+	comment:
+		'Shown on a favorite whose kept file expired because it was not sent for a long time. Used on tiles, in lists and in the details line.',
+});
+export const NAMED_COPY_EXPIRED_DESCRIPTOR = msg({
+	message: '{name}, copy expired',
+	comment: 'Accessible label of a tile in the Favorites tab whose kept file expired. name is the item name.',
+});
+export const COPY_EXPIRED_HINT_DESCRIPTOR = msg({
+	message: 'This copy has expired. You can remove it or upload it again.',
+	comment:
+		'Tooltip and toast on a favorite whose kept file expired. It cannot be sent until the file is uploaded again.',
+});
+export const RESTORE_EXPIRED_FAILED_DESCRIPTOR = msg({
+	message: "Couldn't bring back {name}. Its copy has expired.",
+	comment:
+		'Toast shown when sending a favorite whose kept file expired, and uploading the copy on this computer again did not work. name is the item name.',
+});
+export const KEPT_UNTIL_DESCRIPTOR = msg({
+	message: 'Kept until {date}, sending it keeps it longer',
+	comment:
+		'Shown in the favorite editor for a file Fluxer keeps. date is the day the file expires if it is not sent, such as 12 Mar 2027.',
+});
+export const UPLOAD_AGAIN_DESCRIPTOR = msg({
+	message: 'Upload again',
+	comment:
+		'Button on a favorite whose file is missing or whose kept file expired. It opens a file picker to upload the same file again.',
+});
 export const FAVORITE_META_DESCRIPTOR = msg({
 	message: '{kind}, {detail}',
 	comment:
@@ -90,6 +142,21 @@ export const TAGS_PLACEHOLDER_DESCRIPTOR = msg({
 	comment: 'Placeholder of the tags field of a favorite. Tags are typed as one line with commas between them.',
 });
 export const SORT_BY_DESCRIPTOR = msg({message: 'Sort by', comment: 'Menu that changes the order of favorites.'});
+export const SHOW_PROVIDER_GIFS_DESCRIPTOR = msg({
+	message: 'Show {gifProviderName} GIFs',
+	comment:
+		'Checkbox menu item and button in the Favorites picker. When off, favorite GIFs from the GIF provider are hidden from the picker. Preserve {gifProviderName}; it is inserted by code.',
+});
+export const PROVIDER_GIFS_HIDDEN_DESCRIPTOR = msg({
+	message: '{gifProviderName} GIFs are hidden',
+	comment:
+		'Empty-state title in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden. Preserve {gifProviderName}; it is inserted by code.',
+});
+export const EVERY_FAVORITE_IS_PROVIDER_GIF_DESCRIPTOR = msg({
+	message: 'All your favorites are {gifProviderName} GIFs.',
+	comment:
+		'Empty-state text in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden. Preserve {gifProviderName}; it is inserted by code.',
+});
 export const TYPE_DESCRIPTOR = msg({
 	message: 'Type',
 	comment: 'Menu that filters favorites by type, such as only GIFs. Used on phones.',

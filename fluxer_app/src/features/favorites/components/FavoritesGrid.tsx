@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Accessibility from '@app/features/accessibility/state/Accessibility';
+import {useContextMenuHoverState} from '@app/features/app/hooks/useContextMenuHoverState';
+import {isElementHoverable, subscribeHoverResync} from '@app/features/app/hooks/useHover';
 import {useShouldAnimate} from '@app/features/app/hooks/useShouldAnimate';
+import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {useGifVideoPool} from '@app/features/channel/components/GifVideoPool';
-import {computeMasonryColumns} from '@app/features/channel/components/pickers/shared/ComputeColumns';
+import {favoriteGifEntryToGif} from '@app/features/channel/components/pickers/gif/GifPickerGridData';
+import {GifTileMedia} from '@app/features/channel/components/pickers/gif/GifPickerGridItem';
 import {MasonryVirtualGrid} from '@app/features/channel/components/pickers/shared/MasonryVirtualGrid';
 import {MASONRY_TILE_SPACING_PX} from '@app/features/channel/components/pickers/shared/PickerConstants';
 import {PickerThumbnail} from '@app/features/channel/components/pickers/shared/PickerThumbnail';
@@ -17,12 +22,16 @@ import {
 	isGifPreview,
 	KindGlyph,
 	previewOf,
+	VideoFirstFrame,
 } from '@app/features/favorites/components/FavoriteDisplay';
 import {
+	COPY_EXPIRED_DESCRIPTOR,
+	COPY_EXPIRED_HINT_DESCRIPTOR,
 	FILE_MISSING_DESCRIPTOR,
 	FIRST_FAVORITE_TEXT_DESCRIPTOR,
 	FIRST_FAVORITE_TITLE_DESCRIPTOR,
 	GOT_IT_DESCRIPTOR,
+	NAMED_COPY_EXPIRED_DESCRIPTOR,
 	NAMED_FILE_MISSING_DESCRIPTOR,
 	OPEN_FAVORITES_DESCRIPTOR,
 	RESTORE_ITEM_DESCRIPTOR,
@@ -34,14 +43,18 @@ import {useEscapeLayer} from '@app/features/favorites/hooks/useEscapeLayer';
 import {useLocalCopyPreview} from '@app/features/favorites/hooks/useLocalCopyPreview';
 import type {FavoriteItem} from '@app/features/favorites/models/FavoriteItem';
 import FavoritesCopies from '@app/features/favorites/state/FavoritesCopies';
-import QuickSwitcher from '@app/features/search/state/QuickSwitcher';
+import {favoritesGifEntries} from '@app/features/favorites/utils/FavoriteTargets';
+import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {Button} from '@app/features/ui/button/Button';
 import {Scroller, type ScrollerHandle} from '@app/features/ui/components/Scroller';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {usePrefersReducedMotion} from '@app/features/ui/hooks/usePrefersReducedMotion';
 import {KeybindHint} from '@app/features/ui/keybind_hint/KeybindHint';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
+import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
+import {appZoomPx, getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
 import {getFormattingLocale} from '@app/features/user/utils/LocaleUtils';
+import {isInsideNonDismissingLayer} from '@app/lib/overlay/DismissGuard';
 import {FAVORITE_NAME_MAX_LENGTH, type FavoriteKind} from '@fluxer/schema/src/domains/favorites/FavoritesSchemas';
 import {useLingui} from '@lingui/react/macro';
 import {ArrowCounterClockwiseIcon, ImageBrokenIcon, LinkIcon, MusicNoteIcon} from '@phosphor-icons/react';
@@ -54,10 +67,11 @@ export type PickerView = 'all' | 'recent' | FavoriteKind;
 
 const POPOVER_WIDTH_PX = 272;
 const POPOVER_INSET_PX = 8;
+const POPOVER_ARROW_MIN_LEFT_PX = 10;
+const POPOVER_ARROW_HALF_PX = 5;
 const HINT_GAP_PX = 10;
 const LOAD_MORE_THRESHOLD_PX = 800;
 const TILE_MIN_PX = 160;
-const VIDEO_HOVER_PREVIEW_DELAY_MS = 140;
 const LONG_PRESS_MS = 450;
 const VIEW_FADE_MS = 120;
 const MIN_TILE_ASPECT = 0.4;
@@ -67,6 +81,8 @@ function tileAspect(item: FavoriteItem): number {
 	if (!item.width || !item.height) return 1;
 	return Math.min(MAX_TILE_ASPECT, Math.max(MIN_TILE_ASPECT, item.height / item.width));
 }
+
+export const favoriteOptionId = (listId: string, item: FavoriteItem) => `${listId}-${item.renderKey}`;
 
 export interface PopoverPlacement {
 	top: number;
@@ -83,37 +99,44 @@ export function placeBelowTile(
 ): PopoverPlacement | null {
 	const tile = container.querySelector<HTMLElement>(`[data-favorite-id="${tileId}"]`);
 	if (!tile) return null;
+	const remScale = getAppRemScale(container.ownerDocument);
+	const inset = POPOVER_INSET_PX * remScale;
 	const box = container.getBoundingClientRect();
 	const rect = tile.getBoundingClientRect();
-	const width = Math.min(POPOVER_WIDTH_PX, box.width - POPOVER_INSET_PX * 2);
-	const left = Math.max(POPOVER_INSET_PX, Math.min(rect.left - box.left, box.width - width - POPOVER_INSET_PX));
+	const width = Math.min(POPOVER_WIDTH_PX * remScale, box.width - inset * 2);
+	const left = Math.max(inset, Math.min(rect.left - box.left, box.width - width - inset));
 	const below = rect.bottom - box.top + gap;
-	const top = maxTop === undefined ? below : Math.max(POPOVER_INSET_PX, Math.min(below, maxTop));
-	return {top, left, width, arrowLeft: Math.max(10, rect.left - box.left - left + rect.width / 2 - 5)};
+	const top = maxTop === undefined ? below : Math.max(inset, Math.min(below, maxTop));
+	const arrowLeft = Math.max(
+		POPOVER_ARROW_MIN_LEFT_PX * remScale,
+		rect.left - box.left - left + rect.width / 2 - POPOVER_ARROW_HALF_PX * remScale,
+	);
+	return {top, left, width, arrowLeft};
 }
 
 export function popoverFallback(container: HTMLElement): PopoverPlacement {
-	const width = Math.min(POPOVER_WIDTH_PX, container.getBoundingClientRect().width - POPOVER_INSET_PX * 2);
-	return {top: POPOVER_INSET_PX, left: POPOVER_INSET_PX, width, arrowLeft: 10};
+	const remScale = getAppRemScale(container.ownerDocument);
+	const inset = POPOVER_INSET_PX * remScale;
+	const width = Math.min(POPOVER_WIDTH_PX * remScale, container.getBoundingClientRect().width - inset * 2);
+	return {top: inset, left: inset, width, arrowLeft: POPOVER_ARROW_MIN_LEFT_PX * remScale};
 }
 
-const TileMedia = observer(({item, hovering, width}: {item: FavoriteItem; hovering: boolean; width: number}) => {
+const TileMedia = observer(({item, hovering, focused}: {item: FavoriteItem; hovering: boolean; focused: boolean}) => {
 	const {i18n} = useLingui();
 	const videoContainerRef = useRef<HTMLDivElement>(null);
 	const videoPool = useGifVideoPool();
 	const localPreview = useLocalCopyPreview(item);
-	const [posterFailed, setPosterFailed] = useState<string | null>(null);
-	const [frameFailed, setFrameFailed] = useState<string | null>(null);
+	const [loadedAnimatedSrc, setLoadedAnimatedSrc] = useState<string | null>(null);
 	const isAudio = item.kind === 'audio';
-	const preview = previewOf(item, width);
+	const isGif = item.kind === 'gif';
+	const preview = previewOf(item);
 	const isGifImage = isGifPreview(item, preview);
 	const shouldAnimate = useShouldAnimate({
 		kind: 'gif',
-		isAnimated: !isAudio && (preview.isVideo || isGifImage),
+		isAnimated: !isAudio && !isGif && (preview.isVideo || isGifImage),
 		isHovering: hovering,
 	});
-	const playVideo =
-		!item.isUnavailable && !isAudio && preview.isVideo && shouldAnimate && (hovering || item.kind === 'gif');
+	const playVideo = !item.isUnavailable && !isAudio && !isGif && preview.isVideo && shouldAnimate && hovering;
 	const mediaUrl = freshUrl(preview.src);
 	usePooledVideo({
 		src: playVideo ? mediaUrl : null,
@@ -125,9 +148,13 @@ const TileMedia = observer(({item, hovering, width}: {item: FavoriteItem; hoveri
 		playbackStartTime: item.kind === 'video' && item.duration ? item.duration / 2 : 0,
 	});
 	if (item.isUnavailable) {
-		if (localPreview) {
+		const expiredHere = item.copyExpired && !FavoritesCopies.sendsFromLocalCopy(item);
+		if (localPreview && !expiredHere) {
 			return (
-				<div className={clsx(styles.tileMedia, styles.missing)} data-flx="favorites.favorites-grid.tile-media.missing">
+				<div
+					className={clsx(styles.tileMedia, !item.copyExpired && styles.missing)}
+					data-flx="favorites.favorites-grid.tile-media.missing"
+				>
 					<img src={localPreview} alt="" data-flx="favorites.favorites-grid.tile-media.local-copy" />
 				</div>
 			);
@@ -140,32 +167,65 @@ const TileMedia = observer(({item, hovering, width}: {item: FavoriteItem; hoveri
 						className={styles.placeholderIcon}
 						data-flx="favorites.favorites-grid.broken-icon"
 					/>
-					{!FavoritesCopies.canRestore(item) && (
-						<span className={styles.placeholderLabel} data-flx="favorites.favorites-grid.file-missing">
-							{i18n._(FILE_MISSING_DESCRIPTOR)}
-						</span>
+					{expiredHere ? (
+						<Tooltip
+							text={i18n._(COPY_EXPIRED_HINT_DESCRIPTOR)}
+							data-flx="favorites.favorites-grid.copy-expired-tooltip"
+						>
+							<span className={styles.placeholderLabel} data-flx="favorites.favorites-grid.copy-expired">
+								{i18n._(COPY_EXPIRED_DESCRIPTOR)}
+							</span>
+						</Tooltip>
+					) : (
+						!FavoritesCopies.canRestore(item) && (
+							<span className={styles.placeholderLabel} data-flx="favorites.favorites-grid.file-missing">
+								{i18n._(FILE_MISSING_DESCRIPTOR)}
+							</span>
+						)
 					)}
 				</div>
 			</div>
 		);
 	}
+	if (isGif) {
+		const gif = favoriteGifEntryToGif(RuntimeConfig.gifProvider, favoritesGifEntries([item])[0]!);
+		return (
+			<div className={styles.tileMedia} data-flx="favorites.favorites-grid.tile-media.gif">
+				<GifTileMedia
+					proxySrc={gif.proxy_src}
+					mediaSourceUrl={gif.src}
+					contentType={gif.contentType ?? ''}
+					placeholder={gif.placeholder ?? null}
+					alt={item.altText ?? item.name}
+					isHovering={hovering}
+					isFocused={focused}
+					className={styles.gifMedia}
+					data-flx="favorites.favorites-grid.tile-media.gif-media"
+				/>
+			</div>
+		);
+	}
 	if (item.kind === 'link') {
+		const linkCard = (
+			<div className={styles.linkCard} data-flx="favorites.favorites-grid.tile-media.link-card">
+				<LinkIcon weight="bold" className={styles.linkCardIcon} data-flx="favorites.favorites-grid.link-icon" />
+				<span className={styles.linkCardTitle} data-flx="favorites.favorites-grid.link-title">
+					{item.name}
+				</span>
+			</div>
+		);
 		return (
 			<div className={styles.tileMedia} data-flx="favorites.favorites-grid.tile-media.link">
 				{item.proxyUrl ? (
 					<PickerThumbnail
-						src={favoriteTileSrc(item, width, false)}
+						src={favoriteTileSrc(item, false)}
 						alt=""
 						placeholder={item.placeholder}
+						fallback={linkCard}
 						data-flx="favorites.favorites-grid.tile-media.link-thumbnail"
 					/>
 				) : (
-					<div className={styles.linkCard} data-flx="favorites.favorites-grid.tile-media.link-card">
-						<LinkIcon weight="bold" className={styles.linkCardIcon} data-flx="favorites.favorites-grid.link-icon" />
-						<span className={styles.linkCardTitle} data-flx="favorites.favorites-grid.link-title">
-							{item.name}
-						</span>
-					</div>
+					linkCard
 				)}
 			</div>
 		);
@@ -186,49 +246,58 @@ const TileMedia = observer(({item, hovering, width}: {item: FavoriteItem; hoveri
 			</div>
 		);
 	}
-	const stillSrc = favoriteTileSrc(item, width, shouldAnimate);
+	const stillSrc = favoriteTileSrc(item, false);
+	const glyphCard = (
+		<div className={styles.glyphCard} data-flx="favorites.favorites-grid.tile-media.glyph-card">
+			<KindGlyph item={item} className={styles.glyphCardIcon} data-flx="favorites.favorites-grid.tile-media.glyph" />
+		</div>
+	);
 	let media: React.ReactNode;
 	if (!preview.isVideo) {
+		const animatedSrc = isGifImage && shouldAnimate ? favoriteTileSrc(item, true) : null;
 		media = (
-			<PickerThumbnail
-				src={stillSrc}
-				alt={item.altText ?? item.name}
-				placeholder={item.placeholder}
-				data-flx="favorites.favorites-grid.tile-media.thumbnail"
-			/>
-		);
-	} else if (posterFailed === stillSrc && frameFailed !== mediaUrl && !playVideo) {
-		media = (
-			<video
-				src={`${mediaUrl}#t=0.1`}
-				preload="metadata"
-				muted
-				playsInline
-				tabIndex={-1}
-				onError={() => setFrameFailed(mediaUrl)}
-				data-flx="favorites.favorites-grid.tile-media.first-frame"
-			/>
-		);
-	} else if (posterFailed === stillSrc && frameFailed === mediaUrl) {
-		media = (
-			<div className={styles.glyphCard} data-flx="favorites.favorites-grid.tile-media.video-card">
-				<KindGlyph
-					item={item}
-					className={styles.glyphCardIcon}
-					data-flx="favorites.favorites-grid.tile-media.video-glyph"
-				/>
-			</div>
-		);
-	} else {
-		media = (
-			<div ref={videoContainerRef} className={styles.videoLayer} data-flx="favorites.favorites-grid.video">
+			<>
 				<PickerThumbnail
 					src={stillSrc}
-					alt=""
+					alt={item.altText ?? item.name}
 					placeholder={item.placeholder}
-					onError={() => setPosterFailed(stillSrc)}
-					data-flx="favorites.favorites-grid.tile-media.poster"
+					fallback={glyphCard}
+					data-flx="favorites.favorites-grid.tile-media.thumbnail"
 				/>
+				{animatedSrc !== null && animatedSrc !== stillSrc && (
+					<img
+						src={animatedSrc}
+						alt=""
+						aria-hidden
+						className={styles.animatedLayer}
+						style={{visibility: loadedAnimatedSrc === animatedSrc ? 'visible' : 'hidden'}}
+						onLoad={() => setLoadedAnimatedSrc(animatedSrc)}
+						data-flx="favorites.favorites-grid.tile-media.animated"
+					/>
+				)}
+			</>
+		);
+	} else {
+		const frame = (
+			<VideoFirstFrame
+				item={item}
+				fallback={glyphCard}
+				data-flx="favorites.favorites-grid.tile-media.video-first-frame"
+			/>
+		);
+		media = (
+			<div ref={videoContainerRef} className={styles.videoLayer} data-flx="favorites.favorites-grid.video">
+				{stillSrc ? (
+					<PickerThumbnail
+						src={stillSrc}
+						alt=""
+						placeholder={item.placeholder}
+						fallback={frame}
+						data-flx="favorites.favorites-grid.tile-media.poster"
+					/>
+				) : (
+					frame
+				)}
 			</div>
 		);
 	}
@@ -290,12 +359,14 @@ interface TileProps {
 	width: number;
 	height: number;
 	itemKey: string;
-	focused: boolean;
+	optionId: string;
+	selected: boolean;
+	reveal: boolean;
 	describedBy: string | undefined;
 	renaming: boolean;
-	showGifBadge: boolean;
 	onActivate: (item: FavoriteItem, shiftKey: boolean) => void;
-	onHover: (item: FavoriteItem | null) => void;
+	onClickActivate: (item: FavoriteItem, shiftKey: boolean) => void;
+	onHover: (item: FavoriteItem) => void;
 	onMenu: (item: FavoriteItem, event: React.MouseEvent<HTMLElement>) => void;
 	onRename: (item: FavoriteItem) => void;
 	onRenameDone: (item: FavoriteItem, name: string | null) => void;
@@ -312,11 +383,13 @@ const FavoriteTile = observer(
 		width,
 		height,
 		itemKey,
-		focused,
+		optionId,
+		selected,
+		reveal,
 		describedBy,
 		renaming,
-		showGifBadge,
 		onActivate,
+		onClickActivate,
 		onHover,
 		onMenu,
 		onRename,
@@ -326,7 +399,14 @@ const FavoriteTile = observer(
 		const {i18n} = useLingui();
 		const [hovering, setHovering] = useState(false);
 		const tileRef = useRef<HTMLDivElement>(null);
-		const hoverTimer = useRef<number | null>(null);
+		const contextMenuOpen = useContextMenuHoverState(tileRef);
+		useEffect(
+			() =>
+				subscribeHoverResync(() => {
+					if (!isElementHoverable(tileRef.current)) setHovering(false);
+				}),
+			[],
+		);
 		const pressTimer = useRef<number | null>(null);
 		const pressedRef = useRef(false);
 		const clearPress = useCallback(() => {
@@ -335,21 +415,28 @@ const FavoriteTile = observer(
 		}, []);
 		useEffect(
 			() => () => {
-				if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
 				if (pressTimer.current !== null) window.clearTimeout(pressTimer.current);
 			},
 			[],
 		);
 		useEffect(() => {
-			if (!focused) return;
+			if (reveal) tileRef.current?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+		}, [reveal]);
+		useEffect(() => {
+			if (!selected) return;
 			const active = document.activeElement;
-			if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) return;
-			tileRef.current?.focus({preventScroll: true});
-		}, [focused]);
-		const canRestore = FavoritesCopies.canRestore(item);
+			if (active instanceof HTMLElement && active !== tileRef.current && active.dataset.gridItem !== undefined) {
+				tileRef.current?.focus({preventScroll: true});
+			}
+		}, [selected]);
+		const sendsFromLocalCopy = FavoritesCopies.sendsFromLocalCopy(item);
+		const canRestore = FavoritesCopies.canRestore(item) && !item.copyExpired;
+		const sending = FavoritesCopies.isSending(item.id);
 		let label = i18n._(SEND_FAVORITE_DESCRIPTOR, {name: item.name});
 		if (canRestore) label = i18n._(RESTORE_ITEM_DESCRIPTOR, {name: item.name});
-		else if (item.isUnavailable) label = i18n._(NAMED_FILE_MISSING_DESCRIPTOR, {name: item.name});
+		else if (item.copyExpired && !sendsFromLocalCopy) label = i18n._(NAMED_COPY_EXPIRED_DESCRIPTOR, {name: item.name});
+		else if (item.isUnavailable && !sendsFromLocalCopy)
+			label = i18n._(NAMED_FILE_MISSING_DESCRIPTOR, {name: item.name});
 		const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 			if (renaming || event.target !== event.currentTarget) return;
 			const action = favoriteItemKeyAction(event);
@@ -363,9 +450,16 @@ const FavoriteTile = observer(
 			<FocusRing offset={-2} data-flx="favorites.favorites-grid.tile.focus-ring">
 				<div
 					ref={tileRef}
-					role="button"
-					tabIndex={0}
-					className={clsx(styles.tile, focused && styles.tileFocused, item.optimistic && styles.tileOptimistic)}
+					id={optionId}
+					role="option"
+					aria-selected={selected}
+					tabIndex={-1}
+					className={clsx(
+						styles.tile,
+						selected && styles.tileFocused,
+						(item.optimistic || sending) && styles.tileOptimistic,
+					)}
+					aria-busy={sending || undefined}
 					style={{position, top, left, right, width, height}}
 					data-grid-item={itemKey}
 					data-favorite-id={item.id}
@@ -376,7 +470,7 @@ const FavoriteTile = observer(
 							pressedRef.current = false;
 							return;
 						}
-						if (!renaming) onActivate(item, event.shiftKey);
+						if (!renaming) onClickActivate(item, event.shiftKey);
 					}}
 					onKeyDown={handleKeyDown}
 					onFocus={() => onHover(item)}
@@ -400,12 +494,10 @@ const FavoriteTile = observer(
 					onPointerEnter={(event) => {
 						onHover(item);
 						if (event.pointerType !== 'mouse') return;
-						hoverTimer.current = window.setTimeout(() => setHovering(true), VIDEO_HOVER_PREVIEW_DELAY_MS);
+						setHovering(true);
 					}}
 					onPointerLeave={() => {
 						clearPress();
-						if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
-						hoverTimer.current = null;
 						setHovering(false);
 					}}
 					data-flx="favorites.favorites-grid.tile"
@@ -413,15 +505,11 @@ const FavoriteTile = observer(
 					<div className={styles.tileFrame} data-flx="favorites.favorites-grid.tile.frame">
 						<TileMedia
 							item={item}
-							hovering={hovering}
-							width={width}
+							hovering={hovering || contextMenuOpen}
+							focused={selected}
 							data-flx="favorites.favorites-grid.tile.tile-media"
 						/>
-						<FavoriteBadge
-							item={item}
-							showGif={showGifBadge && hovering}
-							data-flx="favorites.favorites-grid.tile.badge"
-						/>
+						<FavoriteBadge item={item} showGif={false} data-flx="favorites.favorites-grid.tile.badge" />
 						{canRestore && (
 							<span
 								className={styles.restoreButton}
@@ -431,7 +519,7 @@ const FavoriteTile = observer(
 								<span className={styles.restoreLabel} data-flx="favorites.favorites-grid.tile.restore.label">
 									<ArrowCounterClockwiseIcon
 										weight="bold"
-										size={16}
+										size={remFromPx(16)}
 										data-flx="favorites.favorites-grid.tile.restore.icon"
 									/>
 								</span>
@@ -464,6 +552,7 @@ const FirstFavoriteHint = ({
 	useEscapeLayer(true, onDismiss);
 	useEffect(() => {
 		const onPointer = (event: PointerEvent) => {
+			if (isInsideNonDismissingLayer(event.target)) return;
 			if (!(event.target as HTMLElement | null)?.closest?.('[data-favorites-hint]')) onDismiss();
 		};
 		window.addEventListener('pointerdown', onPointer, true);
@@ -514,6 +603,11 @@ interface GridEntry {
 
 interface FavoritesGridProps {
 	items: ReadonlyArray<FavoriteItem>;
+	listId: string;
+	listLabel: string;
+	selectedKey: string | null;
+	revealSelected: boolean;
+	onNavRowSizesChange: (rowSizes: ReadonlyArray<number>) => void;
 	view: PickerView;
 	resetKey: string;
 	touch: boolean;
@@ -522,11 +616,10 @@ interface FavoritesGridProps {
 	suspended: boolean;
 	canLoadMore: boolean;
 	partialCount: number | null;
-	gifColumns: boolean;
 	onLoadMore: () => void;
 	onDismissHint: () => void;
 	onActivate: (item: FavoriteItem, shiftKey: boolean) => void;
-	onHover: (item: FavoriteItem | null) => void;
+	onHover: (item: FavoriteItem) => void;
 	onMenu: (item: FavoriteItem, event: React.MouseEvent<HTMLElement>) => void;
 	onRename: (item: FavoriteItem) => void;
 	onRenameDone: (item: FavoriteItem, name: string | null) => void;
@@ -536,6 +629,11 @@ interface FavoritesGridProps {
 export const FavoritesGrid = observer(
 	({
 		items,
+		listId,
+		listLabel,
+		selectedKey,
+		revealSelected,
+		onNavRowSizesChange,
 		view,
 		resetKey,
 		touch,
@@ -544,7 +642,6 @@ export const FavoritesGrid = observer(
 		suspended,
 		canLoadMore,
 		partialCount,
-		gifColumns,
 		onLoadMore,
 		onDismissHint,
 		onActivate,
@@ -565,16 +662,33 @@ export const FavoritesGrid = observer(
 		const reducedMotion = usePrefersReducedMotion();
 		const lastView = useRef(view);
 		const {viewportSize, scrollTop, handleScroll, handleResize, jumpToStartEdge} = useScrollerViewport(scrollerRef);
-		const columns = gifColumns
-			? computeMasonryColumns(viewportSize.width, {minColumns: 2})
-			: Math.max(touch ? 3 : 2, Math.floor((viewportSize.width - MASONRY_TILE_SPACING_PX) / TILE_MIN_PX));
+		const zoomLevel = Accessibility.zoomLevel;
+		const columns = useMemo(() => {
+			const remScale = getAppRemScale(areaRef.current?.ownerDocument);
+			const fit = Math.floor((viewportSize.width - MASONRY_TILE_SPACING_PX * remScale) / (TILE_MIN_PX * remScale));
+			return Math.max(touch ? 3 : 2, fit);
+		}, [viewportSize.width, touch, zoomLevel]);
 		const data = useMemo<Array<GridEntry>>(() => items.map((item) => ({id: item.renderKey, item})), [items]);
 		const itemKeys = useMemo(() => data.map((entry) => entry.id), [data]);
-		const itemByKey = useMemo(() => new Map(data.map((entry) => [entry.id, entry.item])), [data]);
-		const latest = useRef({itemByKey, onActivate, suspended});
+		const latest = useRef({onActivate, suspended});
 		useLayoutEffect(() => {
-			latest.current = {itemByKey, onActivate, suspended};
-		}, [itemByKey, onActivate, suspended]);
+			latest.current = {onActivate, suspended};
+		}, [onActivate, suspended]);
+		const pressStartedWhileEditing = useRef(false);
+		useEffect(() => {
+			const onPointerDown = () => {
+				pressStartedWhileEditing.current = latest.current.suspended;
+			};
+			window.addEventListener('pointerdown', onPointerDown, true);
+			return () => window.removeEventListener('pointerdown', onPointerDown, true);
+		}, []);
+		const activateFromClick = useCallback((item: FavoriteItem, shiftKey: boolean) => {
+			if (pressStartedWhileEditing.current) {
+				pressStartedWhileEditing.current = false;
+				return;
+			}
+			latest.current.onActivate(item, shiftKey);
+		}, []);
 		useEffect(() => {
 			jumpToStartEdge();
 		}, [resetKey, jumpToStartEdge]);
@@ -595,7 +709,7 @@ export const FavoritesGrid = observer(
 				setHintPlacement(null);
 				return;
 			}
-			const placement = placeBelowTile(areaRef.current, hintId, HINT_GAP_PX);
+			const placement = placeBelowTile(areaRef.current, hintId, appZoomPx(HINT_GAP_PX, areaRef.current.ownerDocument));
 			if (placement === null) return;
 			setHintPlacement((current) =>
 				current && current.top === placement.top && current.left === placement.left ? current : placement,
@@ -603,17 +717,12 @@ export const FavoritesGrid = observer(
 			if (placedHintRef.current === hintId) return;
 			placedHintRef.current = hintId;
 			areaRef.current.querySelector<HTMLElement>(`[data-favorite-id="${hintId}"]`)?.focus({preventScroll: true});
-		}, [hintId, items, viewportSize.width, scrollTop]);
+		}, [hintId, items, viewportSize.width, scrollTop, zoomLevel]);
 		const tileKeyOf = useCallback((entry: GridEntry) => entry.id, []);
 		const tileHeightOf = useCallback(
 			(entry: GridEntry, _index: number, laneWidth: number) => Math.round(laneWidth * tileAspect(entry.item)),
 			[],
 		);
-		const checkSuspension = useCallback(() => QuickSwitcher.isOpen || latest.current.suspended, []);
-		const selectItemKey = useCallback((itemKey: string) => {
-			const item = latest.current.itemByKey.get(itemKey);
-			if (item) latest.current.onActivate(item, false);
-		}, []);
 		const handleContentSize = useCallback((size: number) => setContentSize(size), []);
 		return (
 			<div ref={areaRef} className={styles.gridArea} data-flx="favorites.favorites-grid.area">
@@ -628,44 +737,47 @@ export const FavoritesGrid = observer(
 					data-flx="favorites.favorites-grid.scroller"
 				>
 					{viewportSize.width > 0 && viewportSize.height > 0 && (
-						<MasonryVirtualGrid
-							data={data}
-							itemKeys={itemKeys}
-							columns={columns}
-							viewportWidth={viewportSize.width}
-							viewportHeight={viewportSize.height}
-							scrollTop={scrollTop}
-							onContentSizeChange={handleContentSize}
-							checkSuspension={checkSuspension}
-							tileKeyOf={tileKeyOf}
-							tileHeightOf={tileHeightOf}
-							onSelectItemKey={selectItemKey}
-							renderItem={({item: entry, itemKey, coords, isFocused}) => (
-								<FavoriteTile
-									key={itemKey}
-									item={entry.item}
-									position={coords.position}
-									top={coords.top}
-									left={coords.left}
-									right={coords.right}
-									width={coords.width}
-									height={coords.height}
-									itemKey={itemKey}
-									focused={isFocused || hintId === entry.item.id}
-									describedBy={hintId === entry.item.id ? hintTextId : undefined}
-									renaming={renamingKey === entry.id}
-									showGifBadge={!gifColumns && !touch && view !== 'gif'}
-									onActivate={onActivate}
-									onHover={onHover}
-									onMenu={onMenu}
-									onRename={onRename}
-									onRenameDone={onRenameDone}
-									onRemove={onRemove}
-									data-flx="favorites.favorites-grid.favorite-tile"
-								/>
-							)}
-							data-flx="favorites.favorites-grid.masonry-virtual-grid"
-						/>
+						<div id={listId} role="listbox" aria-label={listLabel} data-flx="favorites.favorites-grid.listbox">
+							<MasonryVirtualGrid
+								data={data}
+								itemKeys={itemKeys}
+								columns={columns}
+								viewportWidth={viewportSize.width}
+								viewportHeight={viewportSize.height}
+								scrollTop={scrollTop}
+								onContentSizeChange={handleContentSize}
+								onNavRowSizesChange={onNavRowSizesChange}
+								tileKeyOf={tileKeyOf}
+								tileHeightOf={tileHeightOf}
+								renderItem={({item: entry, itemKey, coords}) => (
+									<FavoriteTile
+										key={itemKey}
+										item={entry.item}
+										position={coords.position}
+										top={coords.top}
+										left={coords.left}
+										right={coords.right}
+										width={coords.width}
+										height={coords.height}
+										itemKey={itemKey}
+										optionId={favoriteOptionId(listId, entry.item)}
+										selected={selectedKey === entry.id || hintId === entry.item.id}
+										reveal={revealSelected && selectedKey === entry.id}
+										describedBy={hintId === entry.item.id ? hintTextId : undefined}
+										renaming={renamingKey === entry.id}
+										onActivate={onActivate}
+										onClickActivate={activateFromClick}
+										onHover={onHover}
+										onMenu={onMenu}
+										onRename={onRename}
+										onRenameDone={onRenameDone}
+										onRemove={onRemove}
+										data-flx="favorites.favorites-grid.favorite-tile"
+									/>
+								)}
+								data-flx="favorites.favorites-grid.masonry-virtual-grid"
+							/>
+						</div>
 					)}
 					{partialCount !== null && (
 						<div className={styles.footerNote} data-flx="favorites.favorites-grid.partial">

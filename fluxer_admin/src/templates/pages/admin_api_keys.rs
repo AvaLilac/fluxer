@@ -143,6 +143,8 @@ fn api_key_item(base: &str, csrf_token: &str, key: &ListAdminApiKeyEntry) -> Mar
                         p class="text-sm text-neutral-500" {
                             "Expires: " (format_admin_timestamp(expires_at))
                         }
+                    } @else {
+                        p class="text-sm text-neutral-500" { "Expires: never" }
                     }
                     @if !key.acls.is_empty() {
                         div class="mt-2 flex flex-col gap-1" {

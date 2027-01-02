@@ -11,6 +11,7 @@ import {revokeAllAuthSessions} from '@app/api/auth/AuthSessionRevocation';
 import {createReportID, type UserID} from '@app/api/BrandedTypes';
 import type {BillingRepository} from '@app/api/billing/repositories/BillingRepository';
 import {Config} from '@app/api/Config';
+import {enqueueOpenPollVoteRemoval} from '@app/api/channel/services/interaction/PollVoteRemoval';
 import type {EnforcementDecisionRow} from '@app/api/database/types/EnforcementTypes';
 import {cancelClosure} from '@app/api/enforcement/ClosureState';
 import type {EnforcementActor} from '@app/api/enforcement/EnforcementActor';
@@ -38,7 +39,7 @@ import {
 	propagateUserUpdate,
 } from '@app/api/user/services/PartialUserChangePropagation';
 import {reschedulePendingDeletion} from '@app/api/user/services/PendingDeletionCoordinator';
-import {isDeletionComplete, isHeldByDecision} from '@app/api/user/UserHelpers';
+import {isDeletionComplete, isHeldByDecision, isUnderLegalHold} from '@app/api/user/UserHelpers';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
 import {DeletionReasons} from '@fluxer/constants/src/Core';
 import {
@@ -159,6 +160,12 @@ export class AdminUserDeletionService {
 				message: 'This account has already been deleted',
 			});
 		}
+		if (isUnderLegalHold(user)) {
+			throw new ConflictError({
+				code: APIErrorCodes.CONFLICT,
+				message: 'This account is under legal hold, so it cannot be scheduled for deletion until the hold is lifted',
+			});
+		}
 		if (
 			user.pendingDeletionAt &&
 			(!request.replace_pending_deletion_at ||
@@ -252,6 +259,9 @@ export class AdminUserDeletionService {
 		if (decision) await this.banIdentifiers(user, decision, actor);
 		if (decision && reportResolvingDeletionReasons.has(decision.reason_code)) {
 			await this.resolvePendingReportsAgainstUser({user, adminUserId: actor.adminUserId});
+		}
+		if (decision?.reason_code === DeletionReasons.SPAM) {
+			await enqueueOpenPollVoteRemoval(this.deps.apiContext.services.worker, userId, null);
 		}
 		emitAdminAction(actor.adminUserId, userId, 'schedule_deletion', {reasonCode: closed.deletionReasonCode});
 		await propagateUserUpdate(this.deps.userUpdateDeps, user, closed);

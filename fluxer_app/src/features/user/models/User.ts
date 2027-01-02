@@ -200,8 +200,8 @@ export class User {
 	constructor(user: WireUser, options?: UserRecordOptions) {
 		this.instanceId = options?.instanceId ?? RuntimeConfig.localInstanceDomain;
 		this.id = user.id;
-		this.username = user.username;
-		this.discriminator = user.discriminator;
+		this.username = String(user.username ?? '');
+		this.discriminator = String(user.discriminator ?? '');
 		this.globalName = user.global_name ?? null;
 		this.avatar = user.avatar;
 		this.bot = user.bot ?? false;
@@ -608,14 +608,6 @@ export class User {
 
 	get maxBioLength(): number {
 		return this.resolveRuntimeLimit('max_bio_length', DEFAULT_STOCK_LIMITS.max_bio_length);
-	}
-
-	get maxBookmarks(): number {
-		return this.resolveRuntimeLimit('max_bookmarks', DEFAULT_STOCK_LIMITS.max_bookmarks);
-	}
-
-	get maxFavoriteMemes(): number {
-		return this.resolveRuntimeLimit('max_favorite_memes', DEFAULT_STOCK_LIMITS.max_favorite_memes);
 	}
 
 	get maxFavoriteTags(): number {

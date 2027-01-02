@@ -113,6 +113,11 @@ jobs:
           persist-credentials: false
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
@@ -359,7 +364,7 @@ jobs:
           installs, version = v["installs"], os.environ["VERSION"]
           if installs != version:
               sys.exit(f"rexctl installs Fluxer {installs}, expected {version}")
-          json.dump({"min_from": "", "schema_changed": True, "min_podman": v["min_podman"], "min_docker": v["min_docker"], "state_schema": v["state_schema"], "compose_last": os.environ["COMPOSE_LAST"]}, open("rexctl-release.json", "w"))
+          json.dump({"min_from": "", "schema_changed": True, "uploads_changed": False, "min_podman": v["min_podman"], "min_docker": v["min_docker"], "state_schema": v["state_schema"], "compose_last": os.environ["COMPOSE_LAST"]}, open("rexctl-release.json", "w"))
           '
           mkdir -p ../release
           cp rexctl_"${VERSION}"_* checksums.txt checksums.txt.sigstore.json rexctl-release.json ../release/
@@ -412,6 +417,11 @@ jobs:
           path: ${{ runner.temp }}/dist
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
@@ -491,6 +501,11 @@ jobs:
           merge-multiple: true
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
@@ -616,6 +631,7 @@ jobs:
       - image-index
       - chart
     runs-on: ubuntu-24.04
+    environment: ci-app
     timeout-minutes: 30
     permissions:
       contents: write
@@ -720,6 +736,11 @@ jobs:
         with:
           toolchain: "1.100.1"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+        with:
+          driver-opts: image=mirror.gcr.io/moby/buildkit:buildx-stable-1
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io

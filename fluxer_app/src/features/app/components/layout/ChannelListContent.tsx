@@ -49,6 +49,7 @@ import {hasForumUnread} from '@app/features/forum/state/ForumReadState';
 import * as GuildCommands from '@app/features/guild/commands/GuildCommands';
 import {openSelfAssignableRolesPage} from '@app/features/guild/commands/SelfAssignableRoleCommands';
 import type {Guild} from '@app/features/guild/models/Guild';
+import SelfAssignableRoleEditor from '@app/features/guild/state/SelfAssignableRoleEditor';
 import {shouldShowSelfAssignableRolesEntry} from '@app/features/guild/utils/SelfAssignableRoles';
 import {MEMBERS_DESCRIPTOR, ROLES_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {isKeyboardActivationKey} from '@app/features/input/utils/KeyboardUtils';
@@ -194,9 +195,17 @@ interface GuildPageRowProps {
 	readonly selectedLabel: string;
 	readonly selected: boolean;
 	readonly onActivate: () => void;
+	readonly tabRoute: string;
 }
 
-const GuildPageRow: React.FC<GuildPageRowProps> = ({icon: RowIcon, name, selectedLabel, selected, onActivate}) => {
+const GuildPageRow: React.FC<GuildPageRowProps> = ({
+	icon: RowIcon,
+	name,
+	selectedLabel,
+	selected,
+	onActivate,
+	tabRoute,
+}) => {
 	const handleKeyDown = useCallback(
 		(event: React.KeyboardEvent) => {
 			if (!isKeyboardActivationKey(event.key)) return;
@@ -219,6 +228,7 @@ const GuildPageRow: React.FC<GuildPageRowProps> = ({icon: RowIcon, name, selecte
 				aria-label={selected ? selectedLabel : name}
 				aria-current={selected ? 'page' : undefined}
 				onClick={onActivate}
+				tabRoute={tabRoute}
 				onKeyDown={handleKeyDown}
 				data-flx="app.channel-list-content.guild-page-row.generic-channel-item.activate"
 			>
@@ -282,7 +292,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 	const guildPrefix = `/channels/${guild.id}/`;
 	let selectedChannelInGuildId: string | null = null;
 	let isMembersSelected = false;
-	let isRolesSelected = false;
+	let isRolesSelected = isMobile && SelfAssignableRoleEditor.openModalGuildId === guild.id;
 	if (location.pathname.startsWith(guildPrefix)) {
 		const tail = location.pathname.slice(guildPrefix.length);
 		const slash = tail.indexOf('/');
@@ -290,11 +300,15 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 		if (segment === 'members') {
 			isMembersSelected = true;
 		} else if (segment === 'roles') {
-			isRolesSelected = !isMobile;
+			isRolesSelected = isRolesSelected || !isMobile;
 		} else if (segment.length > 0) {
 			selectedChannelInGuildId = segment;
 		}
 	}
+	const selectedChannel = selectedChannelInGuildId ? Channels.getChannel(selectedChannelInGuildId) : undefined;
+	const selectedThreadParentId = selectedChannel?.isThread() ? selectedChannel.parentId : null;
+	const isSelectedTextChannel = (channelId: string) =>
+		channelId === selectedChannelInGuildId || channelId === selectedThreadParentId;
 	const handleMembersClick = useCallback(() => {
 		RouterUtils.transitionTo(Routes.guildMembers(guild.id));
 	}, [guild.id]);
@@ -454,7 +468,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 					shouldShowChannelWhenHidingMutedChannels({
 						isCategoryMuted,
 						isChannelMuted,
-						isSelected: ch.id === selectedChannelInGuildId,
+						isSelected: isSelectedTextChannel(ch.id),
 						isConnected: false,
 						hasVisibleUnread: isMuted && getUnreadStateInChannel(ch.id).hasVisibleUnread,
 					})
@@ -486,7 +500,6 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 		let visibleVoiceChannels: ReadonlyArray<Channel> = filteredVoiceChannels;
 		let connectedChannelInGroup = false;
 		if (isCollapsed) {
-			const showTextSelected = selectedChannelInGuildId;
 			const showSet = new Set<string>();
 			for (const ch of filteredTextChannels) {
 				const unreadState = getUnreadStateInChannel(ch.id);
@@ -494,7 +507,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 				if (
 					shouldShowChannelInCollapsedCategory({
 						isCategoryMuted,
-						isSelected: ch.id === showTextSelected,
+						isSelected: isSelectedTextChannel(ch.id),
 						isConnected: false,
 						hasVisibleUnread: unreadState.hasVisibleUnread || threadActivity?.hasActivity === true,
 						hasMentions: unreadState.hasMentions || threadActivity?.hasMentions === true,
@@ -651,6 +664,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 									selectedLabel={i18n._(MEMBERS_SELECTED_DESCRIPTOR)}
 									selected={isMembersSelected}
 									onActivate={handleMembersClick}
+									tabRoute={Routes.guildMembers(guild.id)}
 									data-flx="app.channel-list-content.guild-page-row"
 								/>
 							)}
@@ -661,6 +675,7 @@ export const ChannelListContent = observer(({guild, scrollY, banner}: ChannelLis
 									selectedLabel={i18n._(ROLES_SELECTED_DESCRIPTOR)}
 									selected={isRolesSelected}
 									onActivate={handleRolesClick}
+									tabRoute={Routes.guildRoles(guild.id)}
 									data-flx="app.channel-list-content.guild-page-row--2"
 								/>
 							)}

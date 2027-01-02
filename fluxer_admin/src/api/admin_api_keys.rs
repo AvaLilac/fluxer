@@ -16,6 +16,7 @@ impl AdminApiClient {
             expires_in_days: None,
             name: generated_types::CreateAdminApiKeyRequestName::try_from(name)
                 .map_err(|e| ApiError::Parse(e.to_string()))?,
+            service: None,
         };
         let response = self
             .generated()

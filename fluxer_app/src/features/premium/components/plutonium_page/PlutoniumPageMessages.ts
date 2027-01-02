@@ -178,17 +178,9 @@ export const PERK_MESSAGE_CHARACTERS_DESCRIPTOR = msg({
 	message: 'Characters in a single message',
 	comment: 'Plutonium page list item for the message length limit.',
 });
-export const PERK_BOOKMARKS_DESCRIPTOR = msg({
-	message: 'Messages you can bookmark',
-	comment: 'Plutonium page list item for the bookmark limit.',
-});
 export const PERK_UPLOAD_SIZE_DESCRIPTOR = msg({
 	message: 'Largest file you can upload',
 	comment: 'Plutonium page list item for the upload size limit.',
-});
-export const PERK_SAVED_MEDIA_DESCRIPTOR = msg({
-	message: 'Media items you can save for later',
-	comment: 'Plutonium page list item for the saved media limit.',
 });
 export const PERK_ANIMATED_EMOJIS_DESCRIPTOR = msg({
 	message: 'Use animated emojis in messages',
@@ -197,6 +189,11 @@ export const PERK_ANIMATED_EMOJIS_DESCRIPTOR = msg({
 export const PERK_GLOBAL_EXPRESSIONS_DESCRIPTOR = msg({
 	message: 'Use custom emojis and stickers in any community',
 	comment: 'Plutonium page list item and illustration caption for global emojis and stickers.',
+});
+export const PERK_GLOBAL_SOUNDS_DESCRIPTOR = msg({
+	message: 'Use soundboard sounds from your communities in any voice channel or call',
+	comment:
+		'Plutonium page list item for playing soundboard sounds from one community in voice channels of other communities and in calls.',
 });
 export const PERK_SCREEN_SHARE_DESCRIPTOR = msg({
 	message: 'Screen share quality',

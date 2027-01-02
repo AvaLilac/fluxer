@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import Accessibility from '@app/features/accessibility/state/Accessibility';
 import Authentication from '@app/features/auth/state/Authentication';
 import {ChannelIcon} from '@app/features/channel/components/ChannelIcon';
 import type {Channel} from '@app/features/channel/models/Channel';
@@ -12,19 +11,26 @@ import {VoiceParticipantContextMenu} from '@app/features/ui/action_menu/VoicePar
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
 import {Avatar} from '@app/features/ui/components/Avatar';
 import {Scroller, type ScrollerHandle} from '@app/features/ui/components/Scroller';
+import {useAppRemScale} from '@app/features/ui/hooks/useAppRemScale';
 import {Popout} from '@app/features/ui/popover/PopoverPopout';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
-import {getAppRemScale} from '@app/features/ui/utils/AppZoomUtils';
 import {UserProfilePopout} from '@app/features/user/components/popouts/UserProfilePopout';
 import type {User} from '@app/features/user/models/User';
 import Users from '@app/features/user/state/Users';
 import * as AvatarUtils from '@app/features/user/utils/AvatarUtils';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
+import {
+	isTrackReference,
+	ParticipantContext,
+	TrackRefContext,
+	type TrackReferenceOrPlaceholder,
+} from '@app/features/voice/call/CallHooks';
+import type {Participant} from '@app/features/voice/call/CallModel';
 import * as VoiceCallLayoutCommands from '@app/features/voice/commands/VoiceCallLayoutCommands';
 import {CALL_SURFACE_CLASS_NAME} from '@app/features/voice/components/CallSurface';
-import {getPlaceholderAvatarColor} from '@app/features/voice/components/GetPlaceholderAvatarColor';
 import {LazyCompactVoiceCallViewInner} from '@app/features/voice/components/LazyVoiceComponents';
+import {stageAvatarColorStyle} from '@app/features/voice/components/stage/StageAvatarColor';
 import {StageInviteStrip, useStageSpeakerInvite} from '@app/features/voice/components/stage/StageInviteModal';
 import inviteStyles from '@app/features/voice/components/stage/StageInviteModal.module.css';
 import {
@@ -95,12 +101,6 @@ import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {isStageModerator} from '@fluxer/constants/src/StageConstants';
 import {useLingui} from '@lingui/react/macro';
 import {
-	isTrackReference,
-	ParticipantContext,
-	TrackRefContext,
-	type TrackReferenceOrPlaceholder,
-} from '@livekit/components-react';
-import {
 	BroadcastIcon,
 	CaretDownIcon,
 	CaretRightIcon,
@@ -112,7 +112,6 @@ import {
 	ShieldStarIcon,
 } from '@phosphor-icons/react';
 import {clsx} from 'clsx';
-import type {Participant} from 'livekit-client';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
@@ -129,12 +128,6 @@ function useStageSpeakers(channel: Channel): Array<VoiceParticipantAvatarEntry> 
 
 function speakerName(entry: VoiceParticipantAvatarEntry, channel: Channel): string {
 	return NicknameUtils.getNickname(entry.user, channel.guildId ?? undefined, channel.id);
-}
-
-function avatarColorStyle(user: User | null | undefined): React.CSSProperties | undefined {
-	const color = getPlaceholderAvatarColor(user, null, '');
-	if (color === '') return undefined;
-	return {'--stage-avatar-color': color} as React.CSSProperties;
 }
 
 function formatCount(i18n: I18n, value: number): string {
@@ -267,7 +260,7 @@ const PreviewTiles = observer(function PreviewTiles({
 						style={
 							{
 								'--tile-offset': index - (shown.length - 1) / 2,
-								...avatarColorStyle(entry.user),
+								...stageAvatarColorStyle(entry.user, channel),
 							} as React.CSSProperties
 						}
 						data-flx="voice.stage.stage-view.preview-tiles.tile"
@@ -755,7 +748,7 @@ const SpeakerTile = observer(function SpeakerTile({
 	return (
 		<div
 			className={clsx(styles.speaker, compact && styles.speakerCompact, entry.speaking && styles.speaking)}
-			style={{...style, ...avatarColorStyle(entry.user)}}
+			style={{...style, ...stageAvatarColorStyle(entry.user, channel)}}
 			data-flx="voice.stage.stage-view.speaker-tile.speaker"
 		>
 			<ProfileTarget
@@ -1143,8 +1136,7 @@ const StageBody = observer(function StageBody({
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const frameSize = useElementSize(frameRef);
 	const [scrollOffset, setScrollOffset] = useState(0);
-	const zoomLevel = Accessibility.zoomLevel;
-	const remScale = getAppRemScale();
+	const remScale = useAppRemScale();
 	const width = frameSize.width / remScale;
 	const viewportHeight = frameSize.height / remScale;
 	const mobile = MobileLayout.isMobileLayout();
@@ -1169,7 +1161,7 @@ const StageBody = observer(function StageBody({
 				focused,
 				viewportHeight,
 			}),
-		[width, mobile, gridTiles.length, panelOpen, titleHeight, compact, focused, viewportHeight, zoomLevel],
+		[width, mobile, gridTiles.length, panelOpen, titleHeight, compact, focused, viewportHeight],
 	);
 	const instance = StageChannels.getShownInstance(channel.id);
 	const stageCounts = useStageCounts(channel.guildId, channel.id);

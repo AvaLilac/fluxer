@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {isOperatorPath, isOperatorRequest} from '@app/api/admin/operator/OperatorRequests';
+import {isAdminPortRequest} from '@app/api/admin/AdminPort';
+import {isAdminPath, isOperatorRequest} from '@app/api/admin/operator/OperatorRequests';
 import {openAttachmentMediaToken} from '@app/api/attachment/AttachmentMediaToken';
 import {isAttachmentMediaRequest} from '@app/api/attachment/AttachmentPublicUrl';
 import * as AuthSession from '@app/api/auth/AuthSession';
+import {Config} from '@app/api/Config';
 import {SYSTEM_USER_ID} from '@app/api/constants/Core';
 import {recordRefusedCredential} from '@app/api/infrastructure/events/RequestOutcomeCounts';
 import {Logger} from '@app/api/Logger';
@@ -27,10 +29,12 @@ const SKIP_PATHS = new Set([
 	'/_health',
 	'/admin/sso/sign-in',
 	'/webhooks/livekit',
+	'/webhooks/fluxer-voice',
 	'/voice/join/preview',
 	'/voice/join',
 	'/voice/node',
 	'/webhooks/sweego',
+	'/webhooks/sendgrid',
 	'/webhooks/app-store',
 	'/webhooks/google-play',
 ]);
@@ -93,7 +97,8 @@ async function authenticateAttachmentMediaToken(ctx: Context<HonoEnv>): Promise<
 	if (!payload) return;
 	const apiContext = ctx.get('apiContext');
 	const authSession = await apiContext.services.users.getAuthSessionByToken(Buffer.from(payload.s, 'base64url'));
-	if (!authSession || authSession.isExpiredSsoSession() || authSession.userId.toString() !== payload.u) return;
+	if (!authSession || authSession.userId.toString() !== payload.u) return;
+	if (await AuthSession.hasSsoSessionExpired(authSession)) return;
 	const user = await apiContext.services.users.findUnique(authSession.userId);
 	if (!user || isSignInRefused(user)) return;
 	ctx.set('authSession', authSession);
@@ -116,7 +121,7 @@ export const UserMiddleware = createMiddleware<HonoEnv>(async (ctx, next) => {
 	ctx.set('authToken', undefined);
 	ctx.set('adminApiKeyId', null);
 	if (isOperatorRequest(ctx)) {
-		if (isOperatorPath(path)) {
+		if (isAdminPath(path)) {
 			const operator = await ctx.get('apiContext').services.users.findUnique(SYSTEM_USER_ID);
 			if (operator) {
 				ctx.set('authTokenType', 'operator');
@@ -135,6 +140,19 @@ export const UserMiddleware = createMiddleware<HonoEnv>(async (ctx, next) => {
 		return next();
 	}
 	const {token, type} = parsed;
+	if (type === 'admin_api_key' && token.startsWith('fas_')) {
+		const principal =
+			isAdminPortRequest(ctx) && path.startsWith('/admin/')
+				? Config.adminAccess.serviceAccounts?.authenticate(token, ctx.req.method, path)
+				: null;
+		if (principal) {
+			ctx.set('adminServicePrincipal', principal);
+			ctx.set('authTokenType', 'admin_service');
+		} else {
+			recordRefusedCredential(ctx, token);
+		}
+		return next();
+	}
 	ctx.set('authToken', token);
 	if (type === 'session') {
 		const apiContext = ctx.get('apiContext');
@@ -203,6 +221,10 @@ export const UserMiddleware = createMiddleware<HonoEnv>(async (ctx, next) => {
 		if (!(path === '/admin' || path.startsWith('/admin/'))) {
 			await next();
 			return;
+		}
+		if (!Config.adminAccess.apiKeysEnabled) {
+			recordRefusedCredential(ctx, token);
+			return next();
 		}
 		const adminApiKeyService = ctx.get('adminApiKeyService');
 		const apiKey = await adminApiKeyService.validateApiKey(token);

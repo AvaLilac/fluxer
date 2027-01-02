@@ -46,6 +46,7 @@ pub const BULK_ADD_GUILD_MEMBERS: &str = "bulk:add:guild_members";
 pub const BULK_DELETE_USERS: &str = "bulk:delete:users";
 pub const BULK_DELETE_USER_MESSAGES: &str = "bulk:delete:user_messages";
 pub const BULK_UPDATE_GUILD_FEATURES: &str = "bulk:update:guild_features";
+pub const BULK_UPDATE_USER_BADGES: &str = "bulk:update:user_badges";
 pub const BULK_UPDATE_USER_FLAGS: &str = "bulk:update:user_flags";
 pub const DISCOVERY_REMOVE: &str = "discovery:remove";
 pub const DISCOVERY_REVIEW: &str = "discovery:review";
@@ -83,6 +84,7 @@ pub const REPORT_DELETE: &str = "report:delete";
 pub const REPORT_RESOLVE: &str = "report:resolve";
 pub const REPORT_VIEW: &str = "report:view";
 pub const REPORT_VIEW_REPORTER_PII: &str = "report:view:reporter_pii";
+pub const SUPPORT_RESOURCES_SEND: &str = "support_resources:send";
 pub const SYSTEM_DM_SEND: &str = "system_dm:send";
 pub const USER_CANCEL_BULK_MESSAGE_DELETION: &str = "user:cancel:bulk_message_deletion";
 pub const USER_CREATE_PASSWORD_RESET_LINK: &str = "user:create:password_reset_link";
@@ -103,6 +105,7 @@ pub const USER_UPDATE_BADGES: &str = "user:update:badges";
 pub const USER_UPDATE_BOT_STATUS: &str = "user:update:bot_status";
 pub const USER_UPDATE_DOB: &str = "user:update:dob";
 pub const USER_UPDATE_EMAIL: &str = "user:update:email";
+pub const USER_UPDATE_EMAIL_BOUNCE: &str = "user:update:email_bounce";
 pub const USER_UPDATE_FLAGS: &str = "user:update:flags";
 pub const USER_UPDATE_MFA: &str = "user:update:mfa";
 pub const USER_UPDATE_PROFILE: &str = "user:update:profile";
@@ -111,6 +114,29 @@ pub const USER_UPDATE_USERNAME: &str = "user:update:username";
 pub const VOICE_JOIN_TOKEN_CREATE: &str = "voice:join_token:create";
 pub const VOICE_JOIN_TOKEN_LIST: &str = "voice:join_token:list";
 pub const VOICE_JOIN_TOKEN_REVOKE: &str = "voice:join_token:revoke";
+pub const VOICE_OPS_AUTOBALANCE_UPDATE: &str = "voice:ops_autobalance:update";
+pub const VOICE_OPS_CANARY_UPDATE: &str = "voice:ops_canary:update";
+pub const VOICE_OPS_DRAIN_RUN: &str = "voice:ops_drain:run";
+pub const VOICE_OPS_JOB_CONTROL: &str = "voice:ops_job:control";
+pub const VOICE_OPS_JOB_LIST: &str = "voice:ops_job:list";
+pub const VOICE_OPS_MOVE_RUN: &str = "voice:ops_move:run";
+pub const VOICE_OPS_NODE_LIST: &str = "voice:ops_node:list";
+pub const VOICE_OPS_NODE_UPDATE: &str = "voice:ops_node:update";
+pub const VOICE_OPS_PIN_LIST: &str = "voice:ops_pin:list";
+pub const VOICE_OPS_PIN_UPDATE: &str = "voice:ops_pin:update";
+pub const VOICE_QOS_COMMUNITY_BYPASS: &str = "voice:qos_community:bypass";
+pub const VOICE_QOS_DM_LIST: &str = "voice:qos_dm:list";
+pub const VOICE_QOS_LIVE_ACT: &str = "voice:qos_live:act";
+pub const VOICE_QOS_LIVE_LIST: &str = "voice:qos_live:list";
+pub const VOICE_QOS_NODE_LIST: &str = "voice:qos_node:list";
+pub const VOICE_QOS_NODE_UPDATE: &str = "voice:qos_node:update";
+pub const VOICE_QOS_PRIORITY_GRANT: &str = "voice:qos_priority:grant";
+pub const VOICE_QOS_PROFILE_LIST: &str = "voice:qos_profile:list";
+pub const VOICE_QOS_PROFILE_UPDATE: &str = "voice:qos_profile:update";
+pub const VOICE_QOS_RULE_CREATE: &str = "voice:qos_rule:create";
+pub const VOICE_QOS_RULE_DELETE: &str = "voice:qos_rule:delete";
+pub const VOICE_QOS_RULE_LIST: &str = "voice:qos_rule:list";
+pub const VOICE_QOS_RULE_UPDATE: &str = "voice:qos_rule:update";
 pub const VOICE_REGION_CREATE: &str = "voice:region:create";
 pub const VOICE_REGION_DELETE: &str = "voice:region:delete";
 pub const VOICE_REGION_LIST: &str = "voice:region:list";
@@ -166,6 +192,7 @@ pub const ALL_ACLS: &[&str] = &[
     BULK_DELETE_USERS,
     BULK_DELETE_USER_MESSAGES,
     BULK_UPDATE_GUILD_FEATURES,
+    BULK_UPDATE_USER_BADGES,
     BULK_UPDATE_USER_FLAGS,
     DISCOVERY_REMOVE,
     DISCOVERY_REVIEW,
@@ -203,6 +230,7 @@ pub const ALL_ACLS: &[&str] = &[
     REPORT_RESOLVE,
     REPORT_VIEW,
     REPORT_VIEW_REPORTER_PII,
+    SUPPORT_RESOURCES_SEND,
     SYSTEM_DM_SEND,
     USER_CANCEL_BULK_MESSAGE_DELETION,
     USER_CREATE_PASSWORD_RESET_LINK,
@@ -223,6 +251,7 @@ pub const ALL_ACLS: &[&str] = &[
     USER_UPDATE_BOT_STATUS,
     USER_UPDATE_DOB,
     USER_UPDATE_EMAIL,
+    USER_UPDATE_EMAIL_BOUNCE,
     USER_UPDATE_FLAGS,
     USER_UPDATE_MFA,
     USER_UPDATE_PROFILE,
@@ -231,6 +260,29 @@ pub const ALL_ACLS: &[&str] = &[
     VOICE_JOIN_TOKEN_CREATE,
     VOICE_JOIN_TOKEN_LIST,
     VOICE_JOIN_TOKEN_REVOKE,
+    VOICE_OPS_AUTOBALANCE_UPDATE,
+    VOICE_OPS_CANARY_UPDATE,
+    VOICE_OPS_DRAIN_RUN,
+    VOICE_OPS_JOB_CONTROL,
+    VOICE_OPS_JOB_LIST,
+    VOICE_OPS_MOVE_RUN,
+    VOICE_OPS_NODE_LIST,
+    VOICE_OPS_NODE_UPDATE,
+    VOICE_OPS_PIN_LIST,
+    VOICE_OPS_PIN_UPDATE,
+    VOICE_QOS_COMMUNITY_BYPASS,
+    VOICE_QOS_DM_LIST,
+    VOICE_QOS_LIVE_ACT,
+    VOICE_QOS_LIVE_LIST,
+    VOICE_QOS_NODE_LIST,
+    VOICE_QOS_NODE_UPDATE,
+    VOICE_QOS_PRIORITY_GRANT,
+    VOICE_QOS_PROFILE_LIST,
+    VOICE_QOS_PROFILE_UPDATE,
+    VOICE_QOS_RULE_CREATE,
+    VOICE_QOS_RULE_DELETE,
+    VOICE_QOS_RULE_LIST,
+    VOICE_QOS_RULE_UPDATE,
     VOICE_REGION_CREATE,
     VOICE_REGION_DELETE,
     VOICE_REGION_LIST,

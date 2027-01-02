@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {AttachmentID, FavoriteItemID, UserID} from '@app/api/BrandedTypes';
+import {type AttachmentID, createAttachmentID, type FavoriteItemID, type UserID} from '@app/api/BrandedTypes';
 import {
 	BatchBuilder,
 	deleteOneOrMany,
@@ -15,20 +15,24 @@ import type {
 	FavoriteItemRow,
 	FavoritesFileRow,
 	FavoritesKeyRow,
+	FavoritesSourceRow,
 	FavoritesStateRow,
 } from '@app/api/database/types/FavoritesTypes';
 import type {UserSettingsRow} from '@app/api/database/types/UserTypes';
-import {bucketForItemId, compareBigInt} from '@app/api/favorites/FavoritesKeys';
+import {referencedAttachmentId} from '@app/api/favorites/FavoriteItem';
+import {bucketForItemId, compareBigInt, sourceAttachmentId} from '@app/api/favorites/FavoritesKeys';
 import {
 	FavoriteItems,
 	FavoritesBuckets,
 	FavoritesFiles,
 	FavoritesKeys,
+	FavoritesSources,
 	FavoritesState,
 	UserSettings,
 } from '@app/api/Tables';
 
 const WRITE_CONCURRENCY = 16;
+const BUCKET_PAGE = 500;
 
 const GET_ITEM = FavoriteItems.selectCql({
 	where: [FavoriteItems.where.eq('user_id'), FavoriteItems.where.eq('bucket'), FavoriteItems.where.eq('item_id')],
@@ -37,12 +41,12 @@ const GET_ITEM = FavoriteItems.selectCql({
 const PAGE_BUCKET = FavoriteItems.select({
 	where: [FavoriteItems.where.eq('user_id'), FavoriteItems.where.eq('bucket')],
 	orderBy: {col: 'item_id', direction: 'DESC'},
-	limit: 500,
+	limit: BUCKET_PAGE,
 });
 const PAGE_BUCKET_BEFORE = FavoriteItems.select({
 	where: [FavoriteItems.where.eq('user_id'), FavoriteItems.where.eq('bucket'), FavoriteItems.where.lt('item_id')],
 	orderBy: {col: 'item_id', direction: 'DESC'},
-	limit: 500,
+	limit: BUCKET_PAGE,
 });
 const LIST_BUCKETS = FavoritesBuckets.selectCql({
 	where: FavoritesBuckets.where.eq('user_id'),
@@ -52,11 +56,11 @@ const GET_KEY = FavoritesKeys.selectCql({
 	where: [FavoritesKeys.where.eq('user_id'), FavoritesKeys.where.eq('dedupe_key')],
 	limit: 1,
 });
-const LIST_KEYS = FavoritesKeys.select({where: FavoritesKeys.where.eq('user_id')});
 const GET_FILE = FavoritesFiles.selectCql({
 	where: [FavoritesFiles.where.eq('user_id'), FavoritesFiles.where.eq('attachment_id')],
 	limit: 1,
 });
+const LIST_SOURCE_REFS = FavoritesSources.select({where: FavoritesSources.where.eq('attachment_id')});
 const STATE_USERS_FIRST = FavoritesState.select({columns: ['user_id'], limit: 500});
 const STATE_USERS_AFTER = FavoritesState.select({
 	columns: ['user_id'],
@@ -109,41 +113,48 @@ export class FavoritesRepository {
 		options: {before?: FavoriteItemID | null; limit: number; buckets?: ReadonlyArray<number>},
 	): Promise<FavoritesPage> {
 		const buckets = options.buckets ?? (await this.listBuckets(userId));
-		const before = options.before ?? null;
-		const startBucket = before === null ? null : bucketForItemId(before);
 		const rows: Array<FavoriteItemRow> = [];
-		for (const bucket of buckets) {
-			if (startBucket !== null && bucket > startBucket) continue;
-			const remaining = options.limit - rows.length;
-			if (remaining <= 0) return {rows: rows.slice(0, options.limit), exhausted: false};
-			const bucketRows = (
-				before !== null && bucket === startBucket
-					? await fetchMany<FavoriteItemRow>(PAGE_BUCKET_BEFORE.bind({user_id: userId, bucket, item_id: before}))
-					: await fetchMany<FavoriteItemRow>(PAGE_BUCKET.bind({user_id: userId, bucket}))
-			).sort((a, b) => compareBigInt(b.item_id, a.item_id));
-			rows.push(...bucketRows.filter(isWholeRow));
-			if (bucketRows.length === 500 && rows.length < options.limit) {
-				const last = bucketRows.at(-1)!.item_id;
-				const more = await this.pageItems(userId, {
-					before: last,
-					limit: options.limit - rows.length,
-					buckets: [bucket],
-				});
-				rows.push(...more.rows);
-			}
+		for await (const page of this.scanItems(userId, buckets, options.before ?? null)) {
+			rows.push(...page);
+			if (rows.length > options.limit) return {rows: rows.slice(0, options.limit), exhausted: false};
 		}
-		if (rows.length > options.limit) return {rows: rows.slice(0, options.limit), exhausted: false};
 		return {rows, exhausted: true};
 	}
 
-	async *walkItems(userId: UserID, pageSize = 500): AsyncGenerator<Array<FavoriteItemRow>> {
-		const buckets = await this.listBuckets(userId);
-		let before: FavoriteItemID | null = null;
-		for (;;) {
-			const page = await this.pageItems(userId, {before, limit: pageSize, buckets});
-			if (page.rows.length > 0) yield page.rows;
-			if (page.exhausted || page.rows.length === 0) return;
-			before = page.rows.at(-1)!.item_id;
+	async *walkItems(userId: UserID, pageSize = BUCKET_PAGE): AsyncGenerator<Array<FavoriteItemRow>> {
+		let pending: Array<FavoriteItemRow> = [];
+		for await (const page of this.scanItems(userId, await this.listBuckets(userId), null)) {
+			pending.push(...page);
+			while (pending.length >= pageSize) {
+				yield pending.slice(0, pageSize);
+				pending = pending.slice(pageSize);
+			}
+		}
+		if (pending.length > 0) yield pending;
+	}
+
+	private async *scanItems(
+		userId: UserID,
+		buckets: ReadonlyArray<number>,
+		before: FavoriteItemID | null,
+	): AsyncGenerator<Array<FavoriteItemRow>> {
+		const startBucket = before === null ? null : bucketForItemId(before);
+		for (const bucket of buckets) {
+			if (startBucket !== null && bucket > startBucket) continue;
+			let cursor = bucket === startBucket ? before : null;
+			for (;;) {
+				const rows = (
+					await fetchMany<FavoriteItemRow>(
+						cursor === null
+							? PAGE_BUCKET.bind({user_id: userId, bucket})
+							: PAGE_BUCKET_BEFORE.bind({user_id: userId, bucket, item_id: cursor}),
+					)
+				).sort((a, b) => compareBigInt(b.item_id, a.item_id));
+				const whole = rows.filter(isWholeRow);
+				if (whole.length > 0) yield whole;
+				if (rows.length < BUCKET_PAGE) break;
+				cursor = rows.at(-1)!.item_id;
+			}
 		}
 	}
 
@@ -158,6 +169,13 @@ export class FavoritesRepository {
 				writtenAtMicros === undefined
 					? FavoritesKeys.upsertAll(keyRow)
 					: FavoritesKeys.upsertAllAt(keyRow, writtenAtMicros, 0),
+			);
+		}
+		for (const ref of sourceRefsOf([row])) {
+			queries.push(
+				writtenAtMicros === undefined
+					? FavoritesSources.upsertAll(ref)
+					: FavoritesSources.upsertAllAt(ref, writtenAtMicros, 0),
 			);
 		}
 		return queries;
@@ -195,7 +213,26 @@ export class FavoritesRepository {
 		if (row.stored_attachment_id !== null) {
 			batch.addPrepared(FavoritesFiles.deleteByPk({user_id: row.user_id, attachment_id: row.stored_attachment_id}));
 		}
+		for (const ref of sourceRefsOf([row], {includeStored: true})) batch.addPrepared(FavoritesSources.deleteByPk(ref));
 		await batch.execute();
+	}
+
+	async sourceRefs(attachmentId: AttachmentID): Promise<Array<FavoritesSourceRow>> {
+		return fetchMany<FavoritesSourceRow>(LIST_SOURCE_REFS.bind({attachment_id: attachmentId}));
+	}
+
+	async writeSourceRefs(rows: ReadonlyArray<FavoriteItemRow>): Promise<void> {
+		await executeEach(
+			sourceRefsOf(rows).map((ref) => FavoritesSources.upsertAll(ref)),
+			WRITE_CONCURRENCY,
+		);
+	}
+
+	async deleteSourceRefs(refs: ReadonlyArray<FavoritesSourceRow>): Promise<void> {
+		await executeEach(
+			refs.map((ref) => FavoritesSources.deleteByPk(ref)),
+			WRITE_CONCURRENCY,
+		);
 	}
 
 	async deleteItemRow(row: FavoriteItemRow): Promise<void> {
@@ -206,9 +243,25 @@ export class FavoritesRepository {
 		return FavoriteItems.deleteByPk({user_id: row.user_id, bucket: row.bucket, item_id: row.item_id});
 	}
 
-	async listKeys(userId: UserID): Promise<Map<string, FavoriteItemID>> {
-		const rows = await fetchMany<FavoritesKeyRow>(LIST_KEYS.bind({user_id: userId}));
-		return new Map(rows.map((row) => [row.dedupe_key, row.item_id]));
+	async keyIndex(userId: UserID, rows: Iterable<FavoriteItemRow>): Promise<Map<string, FavoriteItemID>> {
+		const claims = new Map<string, Array<FavoriteItemID>>();
+		for (const row of rows) {
+			for (const key of row.dedupe_keys ?? []) claims.set(key, [...(claims.get(key) ?? []), row.item_id]);
+		}
+		const index = new Map<string, FavoriteItemID>();
+		const contested: Array<string> = [];
+		for (const [key, itemIds] of claims) {
+			if (itemIds.length === 1) index.set(key, itemIds[0]!);
+			else contested.push(key);
+		}
+		for (let i = 0; i < contested.length; i += WRITE_CONCURRENCY) {
+			const chunk = contested.slice(i, i + WRITE_CONCURRENCY);
+			const owners = await Promise.all(chunk.map((key) => this.findKey(userId, key)));
+			for (const [offset, owner] of owners.entries()) {
+				if (owner !== null) index.set(chunk[offset]!, owner);
+			}
+		}
+		return index;
 	}
 
 	async findKey(userId: UserID, key: string): Promise<FavoriteItemID | null> {
@@ -273,15 +326,20 @@ export class FavoritesRepository {
 		return executeConditional(FavoritesState.conditionalDeleteByPk({user_id: userId}, {state_epoch: expectedEpoch}));
 	}
 
+	async stateUsersAfter(after: UserID | null): Promise<Array<UserID>> {
+		const rows = await fetchMany<{user_id: UserID}>(
+			after === null ? STATE_USERS_FIRST.bind({}) : STATE_USERS_AFTER.bind({after_user_id: after}),
+		);
+		return rows.map((row) => row.user_id);
+	}
+
 	async *walkStateUsers(): AsyncGenerator<Array<UserID>> {
 		let after: UserID | null = null;
 		for (;;) {
-			const rows: Array<{user_id: UserID}> = await fetchMany<{user_id: UserID}>(
-				after === null ? STATE_USERS_FIRST.bind({}) : STATE_USERS_AFTER.bind({after_user_id: after}),
-			);
-			if (rows.length === 0) return;
-			yield rows.map((row) => row.user_id);
-			after = rows.at(-1)!.user_id;
+			const userIds = await this.stateUsersAfter(after);
+			if (userIds.length === 0) return;
+			yield userIds;
+			after = userIds.at(-1)!;
 		}
 	}
 
@@ -302,7 +360,8 @@ export class FavoritesRepository {
 					),
 					WRITE_CONCURRENCY,
 				);
-				if (rows.length < 500) break;
+				await this.deleteSourceRefs(sourceRefsOf(rows, {includeStored: true}));
+				if (rows.length < BUCKET_PAGE) break;
 				before = rows.reduce((min, row) => (compareBigInt(row.item_id, min) < 0 ? row.item_id : min), rows[0]!.item_id);
 			}
 			await deleteOneOrMany(FavoriteItems.deletePartition({user_id: userId, bucket}));
@@ -314,4 +373,17 @@ export class FavoritesRepository {
 		await deleteOneOrMany(FavoritesBuckets.deletePartition({user_id: userId}));
 		return stored;
 	}
+}
+
+function sourceRefsOf(
+	rows: ReadonlyArray<FavoriteItemRow>,
+	options: {includeStored?: boolean} = {},
+): Array<FavoritesSourceRow> {
+	const refs: Array<FavoritesSourceRow> = [];
+	for (const row of rows) {
+		const attachmentId = options.includeStored ? sourceAttachmentId(row) : referencedAttachmentId(row);
+		if (attachmentId === null) continue;
+		refs.push({attachment_id: createAttachmentID(attachmentId), user_id: row.user_id, item_id: row.item_id});
+	}
+	return refs;
 }

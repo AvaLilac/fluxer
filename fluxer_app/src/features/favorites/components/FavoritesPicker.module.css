@@ -5,6 +5,7 @@
 	display: flex;
 	flex-direction: column;
 	height: 100%;
+	min-width: 0;
 	min-height: 0;
 	background-color: var(--background-tertiary);
 }
@@ -33,32 +34,6 @@
 	border-bottom: 0.0625rem solid var(--background-modifier-hover);
 }
 
-.menuButton {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.75rem;
-	height: 2.75rem;
-	flex-shrink: 0;
-	border-radius: var(--radius-md);
-	color: var(--text-primary-muted);
-	cursor: pointer;
-	transition:
-		background-color var(--transition-fast),
-		color var(--transition-fast);
-}
-
-.menuButton:hover {
-	background-color: var(--background-modifier-hover);
-	color: var(--text-primary);
-}
-
-.menuButtonOpen,
-.menuButtonOpen:hover {
-	background-color: var(--background-modifier-selected);
-	color: var(--text-primary);
-}
-
 .rail {
 	display: flex;
 	flex-direction: column;
@@ -84,9 +59,6 @@
 	border-radius: var(--radius-md);
 	color: var(--text-primary-muted);
 	cursor: pointer;
-	transition:
-		background-color var(--transition-fast),
-		color var(--transition-fast);
 }
 
 .railButton:hover {
@@ -147,9 +119,22 @@
 	position: relative;
 	display: flex;
 	flex-direction: column;
+	border-radius: var(--radius-md);
 	pointer-events: auto;
 	cursor: pointer;
 	outline: none;
+}
+
+.tileFocused,
+.tile[data-context-menu-open],
+.tile:has([data-loading]) {
+	border-radius: var(--radius-xl);
+}
+
+@media (hover: hover) {
+	.tile:hover {
+		border-radius: var(--radius-xl);
+	}
 }
 
 .tileFrame {
@@ -157,7 +142,7 @@
 	display: flex;
 	flex: 1 1 auto;
 	min-height: 0;
-	transition: transform var(--transition-fast);
+	border-radius: inherit;
 }
 
 .tile:active:not(:has(input, button:active)) .tileFrame {
@@ -169,20 +154,8 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	border-radius: var(--radius-md);
-	background-color: var(--background-secondary);
-	transition: opacity var(--transition-normal);
-}
-
-.tileMedia::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	z-index: 2;
 	border-radius: inherit;
-	box-shadow: inset 0 0 0 0 transparent;
-	transition: box-shadow var(--transition-fast);
-	pointer-events: none;
+	background-color: var(--background-modifier-accent);
 }
 
 .tileMedia img,
@@ -203,34 +176,22 @@
 	inset: 0;
 }
 
-.tileFocused .tileMedia::after {
-	box-shadow: inset 0 0 0 0.125rem var(--brand-primary-light);
+.animatedLayer {
+	z-index: 1;
 }
 
-:global(.theme-light) .tileFocused .tileMedia::after {
-	box-shadow: inset 0 0 0 0.125rem var(--brand-primary-foreground);
+.gifMedia {
+	position: absolute;
+	inset: 0;
 }
 
-@media (hover: hover) {
-	.tile:hover:not(.tileFocused) .tileMedia::after {
-		box-shadow: inset 0 0 0 0.125rem var(--brand-primary-light);
-	}
-
-	:global(.theme-light) .tile:hover:not(.tileFocused) .tileMedia::after {
-		box-shadow: inset 0 0 0 0.125rem var(--brand-primary-foreground);
-	}
-}
-
-@keyframes favoritesTileIn {
-	from {
-		opacity: 0;
-		transform: scale(0.92);
-	}
+.gridArea .skeletonBlob {
+	border-radius: var(--radius-xl);
+	background-color: var(--background-modifier-accent);
 }
 
 .tileOptimistic .tileMedia {
 	opacity: 0.72;
-	animation: favoritesTileIn 0.18s ease-out;
 }
 
 .badge {
@@ -343,7 +304,6 @@
 	font-size: 0.75rem;
 	font-weight: 600;
 	line-height: 1rem;
-	transition: background-color var(--transition-fast);
 }
 
 :global(.theme-light) .restoreLabel {
@@ -365,7 +325,7 @@
 	justify-content: center;
 	gap: var(--spacing-2);
 	padding: var(--spacing-2);
-	background-color: var(--background-secondary);
+	background-color: var(--background-tertiary);
 	color: var(--text-primary-muted);
 }
 
@@ -660,4 +620,33 @@
 .staleNotice {
 	flex-shrink: 0;
 	padding: var(--spacing-3) var(--spacing-3) 0;
+}
+
+.dropOverlay {
+	position: absolute;
+	inset: 0.5rem;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border: 0.125rem dashed var(--text-primary-muted);
+	border-radius: 0.5rem;
+	background-color: color-mix(in srgb, var(--background-tertiary) 92%, transparent);
+	color: var(--text-primary);
+	text-align: center;
+	pointer-events: none;
+}
+
+.dropOverlayIcon {
+	width: 2.5rem;
+	height: 2.5rem;
+	color: var(--text-primary-muted);
+}
+
+.dropOverlayText {
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.25rem;
 }

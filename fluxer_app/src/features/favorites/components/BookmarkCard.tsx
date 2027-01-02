@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {Routes} from '@app/app/Routes';
 import {LongPressable} from '@app/features/app/components/LongPressable';
 import previewStyles from '@app/features/app/components/shared/MessagePreview.module.css';
 import {SavedMessageMissingCard} from '@app/features/app/components/shared/SavedMessageMissingCard';
 import {Message as MessageComponent} from '@app/features/channel/components/ChannelMessage';
 import type {ChannelSourceGuild} from '@app/features/channel/components/ChannelSourcePreview';
 import {Channel} from '@app/features/channel/models/Channel';
-import Channels from '@app/features/channel/state/Channels';
+import {locationTabLinkProps} from '@app/features/desktop_tabs/utils/OpenInLocationTab';
 import * as BookmarkCommands from '@app/features/favorites/commands/BookmarkCommands';
 import {
 	ADD_A_LABEL_DESCRIPTOR,
@@ -30,10 +31,6 @@ import {
 	REPORT_MESSAGE_DESCRIPTOR,
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import {Message} from '@app/features/messaging/models/MessagingMessage';
-import {
-	AttachmentMediaDimensionsContext,
-	type MediaDimensionConstraints,
-} from '@app/features/messaging/utils/MediaDimensionConfig';
 import {openReportMessageModal} from '@app/features/moderation/utils/ReportActionUtils';
 import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
 import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
@@ -65,10 +62,6 @@ import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useMemo, useState} from 'react';
 
-const POPOUT_MEDIA_BOUNDS: MediaDimensionConstraints = {maxWidth: 256, maxHeight: 160};
-const PAGE_MEDIA_BOUNDS: MediaDimensionConstraints = {maxWidth: 320, maxHeight: 200};
-const MOBILE_MEDIA_BOUNDS: MediaDimensionConstraints = {maxWidth: 550, maxHeight: 160};
-
 const readonlyBehaviorOverrides = {
 	disableContextMenu: true,
 	disableDoubleClick: true,
@@ -87,40 +80,33 @@ export function bookmarkActions(item: BookmarkItem): Array<BookmarkAction> {
 }
 
 export function bookmarkChannel(item: BookmarkItem): Channel {
-	const live = item.available ? Channels.getChannel(item.source.channel_id) : undefined;
-	if (live) return live;
-	return new Channel({
-		id: item.source.channel_id,
-		guild_id: item.source.guild_id ?? undefined,
-		type: item.origin.channel.type,
-		name: item.origin.channel.name ?? undefined,
-		topic: null,
-		url: null,
-		icon: null,
-		owner_id: null,
-		last_message_id: null,
-		last_pin_timestamp: null,
-		recipients: item.origin.recipients?.map((user) => ({
-			id: user.id,
-			username: user.username,
-			global_name: user.global_name,
-			discriminator: '0000',
-			avatar: null,
-			avatar_color: null,
-			flags: 0,
-		})),
-		parent_id: null,
-		bitrate: null,
-		user_limit: null,
-		voice_connection_limit: null,
-		rtc_region: null,
-		nsfw: false,
-		nsfw_override: null,
-		content_warning_level: 0,
-		content_warning_text: null,
-		rate_limit_per_user: 0,
-		nicks: {},
-	});
+	return new Channel(
+		{
+			id: item.source.channel_id,
+			guild_id: item.source.guild_id ?? undefined,
+			type: item.origin.channel.type,
+			name: item.origin.channel.name ?? undefined,
+			topic: null,
+			url: null,
+			icon: null,
+			owner_id: null,
+			last_message_id: null,
+			last_pin_timestamp: null,
+			recipients: item.origin.recipients ?? undefined,
+			parent_id: null,
+			bitrate: null,
+			user_limit: null,
+			voice_connection_limit: null,
+			rtc_region: null,
+			nsfw: false,
+			nsfw_override: null,
+			content_warning_level: 0,
+			content_warning_text: null,
+			rate_limit_per_user: 0,
+			nicks: {},
+		},
+		{skipUserCache: true},
+	);
 }
 
 export function bookmarkGuild(item: BookmarkItem): ChannelSourceGuild | null {
@@ -331,7 +317,7 @@ const BookmarkMenu = ({
 	const actions = bookmarkActions(item);
 	const run = (action: BookmarkAction) => {
 		if (action === 'jump') onJump(item);
-		else if (action === 'label') onEditLabel(item.id);
+		else if (action === 'label') requestAnimationFrame(() => onEditLabel(item.id));
 		else runBookmarkAction(i18n, item, action);
 	};
 	const groups: Array<Array<BookmarkAction>> = [
@@ -364,21 +350,23 @@ const BookmarkMenu = ({
 interface BookmarkCardProps {
 	item: BookmarkItem;
 	mobile: boolean;
-	page: boolean;
 	onJump: (item: BookmarkItem) => void;
 	onOpenMenu?: (item: BookmarkItem) => void;
 	editingLabel: boolean;
 	onEditLabel: (itemId: string | null) => void;
 }
 
+function bookmarkRoute({source}: BookmarkItem): string {
+	return source.guild_id
+		? Routes.channelMessage(source.guild_id, source.channel_id, source.message_id)
+		: Routes.dmChannelMessage(source.channel_id, source.message_id);
+}
+
 export const BookmarkCard = observer(
-	({item, mobile, page, onJump, onOpenMenu, editingLabel, onEditLabel}: BookmarkCardProps) => {
+	({item, mobile, onJump, onOpenMenu, editingLabel, onEditLabel}: BookmarkCardProps) => {
 		const {i18n} = useLingui();
 		const channel = useMemo(() => bookmarkChannel(item), [item]);
 		const message = useMemo(() => snapshotMessage(item), [item]);
-		let mediaBounds = POPOUT_MEDIA_BOUNDS;
-		if (mobile) mediaBounds = MOBILE_MEDIA_BOUNDS;
-		else if (page) mediaBounds = PAGE_MEDIA_BOUNDS;
 		if (item.snapshot === 'none') {
 			return (
 				<SavedMessageMissingCard
@@ -390,33 +378,26 @@ export const BookmarkCard = observer(
 		}
 		const body = (
 			<>
-				<div className={styles.media} data-flx="favorites.bookmark-card.media">
-					{message ? (
-						<AttachmentMediaDimensionsContext.Provider value={mediaBounds}>
-							<MessageComponent
-								message={message}
-								channel={channel}
-								previewContext={MessagePreviewContext.LIST_POPOUT}
-								behaviorOverrides={readonlyBehaviorOverrides}
-								suppressMessageActions
-								hideReactions
-								pollSlot={
-									item.message?.poll_question ? (
-										<BookmarkPoll
-											question={item.message.poll_question}
-											data-flx="favorites.bookmark-card.bookmark-poll"
-										/>
-									) : undefined
-								}
-								data-flx="favorites.bookmark-card.message"
-							/>
-						</AttachmentMediaDimensionsContext.Provider>
-					) : (
-						<p className={styles.hidden} data-flx="favorites.bookmark-card.hidden">
-							{i18n._(FROM_ADULT_CHANNEL_DESCRIPTOR)}
-						</p>
-					)}
-				</div>
+				{message ? (
+					<MessageComponent
+						message={message}
+						channel={channel}
+						previewContext={MessagePreviewContext.LIST_POPOUT}
+						behaviorOverrides={readonlyBehaviorOverrides}
+						suppressMessageActions
+						hideReactions
+						pollSlot={
+							item.message?.poll_question ? (
+								<BookmarkPoll question={item.message.poll_question} data-flx="favorites.bookmark-card.bookmark-poll" />
+							) : undefined
+						}
+						data-flx="favorites.bookmark-card.message"
+					/>
+				) : (
+					<p className={styles.hidden} data-flx="favorites.bookmark-card.hidden">
+						{i18n._(FROM_ADULT_CHANNEL_DESCRIPTOR)}
+					</p>
+				)}
 				<BookmarkFooter
 					item={item}
 					editingLabel={editingLabel}
@@ -428,7 +409,7 @@ export const BookmarkCard = observer(
 		if (mobile) {
 			return (
 				<LongPressable
-					className={clsx(previewStyles.previewCardMobile, styles.card, styles.cardMobile)}
+					className={clsx(previewStyles.previewCardMobile, styles.cardMobile)}
 					data-message-id={item.message?.id}
 					data-is-group-start="true"
 					onLongPress={() => onOpenMenu?.(item)}
@@ -448,7 +429,7 @@ export const BookmarkCard = observer(
 		return (
 			<div
 				role="group"
-				className={clsx(previewStyles.previewCard, styles.card)}
+				className={previewStyles.previewCard}
 				data-message-id={item.message?.id}
 				data-is-group-start="true"
 				onContextMenu={openMenu}
@@ -463,6 +444,7 @@ export const BookmarkCard = observer(
 									type="button"
 									className={previewStyles.actionButton}
 									onClick={() => onJump(item)}
+									{...locationTabLinkProps(bookmarkRoute(item))}
 									data-flx="favorites.bookmark-card.button.jump"
 								>
 									{i18n._(JUMP_DESCRIPTOR)}

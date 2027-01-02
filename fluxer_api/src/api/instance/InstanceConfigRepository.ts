@@ -16,11 +16,19 @@ import {Db, type PreparedQuery} from '@app/api/database/CassandraTypes';
 import type {InstanceConfigurationRow} from '@app/api/database/types/InstanceConfigTypes';
 import {syncChannelThreadsConfig} from '@app/api/experiment/ChannelThreadsGate';
 import {setCachedGuildVisitsConfig} from '@app/api/experiment/GuildVisitsGate';
-import {setCachedPollsConfig} from '@app/api/experiment/PollsGate';
 import {setCachedSelfAssignableRolesConfig} from '@app/api/experiment/SelfAssignableRolesGate';
-import {setCachedFavoritesConfig} from '@app/api/favorites/FavoritesConfig';
+import {
+	finalFavoritesRow,
+	readStoredFavoritesState,
+	type StoredFavoritesState,
+	setFavoritesBackfillEpoch,
+} from '@app/api/favorites/FavoritesConfig';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
-import {resolveAccountIdentity, setCachedAccountIdentity} from '@app/api/instance/AccountIdentityModeCache';
+import {
+	resolveAccountIdentity,
+	setCachedAccountIdentity,
+	setCachedTagStyleMigrating,
+} from '@app/api/instance/AccountIdentityModeCache';
 import {
 	type AccountsConfigDefaults,
 	abandonedAccountCleanupDefaults,
@@ -62,7 +70,11 @@ import {setCachedConfiguredLegalUrls} from '@app/api/instance/LegalUrls';
 import {getDefaultProductName, setCachedProductName} from '@app/api/instance/ProductName';
 import {enqueueRegistrationApprovalNotice} from '@app/api/instance/RegistrationApprovalNotice';
 import {isSetupTokenEnforced} from '@app/api/instance/SetupToken';
-import {normalizeAllowedEmailDomains} from '@app/api/instance/SsoConfigValidation';
+import {
+	normalizeAllowedEmailDomains,
+	normalizePendingApprovalMessage,
+	normalizeRegistrationAllowedEmailDomains,
+} from '@app/api/instance/SsoConfigValidation';
 import {Logger} from '@app/api/Logger';
 import {isStoredLimitConfig} from '@app/api/limits/LimitConfigValidation';
 import {setCachedStageChannelsConfig} from '@app/api/stage/StageChannelsGate';
@@ -77,6 +89,7 @@ import {AdminAuditLogs, InstanceConfiguration, Users} from '@app/api/Tables';
 import {DEFAULT_DECAY_CONSTANTS, DEFAULT_RENEWAL_CONSTANTS} from '@app/api/utils/AttachmentDecay';
 import {isJsonRecord} from '@app/api/utils/JsonBoundaryUtils';
 import {randomBase64Url, secretMatchesHash, sha256Hex} from '@app/api/utils/SecretHash';
+import {noteFluxerVoiceEnabled} from '@app/api/voice/FluxerVoiceActivation';
 import {
 	collectsDateOfBirth,
 	DateOfBirthPolicies,
@@ -101,7 +114,6 @@ import {
 	AccountIdentityLockReasons,
 	type AccountIdentityMode,
 	AccountIdentityModes,
-	normalizeAccountIdentity,
 	type TagStyle,
 	TagStyles,
 } from '@fluxer/constants/src/AccountIdentityConstants';
@@ -119,6 +131,7 @@ import {
 	type HideableBuiltInBadgeKind,
 } from '@fluxer/constants/src/BadgeConstants';
 import {resolveSmtpTlsMode, type SmtpTlsMode} from '@fluxer/constants/src/SmtpConstants';
+import {VOICE_QOS_PROFILE_KV_KEY} from '@fluxer/constants/src/VoiceQosConstants';
 import {ConflictError} from '@fluxer/errors/src/domains/core/ConflictError';
 import {ServiceUnavailableError} from '@fluxer/errors/src/domains/core/ServiceUnavailableError';
 import {normalizeHexColor, normalizeThemeColor} from '@fluxer/instance_bootstrap/src/ThemeColor';
@@ -151,10 +164,19 @@ import {
 	type DomainMigrationConfig,
 	DomainMigrationConfigSchema,
 } from '@fluxer/schema/src/domains/admin/DomainMigrationSchemas';
-import {type FavoritesConfig, FavoritesConfigSchema} from '@fluxer/schema/src/domains/admin/FavoritesConfigSchemas';
+import {
+	type FluxerVoiceConfig,
+	FluxerVoiceConfigSchema,
+	isDirectMeshOn,
+	isDirectOn,
+	isSoundboardOn,
+	meshGuildIds,
+	soundboardGuildIds,
+} from '@fluxer/schema/src/domains/admin/FluxerVoiceSchemas';
 import {
 	type GatewayRolloutConfig,
 	GatewayRolloutConfigSchema,
+	type GatewayRolloutWire,
 } from '@fluxer/schema/src/domains/admin/GatewayRolloutSchemas';
 import {
 	type GuildVisitsConfig,
@@ -170,10 +192,10 @@ import {
 	DistributionPricingConfigSchema,
 } from '@fluxer/schema/src/domains/admin/InstanceDistributionPricingSchemas';
 import {
-	type PollsConfig,
-	PollsConfigSchema,
-	type PollsConfigUpdateRequest,
-} from '@fluxer/schema/src/domains/admin/PollsSchemas';
+	type PublicStatsConfig,
+	PublicStatsConfigSchema,
+	type PublicStatsConfigUpdateRequest,
+} from '@fluxer/schema/src/domains/admin/PublicStatsSchemas';
 import {
 	type LegacyPushServiceDeliveryWire,
 	type PushRelayConfig,
@@ -207,6 +229,7 @@ import {
 	type InstanceServices,
 	type InstanceSetup,
 } from '@fluxer/schema/src/domains/instance/InstanceSchemas';
+import {type VoiceQosProfile, VoiceQosProfileSchema} from '@fluxer/schema/src/domains/voice/VoiceQosSchemas';
 import {normalizeString, SnowflakeStringType, SnowflakeType} from '@fluxer/schema/src/primitives/SchemaPrimitives';
 import type {IKVProvider} from '@pkgs/kv_client/src/IKVProvider';
 import {z} from 'zod';
@@ -215,16 +238,18 @@ const GATEWAY_ROLLOUT_CONFIG_KEY = 'gateway_rollout_config';
 const PUSH_RELAY_CONFIG_KEY = 'push_service_delivery_config';
 const DOMAIN_MIGRATION_CONFIG_KEY = 'domain_migration_config';
 const VOICE_P2P_CONFIG_KEY = 'voice_p2p_config';
+const FLUXER_VOICE_CONFIG_KEY = 'fluxer_voice_config';
+const VOICE_QOS_PROFILE_KEY = VOICE_QOS_PROFILE_KV_KEY;
 const DISTRIBUTION_PRICING_CONFIG_KEY = 'distribution_pricing_config';
 const CAPTCHA_CONFIG_KEY = 'captcha_config';
 const AUTH_CONFIG_KEY = 'auth_config';
 const ACCOUNTS_CONFIG_KEY = 'accounts_config';
 const GUILD_VISITS_CONFIG_KEY = 'guild_visits_config';
 const SELF_ASSIGNABLE_ROLES_CONFIG_KEY = 'self_assignable_roles_config';
-const POLLS_CONFIG_KEY = 'polls_config';
 const CHANNEL_THREADS_CONFIG_KEY = 'channel_threads_config';
 const FAVORITES_CONFIG_KEY = 'favorites_config';
 const STAGE_CHANNELS_CONFIG_KEY = 'stage_channels_config';
+const PUBLIC_STATS_CONFIG_KEY = 'public_stats_config';
 const EXPERIMENT_DELIVERY_CONFIG_KEY = 'experiment_delivery_config';
 const REGISTRATION_CONFIG_KEY = 'registration_config';
 const REGISTRATION_URLS_KEY = 'registration_urls';
@@ -269,7 +294,7 @@ export interface InstanceRegistrationConfig extends InstanceRegistration {
 	allowed_email_domains: Array<string>;
 }
 
-type InstanceBrandingConfig = Omit<InstanceBranding, 'status_page_instatus'>;
+type InstanceBrandingConfig = Omit<InstanceBranding, 'status_page_instatus' | 'status_page_format'>;
 
 interface InstanceAppPublicConfig extends Omit<InstanceAppPublic, 'setup' | 'branding'> {
 	branding: InstanceBrandingConfig;
@@ -521,6 +546,7 @@ export interface RegistrationUrlClaim {
 const DEFAULT_REGISTRATION_CONFIG: InstanceRegistrationConfig = {
 	mode: 'open',
 	admin_registration_urls_enabled: true,
+	pending_approval_message: null,
 	allowed_email_domains: [],
 };
 const FETCH_CONFIG_QUERY = InstanceConfiguration.selectCql({
@@ -630,15 +656,17 @@ type StoredConfigSection =
 	| 'push relay'
 	| 'domain migration'
 	| 'voice p2p'
+	| 'fluxer voice'
+	| 'voice quality profile'
 	| 'distribution pricing'
 	| 'captcha'
 	| 'auth'
 	| 'accounts'
 	| 'guild visits'
 	| 'self-assignable roles'
-	| 'polls'
+	| 'token send warning'
 	| 'stage channels'
-	| 'favorites'
+	| 'public statistics'
 	| 'channel threads'
 	| 'experiment delivery'
 	| 'instance policy'
@@ -767,10 +795,21 @@ function checkStoredConfig(section: StoredConfigSection, decode: () => unknown):
 
 const LEGACY_ZERO_FIRST_TAG_STYLE = 'zero_first';
 
+const StoredTagStyleMigrationSchema = z.object({
+	id: z.string(),
+	job_id: z.string().nullable(),
+	to: z.enum([TagStyles.NONE, TagStyles.RANDOM]),
+	started_at: z.string(),
+	admin_user_id: z.string(),
+});
+
+export type TagStyleMigration = z.infer<typeof StoredTagStyleMigrationSchema>;
+
 const StoredAccountIdentityConfigSchema = z.object({
 	mode: z.enum([AccountIdentityModes.EMAIL, AccountIdentityModes.USERNAME]),
 	tag_style: z.enum([TagStyles.NONE, LEGACY_ZERO_FIRST_TAG_STYLE, TagStyles.RANDOM]).optional(),
 	unique_usernames: z.boolean().optional(),
+	migration: StoredTagStyleMigrationSchema.optional(),
 	decided_at: z.string(),
 	source: z.enum([
 		AccountIdentityDecisionSources.NEW_INSTANCE,
@@ -795,7 +834,7 @@ function readStoredAccountIdentity(raw: string | null): AccountIdentity | null {
 		'account identity',
 		() => {
 			const stored = parseStoredAccountIdentityConfig(raw);
-			return stored ? normalizeAccountIdentity(stored.mode, readStoredTagStyle(stored)) : null;
+			return stored ? {mode: stored.mode, tagStyle: readStoredTagStyle(stored)} : null;
 		},
 		() => null,
 	);
@@ -805,6 +844,14 @@ function readStoredAccountIdentitySource(raw: string | null): AccountIdentityDec
 	return readStoredConfigOrDefault(
 		'account identity',
 		() => parseStoredAccountIdentityConfig(raw)?.source ?? null,
+		() => null,
+	);
+}
+
+function readStoredTagStyleMigration(raw: string | null): TagStyleMigration | null {
+	return readStoredConfigOrDefault(
+		'account identity',
+		() => parseStoredAccountIdentityConfig(raw)?.migration ?? null,
 		() => null,
 	);
 }
@@ -865,6 +912,14 @@ function parseStoredDomainMigrationConfig(raw: string | null): DomainMigrationCo
 
 function parseStoredVoiceP2pConfig(raw: string | null): VoiceP2pConfig {
 	return parseStoredConfigOrDefault(VoiceP2pConfigSchema, raw, 'voice p2p');
+}
+
+function parseStoredFluxerVoiceConfig(raw: string | null): FluxerVoiceConfig {
+	return parseStoredConfigOrDefault(FluxerVoiceConfigSchema, raw, 'fluxer voice');
+}
+
+function parseStoredVoiceQosProfile(raw: string | null): VoiceQosProfile {
+	return parseStoredConfigOrDefault(VoiceQosProfileSchema, raw, 'voice quality profile');
 }
 
 function parseStoredDistributionPricingConfig(raw: string | null): DistributionPricingConfig {
@@ -1006,16 +1061,12 @@ function parseStoredSelfAssignableRolesConfig(raw: string | null): SelfAssignabl
 	return parseStoredConfigOrDefault(SelfAssignableRolesConfigSchema, raw, 'self-assignable roles');
 }
 
-function parseStoredPollsConfig(raw: string | null): PollsConfig {
-	return parseStoredConfigOrDefault(PollsConfigSchema, raw, 'polls');
-}
-
 function parseStoredStageChannelsConfig(raw: string | null): StageChannelsConfig {
 	return parseStoredConfigOrDefault(StageChannelsConfigSchema, raw, 'stage channels');
 }
 
-function parseStoredFavoritesConfig(raw: string | null): FavoritesConfig {
-	return parseStoredConfigOrDefault(FavoritesConfigSchema, raw, 'favorites');
+function parseStoredPublicStatsConfig(raw: string | null): PublicStatsConfig {
+	return parseStoredConfigOrDefault(PublicStatsConfigSchema, raw, 'public statistics');
 }
 
 const StoredChannelThreadsVersionSchema = z.object({config_version: z.number().int().min(0)});
@@ -1096,7 +1147,7 @@ function parseStoredCollection<T>(schema: z.ZodType<T>, raw: string | null, sect
 
 const StoredInstanceAppPublicSchema = InstanceAppPublicSchema.extend({
 	branding: InstanceAppPublicSchema.shape.branding
-		.omit({status_page_instatus: true})
+		.omit({status_page_instatus: true, status_page_format: true})
 		.extend({premium_product_name: z.string().max(40).nullable()})
 		.partial()
 		.optional(),
@@ -1501,6 +1552,9 @@ const StoredRegistrationConfigSchema = InstanceRegistrationSchema.extend({
 	admin_registration_urls_enabled: InstanceRegistrationSchema.shape.admin_registration_urls_enabled.default(
 		DEFAULT_REGISTRATION_CONFIG.admin_registration_urls_enabled,
 	),
+	pending_approval_message: InstanceRegistrationSchema.shape.pending_approval_message.default(
+		DEFAULT_REGISTRATION_CONFIG.pending_approval_message,
+	),
 	allowed_email_domains: z.array(z.string()).default(DEFAULT_REGISTRATION_CONFIG.allowed_email_domains),
 });
 
@@ -1598,6 +1652,31 @@ export interface InstanceSsoConfig extends InstanceSsoFlags {
 	redirectUri: string | null;
 	groupsClaim: string | null;
 	groupRoleMappings: Array<SsoGroupRoleMapping>;
+	sessionLifetimeMode: SsoSessionLifetimeMode;
+	sessionLifetimeDays: number;
+}
+
+type SsoSessionLifetimeMode = 'inactivity' | 'fixed' | 'never';
+
+export interface SsoSessionLifetime {
+	mode: SsoSessionLifetimeMode;
+	days: number;
+}
+
+const SSO_SESSION_LIFETIME_MODES: ReadonlyArray<SsoSessionLifetimeMode> = ['inactivity', 'fixed', 'never'];
+const DEFAULT_SSO_SESSION_LIFETIME: SsoSessionLifetime = {mode: 'inactivity', days: 30};
+const MAX_SSO_SESSION_LIFETIME_DAYS = 3650;
+
+function readStoredSsoSessionLifetime(configs: ReadonlyMap<string, string>): SsoSessionLifetime {
+	const mode = configs.get('sso_session_lifetime_mode')?.trim();
+	const days = Number(configs.get('sso_session_lifetime_days')?.trim());
+	return {
+		mode: SSO_SESSION_LIFETIME_MODES.find((value) => value === mode) ?? DEFAULT_SSO_SESSION_LIFETIME.mode,
+		days:
+			Number.isInteger(days) && days >= 1 && days <= MAX_SSO_SESSION_LIFETIME_DAYS
+				? days
+				: DEFAULT_SSO_SESSION_LIFETIME.days,
+	};
 }
 
 export interface SsoGroupRoleMapping {
@@ -1662,6 +1741,8 @@ function ssoEnvRows(seed: SsoEnvSeed): Map<string, string> {
 	put('sso_client_secret', seed.clientSecret);
 	put('sso_scope', seed.scope);
 	put('sso_display_name', seed.displayName);
+	put('sso_session_lifetime_mode', seed.sessionLifetimeMode);
+	if (seed.sessionLifetimeDays !== null) rows.set('sso_session_lifetime_days', String(seed.sessionLifetimeDays));
 	if (seed.allowedDomains.length > 0) rows.set('sso_allowed_domains', JSON.stringify(seed.allowedDomains));
 	return rows;
 }
@@ -1744,6 +1825,7 @@ function readStoredSsoConfig(
 	};
 	const allowedDomains = parseStoredSsoAllowedEmailDomains(configs.get('sso_allowed_domains'));
 	const clientSecret = read('sso_client_secret');
+	const sessionLifetime = readStoredSsoSessionLifetime(configs);
 	return {
 		...flags,
 		displayName: read('sso_display_name'),
@@ -1761,6 +1843,8 @@ function readStoredSsoConfig(
 		redirectUri: null,
 		groupsClaim: read('sso_groups_claim'),
 		groupRoleMappings: parseStoredSsoGroupRoleMappings(configs.get('sso_group_role_mappings')),
+		sessionLifetimeMode: sessionLifetime.mode,
+		sessionLifetimeDays: sessionLifetime.days,
 	};
 }
 
@@ -1811,6 +1895,8 @@ export class InstanceConfigRepository {
 	private parsedCustomBadges: {raw: string | null; stored: StoredCustomBadges} | null = null;
 	private parsedCustomBadgeCatalog: {raw: string | null; stored: CustomBadgeCatalogState} | null = null;
 	private connectionProviderIndex: {raw: string | null; index: ConnectionProviderIndex} | null = null;
+	private parsedFluxerVoiceConfig: {raw: string | null; config: FluxerVoiceConfig} | null = null;
+	private parsedVoiceQosProfile: {raw: string | null; profile: VoiceQosProfile} | null = null;
 
 	constructor(kvClient: IKVProvider | null = null) {
 		this.kvClient = kvClient;
@@ -1963,6 +2049,7 @@ export class InstanceConfigRepository {
 		parseStoredPushRelayConfig(snapshot.get(PUSH_RELAY_CONFIG_KEY) ?? null);
 		parseStoredDomainMigrationConfig(snapshot.get(DOMAIN_MIGRATION_CONFIG_KEY) ?? null);
 		parseStoredVoiceP2pConfig(snapshot.get(VOICE_P2P_CONFIG_KEY) ?? null);
+		this.cacheFluxerVoiceConfig(snapshot.get(FLUXER_VOICE_CONFIG_KEY) ?? null);
 		setDistributionPricingConfig(
 			parseStoredDistributionPricingConfig(snapshot.get(DISTRIBUTION_PRICING_CONFIG_KEY) ?? null),
 		);
@@ -1975,9 +2062,8 @@ export class InstanceConfigRepository {
 		setCachedSelfAssignableRolesConfig(
 			parseStoredSelfAssignableRolesConfig(snapshot.get(SELF_ASSIGNABLE_ROLES_CONFIG_KEY) ?? null),
 		);
-		setCachedPollsConfig(parseStoredPollsConfig(snapshot.get(POLLS_CONFIG_KEY) ?? null));
 		setCachedStageChannelsConfig(parseStoredStageChannelsConfig(snapshot.get(STAGE_CHANNELS_CONFIG_KEY) ?? null));
-		setCachedFavoritesConfig(parseStoredFavoritesConfig(snapshot.get(FAVORITES_CONFIG_KEY) ?? null));
+		setFavoritesBackfillEpoch(snapshot.get(FAVORITES_CONFIG_KEY) ?? null);
 		syncChannelThreadsConfig(snapshot.get(CHANNEL_THREADS_CONFIG_KEY) ?? null, parseStoredChannelThreadsConfig);
 		parseStoredExperimentDeliveryConfig(snapshot.get(EXPERIMENT_DELIVERY_CONFIG_KEY) ?? null);
 		parseStoredInstancePolicyConfig(snapshot.get(INSTANCE_POLICY_CONFIG_KEY) ?? null);
@@ -2021,6 +2107,7 @@ export class InstanceConfigRepository {
 		setCachedProductName(appPublic.branding.product_name);
 		const storedIdentity = readStoredAccountIdentity(snapshot.get(ACCOUNT_IDENTITY_CONFIG_KEY) ?? null);
 		setCachedAccountIdentity(storedIdentity);
+		setCachedTagStyleMigrating(readStoredTagStyleMigration(snapshot.get(ACCOUNT_IDENTITY_CONFIG_KEY) ?? null) !== null);
 		setCachedEmailDeliveryState(EmailDeliveryStates.OFF_DISABLED);
 		checkStoredConfig('integrations', () =>
 			setCachedEmailDeliveryState(
@@ -2050,13 +2137,13 @@ export class InstanceConfigRepository {
 		setCachedProductName(null);
 		setCachedProxyAttachmentsThroughApi(null);
 		setCachedAccountIdentity(null);
+		setCachedTagStyleMigrating(false);
 		setCachedAccountsConfig(null);
 		setCachedEmailDeliveryState(null);
 		setCachedGuildVisitsConfig(null);
 		setCachedSelfAssignableRolesConfig(null);
-		setCachedPollsConfig(null);
 		setCachedStageChannelsConfig(null);
-		setCachedFavoritesConfig(null);
+		setFavoritesBackfillEpoch(null);
 		syncChannelThreadsConfig(null, parseStoredChannelThreadsConfig);
 		const shutdown = this.shutdown();
 		this.configCache = this.createConfigCache(shutdown);
@@ -2162,9 +2249,60 @@ export class InstanceConfigRepository {
 
 	async getAccountIdentity(): Promise<AccountIdentity> {
 		if (!Config.instance.selfHosted) return resolveAccountIdentity(null);
-		const stored = readStoredAccountIdentity(await this.getConfig(ACCOUNT_IDENTITY_CONFIG_KEY));
+		const raw = await this.getConfig(ACCOUNT_IDENTITY_CONFIG_KEY);
+		const stored = readStoredAccountIdentity(raw);
 		setCachedAccountIdentity(stored);
+		setCachedTagStyleMigrating(readStoredTagStyleMigration(raw) !== null);
 		return resolveAccountIdentity(stored);
+	}
+
+	async getTagStyleState(): Promise<{tagStyle: TagStyle; migration: TagStyleMigration | null}> {
+		if (!Config.instance.selfHosted) return {tagStyle: resolveAccountIdentity(null).tagStyle, migration: null};
+		const raw = await this.fetchConfigFromDatabase(ACCOUNT_IDENTITY_CONFIG_KEY);
+		return {
+			tagStyle: resolveAccountIdentity(readStoredAccountIdentity(raw)).tagStyle,
+			migration: readStoredTagStyleMigration(raw),
+		};
+	}
+
+	async startTagStyleChange(migration: TagStyleMigration, expectedMigrationId: string | null): Promise<boolean> {
+		return this.updateTagStyleMigration((stored) => {
+			if ((stored.migration?.id ?? null) !== expectedMigrationId) return null;
+			return {...stored, tag_style: migration.to, migration};
+		});
+	}
+
+	async setTagStyleMigrationJob(migrationId: string, jobId: string): Promise<boolean> {
+		return this.updateTagStyleMigration((stored) =>
+			stored.migration?.id === migrationId ? {...stored, migration: {...stored.migration, job_id: jobId}} : null,
+		);
+	}
+
+	async clearTagStyleMigration(migrationId: string): Promise<boolean> {
+		return this.updateTagStyleMigration((stored) => {
+			if (stored.migration?.id !== migrationId) return null;
+			const {migration: _migration, ...rest} = stored;
+			return rest;
+		});
+	}
+
+	private async updateTagStyleMigration(
+		next: (stored: StoredAccountIdentityConfig) => StoredAccountIdentityConfig | null,
+	): Promise<boolean> {
+		if (!Config.instance.selfHosted) {
+			throw new Error('The tag style is fixed on the hosted service');
+		}
+		const cache = this.configCache;
+		const {result: stored} = await this.compareAndSetStoredValue(cache, ACCOUNT_IDENTITY_CONFIG_KEY, (raw) => {
+			const current = parseStoredAccountIdentityConfig(raw);
+			const updated = current ? next(current) : null;
+			return {value: updated ? JSON.stringify(updated) : null, result: updated};
+		});
+		if (!stored) return false;
+		setCachedAccountIdentity({mode: stored.mode, tagStyle: readStoredTagStyle(stored)});
+		setCachedTagStyleMigrating(stored.migration !== undefined);
+		await this.publishRefresh(cache.sourceId);
+		return true;
 	}
 
 	async getAccountIdentityMode(): Promise<AccountIdentityMode> {
@@ -2207,7 +2345,7 @@ export class InstanceConfigRepository {
 		if (!Config.instance.selfHosted) {
 			throw new Error('The account identity mode is fixed on the hosted service');
 		}
-		const identity = normalizeAccountIdentity(mode, tagStyle);
+		const identity = {mode, tagStyle};
 		const value = serialiseAccountIdentity(identity, source);
 		const cache = this.configCache;
 		await this.compareAndSetStoredValue(cache, ACCOUNT_IDENTITY_CONFIG_KEY, () => ({value, result: undefined}));
@@ -2236,13 +2374,7 @@ export class InstanceConfigRepository {
 				? AccountIdentityModes.EMAIL
 				: AccountIdentityModes.USERNAME;
 			const mode = existing ? AccountIdentityModes.EMAIL : (Config.instance.accountIdentity ?? defaultMode);
-			if (!existing && mode === AccountIdentityModes.USERNAME && Config.instance.tagStyle === TagStyles.RANDOM) {
-				Logger.warn('FLUXER_TAG_STYLE=random only applies to email sign-in, username sign-in always uses no tags');
-			}
-			identity = normalizeAccountIdentity(
-				mode,
-				existing ? TagStyles.RANDOM : (Config.instance.tagStyle ?? TagStyles.NONE),
-			);
+			identity = {mode, tagStyle: existing ? TagStyles.RANDOM : (Config.instance.tagStyle ?? TagStyles.NONE)};
 			source = existing
 				? AccountIdentityDecisionSources.EXISTING_INSTANCE
 				: AccountIdentityDecisionSources.NEW_INSTANCE;
@@ -2303,6 +2435,19 @@ export class InstanceConfigRepository {
 		return parseStoredGatewayRolloutConfig(raw);
 	}
 
+	async getGatewayRolloutWire(): Promise<GatewayRolloutWire> {
+		const [rollout, fluxerVoice] = await Promise.all([this.getGatewayRolloutConfig(), this.getFluxerVoiceConfig()]);
+		return {
+			...rollout,
+			soundboard_enabled: isSoundboardOn(fluxerVoice),
+			soundboard_guild_ids: soundboardGuildIds(fluxerVoice),
+			fluxer_voice_enabled: fluxerVoice.enabled,
+			fluxer_voice_direct: isDirectOn(fluxerVoice),
+			fluxer_voice_direct_mesh: isDirectMeshOn(fluxerVoice),
+			fluxer_voice_mesh_guild_ids: meshGuildIds(fluxerVoice),
+		};
+	}
+
 	updateGatewayRolloutConfig(
 		update: (current: GatewayRolloutConfig) => GatewayRolloutConfig,
 	): Promise<GatewayRolloutConfig> {
@@ -2361,6 +2506,48 @@ export class InstanceConfigRepository {
 	updateVoiceP2pConfig(update: (current: VoiceP2pConfig) => VoiceP2pConfig): Promise<VoiceP2pConfig> {
 		return this.updateStoredConfig(VOICE_P2P_CONFIG_KEY, (raw) =>
 			validateStoredConfig(VoiceP2pConfigSchema, update(parseStoredVoiceP2pConfig(raw)), 'voice p2p'),
+		);
+	}
+
+	async getFluxerVoiceConfig(): Promise<FluxerVoiceConfig> {
+		return this.cacheFluxerVoiceConfig(await this.getConfig(FLUXER_VOICE_CONFIG_KEY));
+	}
+
+	private cacheFluxerVoiceConfig(raw: string | null): FluxerVoiceConfig {
+		if (this.parsedFluxerVoiceConfig?.raw !== raw) {
+			this.parsedFluxerVoiceConfig = {raw, config: parseStoredFluxerVoiceConfig(raw)};
+		}
+		noteFluxerVoiceEnabled(this.parsedFluxerVoiceConfig.config.enabled);
+		return this.parsedFluxerVoiceConfig.config;
+	}
+
+	async updateFluxerVoiceConfig(update: (current: FluxerVoiceConfig) => FluxerVoiceConfig): Promise<FluxerVoiceConfig> {
+		const updated = await this.updateStoredConfig(FLUXER_VOICE_CONFIG_KEY, (raw) =>
+			validateStoredConfig(FluxerVoiceConfigSchema, update(parseStoredFluxerVoiceConfig(raw)), 'fluxer voice'),
+		);
+		noteFluxerVoiceEnabled(updated.enabled);
+		return updated;
+	}
+
+	async getVoiceQosProfile(): Promise<VoiceQosProfile> {
+		const raw = await this.getConfig(VOICE_QOS_PROFILE_KEY);
+		if (this.parsedVoiceQosProfile?.raw !== raw) {
+			this.parsedVoiceQosProfile = {raw, profile: parseStoredVoiceQosProfile(raw)};
+		}
+		return this.parsedVoiceQosProfile.profile;
+	}
+
+	async reloadVoiceQosProfile(): Promise<void> {
+		const cache = this.configCache;
+		cache.assertActive();
+		const raw = await this.fetchConfigForWrite(VOICE_QOS_PROFILE_KEY);
+		cache.assertActive();
+		if (raw !== null) cache.update(VOICE_QOS_PROFILE_KEY, raw);
+	}
+
+	updateVoiceQosProfile(update: (current: VoiceQosProfile) => VoiceQosProfile): Promise<VoiceQosProfile> {
+		return this.updateStoredConfig(VOICE_QOS_PROFILE_KEY, (raw) =>
+			validateStoredConfig(VoiceQosProfileSchema, update(parseStoredVoiceQosProfile(raw)), 'voice quality profile'),
 		);
 	}
 
@@ -2622,20 +2809,6 @@ export class InstanceConfigRepository {
 		return config;
 	}
 
-	async getPollsConfig(): Promise<PollsConfig> {
-		const config = parseStoredPollsConfig(await this.getConfig(POLLS_CONFIG_KEY));
-		setCachedPollsConfig(config);
-		return config;
-	}
-
-	async updatePollsConfig(patch: PollsConfigUpdateRequest): Promise<PollsConfig> {
-		const config = await this.updateStoredConfig(POLLS_CONFIG_KEY, (raw) =>
-			validateStoredConfig(PollsConfigSchema, {...parseStoredPollsConfig(raw), ...omitUndefined(patch)}, 'polls'),
-		);
-		setCachedPollsConfig(config);
-		return config;
-	}
-
 	async getStageChannelsConfig(): Promise<StageChannelsConfig> {
 		const config = parseStoredStageChannelsConfig(await this.getConfig(STAGE_CHANNELS_CONFIG_KEY));
 		setCachedStageChannelsConfig(config);
@@ -2654,22 +2827,29 @@ export class InstanceConfigRepository {
 		return config;
 	}
 
-	async getFavoritesConfig(): Promise<FavoritesConfig> {
-		const config = parseStoredFavoritesConfig(await this.getConfig(FAVORITES_CONFIG_KEY));
-		setCachedFavoritesConfig(config);
-		return config;
+	async getPublicStatsConfig(): Promise<PublicStatsConfig> {
+		return parseStoredPublicStatsConfig(await this.getConfig(PUBLIC_STATS_CONFIG_KEY));
 	}
 
-	async updateFavoritesConfig(patch: Partial<FavoritesConfig>): Promise<FavoritesConfig> {
-		const config = await this.updateStoredConfig(FAVORITES_CONFIG_KEY, (raw) =>
+	async updatePublicStatsConfig(patch: PublicStatsConfigUpdateRequest): Promise<PublicStatsConfig> {
+		return this.updateStoredConfig(PUBLIC_STATS_CONFIG_KEY, (raw) =>
 			validateStoredConfig(
-				FavoritesConfigSchema,
-				{...parseStoredFavoritesConfig(raw), ...omitUndefined(patch)},
-				'favorites',
+				PublicStatsConfigSchema,
+				{...parseStoredPublicStatsConfig(raw), ...omitUndefined(patch)},
+				'public statistics',
 			),
 		);
-		setCachedFavoritesConfig(config);
-		return config;
+	}
+
+	async readStoredFavoritesState(): Promise<StoredFavoritesState> {
+		return readStoredFavoritesState(await this.fetchConfigFromDatabase(FAVORITES_CONFIG_KEY));
+	}
+
+	async finalizeFavoritesState(): Promise<void> {
+		const row = await this.updateStoredConfig(FAVORITES_CONFIG_KEY, (raw) =>
+			finalFavoritesRow(readStoredFavoritesState(raw)),
+		);
+		setFavoritesBackfillEpoch(JSON.stringify(row));
 	}
 
 	async ensureAccountsDefaults(): Promise<void> {
@@ -3434,8 +3614,12 @@ export class InstanceConfigRepository {
 				mode: config.mode ?? current.mode,
 				admin_registration_urls_enabled:
 					config.admin_registration_urls_enabled ?? current.admin_registration_urls_enabled,
+				pending_approval_message:
+					config.pending_approval_message === undefined
+						? current.pending_approval_message
+						: normalizePendingApprovalMessage(config.pending_approval_message),
 				allowed_email_domains: config.allowed_email_domains
-					? normalizeAllowedEmailDomains(config.allowed_email_domains, 'allowed_email_domains')
+					? normalizeRegistrationAllowedEmailDomains(config.allowed_email_domains, 'allowed_email_domains')
 					: current.allowed_email_domains,
 			});
 		});
@@ -3622,6 +3806,17 @@ export class InstanceConfigRepository {
 		await enqueueRegistrationApprovalNotice(pendingRegistration.user_id);
 	}
 
+	async updatePendingRegistrationTags(
+		tags: ReadonlyMap<string, {username: string; discriminator: number}>,
+	): Promise<void> {
+		await this.updateStoredConfig(REGISTRATION_PENDING_APPROVALS_KEY, (raw) =>
+			parseStoredCollection(StoredPendingRegistrationSchema, raw, 'pending registrations').map((entry) => ({
+				...entry,
+				...tags.get(entry.user_id),
+			})),
+		);
+	}
+
 	async removePendingRegistration(userId: string): Promise<void> {
 		await this.updateStoredConfig(REGISTRATION_PENDING_APPROVALS_KEY, (raw) =>
 			parseStoredCollection(StoredPendingRegistrationSchema, raw, 'pending registrations').filter(
@@ -3632,6 +3827,20 @@ export class InstanceConfigRepository {
 
 	async getSsoConfig(options?: {includeSecret?: boolean}): Promise<InstanceSsoConfig> {
 		return readStoredSsoConfig(withSsoEnvSeed(await this.getAllConfigs(), Config.auth.sso), options);
+	}
+
+	async getSsoSessionLifetime(): Promise<SsoSessionLifetime> {
+		const [mode, days] = await Promise.all([
+			this.getConfig('sso_session_lifetime_mode'),
+			this.getConfig('sso_session_lifetime_days'),
+		]);
+		const seed = ssoEnvRows(Config.auth.sso);
+		const configs = new Map<string, string>();
+		const modeValue = mode ?? seed.get('sso_session_lifetime_mode');
+		const daysValue = days ?? seed.get('sso_session_lifetime_days');
+		if (modeValue !== undefined) configs.set('sso_session_lifetime_mode', modeValue);
+		if (daysValue !== undefined) configs.set('sso_session_lifetime_days', daysValue);
+		return readStoredSsoSessionLifetime(configs);
 	}
 
 	async setSsoConfig(config: Partial<InstanceSsoConfig>): Promise<InstanceSsoConfig> {
@@ -3666,6 +3875,8 @@ export class InstanceConfigRepository {
 				current.groupRoleMappings,
 				formatSsoGroupRoleMappings,
 			),
+			ssoRow('sso_session_lifetime_mode', config.sessionLifetimeMode, current.sessionLifetimeMode, String),
+			ssoRow('sso_session_lifetime_days', config.sessionLifetimeDays, current.sessionLifetimeDays, String),
 		];
 		if (config.clientSecret !== undefined) {
 			rows.push(ssoRow('sso_client_secret', config.clientSecret, current.clientSecret ?? null, formatSsoString));

@@ -3,8 +3,11 @@
 import {focusJumpSectionIfFocusLost} from '@app/features/accessibility/utils/JumpSections';
 import {organizeChannels} from '@app/features/app/components/layout/utils/ChannelOrganization';
 import {
+	comboChordHeld,
+	isLinuxUnicodeEntryEvent,
 	isTextEditingShortcutEvent,
 	keyboardEventCanRecoverStaleMacMetaPress,
+	keyboardEventLeadsComboChord,
 	keyboardEventMatchesCombo,
 	keyboardEventReleasesComboModifier,
 	keyboardEventStartsComboPress,
@@ -38,7 +41,11 @@ import {
 	shouldSuppressLocalShortcutForModalFocus,
 	shouldSuppressShortcutForFullscreenMedia,
 } from '@app/features/app/keybindings/utils/ModalSuppression';
-import {reactToPushToTalkModeChanges} from '@app/features/app/keybindings/utils/PushToTalkModeReconcile';
+import {isLocalPressServedByPortal} from '@app/features/app/keybindings/utils/PortalLocalDispatch';
+import {
+	reactToMissingPushToTalkKey,
+	reactToPushToTalkModeChanges,
+} from '@app/features/app/keybindings/utils/PushToTalkModeReconcile';
 import {
 	buildCustomRuntimeKeybinds,
 	buildDefaultRuntimeKeybinds,
@@ -74,12 +81,16 @@ import {isAccountKeybindCommand} from '@app/features/input/state/input_keybind/K
 import {getSuppressedBuiltinActions} from '@app/features/input/state/KeybindResolution';
 import {isGamepadButtonPressed} from '@app/features/input/utils/GamepadButtonUtils';
 import {shouldUseKeyboardShortcutsOverlayFallbackFromEvent} from '@app/features/input/utils/KeyboardShortcutLayoutUtils';
+import {installThumbButtonGuard} from '@app/features/input/utils/MouseThumbButtonGuard';
+import {showPushToTalkKeyMissing} from '@app/features/input/utils/PushToTalkHint';
 import {jsKeyToUiohookKeycode} from '@app/features/input/utils/UiohookKeycodes';
 import type {Message} from '@app/features/messaging/models/MessagingMessage';
+import Favorites from '@app/features/messaging/state/Favorites';
 import MessageFocus from '@app/features/messaging/state/MessageFocus';
 import {focusChannelTextareaIfFocusLost} from '@app/features/messaging/utils/ChannelTextareaFocusUtils';
 import {getSortedDmChannels} from '@app/features/messaging/utils/DmChannelUtils';
 import * as NavigationCommands from '@app/features/navigation/commands/NavigationCommands';
+import LocationSplit from '@app/features/navigation/state/LocationSplit';
 import Navigation from '@app/features/navigation/state/Navigation';
 import SelectedChannel from '@app/features/navigation/state/SelectedChannel';
 import SelectedGuild from '@app/features/navigation/state/SelectedGuild';
@@ -92,14 +103,15 @@ import ThreadGuilds from '@app/features/threads/state/ThreadGuilds';
 import * as PopoutCommands from '@app/features/ui/commands/PopoutCommands';
 import KeyboardMode from '@app/features/ui/state/KeyboardMode';
 import {isWebReservedZoomShortcut} from '@app/features/ui/utils/AppZoomKeybindUtils';
-import {getElectronAPI, isNativeMacOS} from '@app/features/ui/utils/NativeUtils';
+import {getElectronAPI, isNativeLinux, isNativeMacOS} from '@app/features/ui/utils/NativeUtils';
 import * as CallCommands from '@app/features/voice/commands/CallCommands';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
 import CallState from '@app/features/voice/state/CallState';
 import CompactVoiceCallHeight, {
-	getCompactVoiceCallExpansionKey,
+	getCompactCallHeightKey,
 	getGuildVoiceCallExpansionKey,
 } from '@app/features/voice/state/CompactVoiceCallHeight';
+import {isFluxerVoiceSwitchOn} from '@app/features/voice/state/FluxerVoiceSwitch';
 import MockIncomingCall from '@app/features/voice/state/MockIncomingCall';
 import PresentedIncomingCall from '@app/features/voice/state/PresentedIncomingCall';
 import VoiceCallFullscreen from '@app/features/voice/state/VoiceCallFullscreen';
@@ -111,7 +123,7 @@ import type {
 	GlobalShortcutsApi,
 	GlobalShortcutsSyncPayload,
 } from '@app/types/electron.d';
-import {ME} from '@fluxer/constants/src/AppConstants';
+import {FAVORITES_GUILD_ID, ME} from '@fluxer/constants/src/AppConstants';
 import {ChannelTypes, isGuildVoiceLikeChannelType} from '@fluxer/constants/src/ChannelConstants';
 import {shouldPreferLayoutKey} from '@fluxer/desktop_ipc/src/GlobalShortcutKeyNames';
 import type {I18n} from '@lingui/core';
@@ -155,6 +167,7 @@ function toGlobalShortcutCombo(combo: KeyCombo): GlobalShortcutCombo | null {
 		meta: Boolean(combo.meta) || (isMacOS && Boolean(combo.ctrlOrMeta)),
 	};
 	if (combo.code) result.code = combo.code;
+	if (combo.chord && combo.chord.length > 0 && combo.mouseButton == null) result.chord = [...combo.chord];
 	if (combo.mouseButton != null) result.mouseButton = combo.mouseButton;
 	if (combo.modifierOnly) result.modifierOnly = true;
 	if (combo.modifierOnly && combo.bothSides) result.bothSides = true;
@@ -196,6 +209,19 @@ function createHoldBindingRuntime(entry: HoldBindingEntry): HoldBindingRuntime {
 	};
 }
 
+const comboHasChord = (combo: KeyCombo): boolean => (combo.chord?.length ?? 0) > 0;
+
+const MODIFIER_CODE_KEYS: ReadonlyMap<string, string> = new Map([
+	['ControlLeft', 'Control'],
+	['ControlRight', 'Control'],
+	['AltLeft', 'Alt'],
+	['AltRight', 'Alt'],
+	['ShiftLeft', 'Shift'],
+	['ShiftRight', 'Shift'],
+	['MetaLeft', 'Meta'],
+	['MetaRight', 'Meta'],
+]);
+
 function legacyHoldSourceId(binding: HoldBindingRuntime): string {
 	return `legacy:${hookShortcutIdForAction(binding.action, binding.combo)}`;
 }
@@ -233,6 +259,8 @@ class KeybindManager {
 	private gamepadPollIntervalId: number | null = null;
 	private gamepadListenersAttached = false;
 	private gamepadShortcutStates = new Map<string, {binding: RuntimeKeybind; pressed: boolean}>();
+	private heldLocalKeyCodes = new Set<string>();
+	private heldKeyTrackerDispose: (() => void) | null = null;
 	logger = new Logger('KeybindManager');
 
 	private get suspended(): boolean {
@@ -268,7 +296,7 @@ class KeybindManager {
 			const defaults = skipDefaults
 				? Keybind.getDefaultsForRuntimeDispatch().filter((entry) => isAccountKeybindCommand(entry.action))
 				: Keybind.getDefaultsForRuntimeDispatch();
-			const customs = Keybind.getCustomKeybinds();
+			const customs = this.customKeybinds();
 			return [
 				...buildDefaultRuntimeKeybinds(defaults, getSuppressedBuiltinActions(customs)),
 				...buildCustomRuntimeKeybinds(customs, (action) => Keybind.getDefaultByAction(action)),
@@ -396,6 +424,24 @@ class KeybindManager {
 		return flat;
 	}
 
+	private flattenFavoriteChannelsByDisplayOrder(): Array<Channel> {
+		const flat: Array<Channel> = [];
+		for (const categoryId of [null, ...Favorites.sortedCategories.map((category) => category.id)]) {
+			for (const {channelId} of Favorites.getChannelsInCategory(categoryId)) {
+				const channel = Channels.getChannel(channelId);
+				if (channel && Favorites.isChannelAccessible(channelId) && this.isNavigableChannel(channel)) flat.push(channel);
+			}
+		}
+		return flat;
+	}
+
+	private cycleFavoriteChannelContext(direction: 1 | -1, predicate?: (channel: Channel) => boolean): void {
+		const target = this.getNextChannel(this.flattenFavoriteChannelsByDisplayOrder(), direction, predicate);
+		if (!target) return;
+		NavigationCommands.selectChannel(FAVORITES_GUILD_ID, target.id);
+		focusChannelTextareaIfFocusLost(target.id);
+	}
+
 	private cycleDirectMessageContext(direction: 1 | -1): void {
 		const dmChannels = getSortedDmChannels(Channels.dmChannels, Authentication.currentUserId);
 		const slotCount = dmChannels.length + 1;
@@ -414,14 +460,22 @@ class KeybindManager {
 		}
 	}
 
-	private getNextChannel(channels: ReadonlyArray<Channel>, direction: 1 | -1): Channel {
+	private getNextChannel(
+		channels: ReadonlyArray<Channel>,
+		direction: 1 | -1,
+		predicate: (channel: Channel) => boolean = () => true,
+	): Channel | undefined {
 		const current = this.currentChannelId;
 		const idx = current ? channels.findIndex((channel) => channel.id === current) : -1;
 		let base = idx;
 		if (idx === -1) {
 			base = direction === 1 ? -1 : 0;
 		}
-		return channels[(base + direction + channels.length) % channels.length];
+		for (let step = 1; step <= channels.length; step++) {
+			const channel = channels[(base + direction * step + channels.length) % channels.length];
+			if (predicate(channel)) return channel;
+		}
+		return undefined;
 	}
 
 	cycleChannelInCurrentContext(direction: 1 | -1): void {
@@ -429,18 +483,24 @@ class KeybindManager {
 			this.cycleDirectMessageContext(direction);
 			return;
 		}
-		const channels = this.getNavigableChannelsInCurrentContext();
-		if (!channels.length) return;
-		const target = this.getNextChannel(channels, direction);
+		if (Navigation.context === 'favorites') {
+			this.cycleFavoriteChannelContext(direction);
+			return;
+		}
+		const target = this.getNextChannel(this.getNavigableChannelsInCurrentContext(), direction);
+		if (!target) return;
 		this.navigateToChannel(target.guildId ?? null, target.id);
 	}
 
-	cycleFilteredChannelInCurrentGuild(predicate: (channel: Channel) => boolean, direction: 1 | -1): void {
+	cycleFilteredChannelInCurrentContext(predicate: (channel: Channel) => boolean, direction: 1 | -1): void {
+		if (Navigation.context === 'favorites') {
+			this.cycleFavoriteChannelContext(direction, predicate);
+			return;
+		}
 		const guildId = this.currentGuildId;
 		if (!guildId) return;
-		const channels = this.flattenGuildChannelsByDisplayOrder(guildId).filter((c) => predicate(c));
-		if (!channels.length) return;
-		const target = this.getNextChannel(channels, direction);
+		const target = this.getNextChannel(this.flattenGuildChannelsByDisplayOrder(guildId), direction, predicate);
+		if (!target) return;
 		this.navigateToChannel(guildId, target.id);
 	}
 
@@ -453,7 +513,7 @@ class KeybindManager {
 			MockIncomingCall.clearMockCall();
 			return;
 		}
-		CallCommands.joinCall(channelId);
+		CallCommands.joinCall(channelId, performance.now(), {answer: true});
 	}
 
 	declineIncomingCall(channelId: string): void {
@@ -469,7 +529,7 @@ class KeybindManager {
 			return this.getIncomingCallChannelId() !== null;
 		}
 		if (action === 'chat_mark_channel_read') {
-			const channelId = this.currentChannelId;
+			const channelId = LocationSplit.focusedChannelId;
 			return Boolean(channelId && ReadStates.hasUnread(channelId));
 		}
 		if (action === 'chat_focus_textarea') {
@@ -522,6 +582,13 @@ class KeybindManager {
 		if (this.initialized) return;
 		this.initialized = true;
 		this.ensureCombokeys();
+		this.disposers.push(
+			reaction(
+				() => isFluxerVoiceSwitchOn(),
+				(fluxerVoice) => (fluxerVoice ? this.attachHeldKeyTracker() : this.detachHeldKeyTracker()),
+				{fireImmediately: true},
+			),
+		);
 		this.registerDefaultHandlers(i18n);
 		afterBootReveal(() => {
 			void Keybind.refreshKeyboardShortcutLayout();
@@ -547,6 +614,10 @@ class KeybindManager {
 			);
 		}
 		this.disposers.push(reactToPushToTalkModeChanges(() => VoiceRuntime.engine?.handlePushToTalkModeChange()));
+		this.disposers.push(reactToMissingPushToTalkKey(() => showPushToTalkKeyMissing(i18n)));
+		this.disposers.push(
+			installThumbButtonGuard(window, (button) => isFluxerVoiceSwitchOn() && this.isMouseButtonBound(button)),
+		);
 		this.disposers.push(
 			reaction(
 				() => ({entries: this.buildHoldBindingEntries(), routing: this.getGlobalHoldRouting()}),
@@ -567,6 +638,48 @@ class KeybindManager {
 		await this.inputSyncQueue;
 	}
 
+	private customKeybinds(): ReadonlyArray<CustomKeybindEntry> {
+		const customs = Keybind.getCustomKeybinds();
+		if (isFluxerVoiceSwitchOn()) return customs;
+		return customs.map((entry) => {
+			if (entry.combo.chord === undefined) return entry;
+			const {chord: _chord, ...combo} = entry.combo;
+			return {...entry, combo};
+		});
+	}
+
+	private detachHeldKeyTracker(): void {
+		this.heldKeyTrackerDispose?.();
+		this.heldKeyTrackerDispose = null;
+	}
+
+	private attachHeldKeyTracker(): void {
+		this.heldKeyTrackerDispose?.();
+		const onKeyDown = (event: KeyboardEvent): void => {
+			if (event.code) this.heldLocalKeyCodes.add(event.code);
+		};
+		const onKeyUp = (event: KeyboardEvent): void => {
+			if (event.key === 'Meta' && isNativeMacOS()) {
+				for (const code of this.heldLocalKeyCodes) {
+					if (!MODIFIER_CODE_KEYS.has(code)) this.heldLocalKeyCodes.delete(code);
+				}
+			}
+			this.heldLocalKeyCodes.delete(event.code);
+		};
+		const onBlur = (): void => {
+			this.heldLocalKeyCodes.clear();
+		};
+		window.addEventListener('keydown', onKeyDown, true);
+		window.addEventListener('keyup', onKeyUp, true);
+		window.addEventListener('blur', onBlur);
+		this.heldKeyTrackerDispose = () => {
+			window.removeEventListener('keydown', onKeyDown, true);
+			window.removeEventListener('keyup', onKeyUp, true);
+			window.removeEventListener('blur', onBlur);
+			this.heldLocalKeyCodes.clear();
+		};
+	}
+
 	private enqueueInputSync(task: () => Promise<void> | void): Promise<void> {
 		const run = this.inputSyncQueue.then(() => task());
 		this.inputSyncQueue = run.then(
@@ -580,9 +693,10 @@ class KeybindManager {
 
 	private buildHoldBindingEntries(): Array<HoldBindingEntry> {
 		const entries: Array<HoldBindingEntry> = [];
+		if (isFluxerVoiceSwitchOn() && !VoiceRuntime.inCall) return entries;
 		const inPttMode = Keybind.isPushToTalkEffective();
 		const eligibleActions = inPttMode ? HOLD_ACTIONS_FOR_PTT_MODE : HOLD_ACTIONS_FOR_VOICE_ACTIVITY_MODE;
-		const customs: ReadonlyArray<CustomKeybindEntry> = Keybind.getCustomKeybinds();
+		const customs = this.customKeybinds();
 		for (const action of eligibleActions) {
 			for (const entry of customs) {
 				if (!entry.enabled) continue;
@@ -600,6 +714,10 @@ class KeybindManager {
 			}
 		}
 		return entries;
+	}
+
+	private isMouseButtonBound(button: number): boolean {
+		return this.resolvedKeybinds.some((entry) => entry.combo.mouseButton === button && entry.combo.enabled !== false);
 	}
 
 	private getGlobalHoldRouting(): GlobalHoldRouting | null {
@@ -645,7 +763,7 @@ class KeybindManager {
 			const wantsGlobal = hasGlobalRoutable && (binding.combo.global ?? false);
 			if (wantsGlobal && routing !== null && this.canRouteHoldBindingGlobally(binding, routing)) {
 				binding.routing = 'global';
-			} else if (wantsGlobal && legacyGlobalReady) {
+			} else if (wantsGlobal && legacyGlobalReady && !comboHasChord(binding.combo)) {
 				binding.keycode = jsKeyToUiohookKeycode(binding.combo.code ?? binding.combo.key);
 				binding.keyName = keyNameForGlobalHook(binding.combo);
 				binding.physicalKeyName = physicalKeyNameForGlobalHook(binding.combo);
@@ -794,6 +912,18 @@ class KeybindManager {
 		handler(payload);
 	}
 
+	private isLocalShortcutServedByPortal(entry: RuntimeKeybind): boolean {
+		if (!isFluxerVoiceSwitchOn()) return false;
+		return isLocalPressServedByPortal({
+			backend: GlobalShortcuts.backend,
+			holdAction: isHoldAction(entry.action),
+			allowGlobal: entry.allowGlobal === true,
+			combo: entry.combo.global === true ? toGlobalShortcutCombo(entry.combo) : null,
+			portalAssigned: GlobalShortcuts.isPortalActionAssigned(entry.action),
+			portalTrigger: GlobalShortcuts.getPortalTrigger(entry.action),
+		});
+	}
+
 	private canDedupeGlobalPresses(): boolean {
 		const backend = GlobalShortcuts.backend;
 		return GlobalShortcuts.hooksActive && backend !== 'portal' && backend !== 'none';
@@ -846,7 +976,8 @@ class KeybindManager {
 					}
 					continue;
 				}
-				if (binding.localActiveCode !== event.code) continue;
+				if (binding.localActiveCode === null) continue;
+				if (binding.localActiveCode !== event.code && !binding.combo.chord?.includes(event.code)) continue;
 				binding.localActiveCode = null;
 				this.fireHoldHandler(binding, 'release', 'local', binding.sourceId);
 			}
@@ -1050,7 +1181,11 @@ class KeybindManager {
 			this.activeKeybinds.filter((entry) => this.shouldCaptureLocalShortcutInEditable(entry)),
 		);
 		for (const entry of entries) {
-			if (!keyboardEventMatchesCombo(entry.combo, event, {isMacOS: isNativeMacOS()})) continue;
+			if (
+				!keyboardEventMatchesCombo(entry.combo, event, {isMacOS: isNativeMacOS(), heldCodes: this.heldLocalKeyCodes})
+			) {
+				continue;
+			}
 			if (!this.dispatchLocalShortcut(entry, type, event)) continue;
 			event.stopPropagation();
 			event.stopImmediatePropagation();
@@ -1093,6 +1228,7 @@ class KeybindManager {
 		return JSON.stringify({
 			key: combo.key || '',
 			code: combo.code || '',
+			chord: combo.chord ?? [],
 			ctrlOrMeta: Boolean(combo.ctrlOrMeta),
 			ctrl: Boolean(combo.ctrl),
 			alt: Boolean(combo.alt),
@@ -1118,6 +1254,7 @@ class KeybindManager {
 			this.activeKeybinds.filter((entry) => this.canBindLocalShortcut(entry)),
 		);
 		const isMacOS = isNativeMacOS();
+		const heldCodes = this.heldLocalKeyCodes;
 		for (const entry of entries) {
 			const id = this.localKeyboardShortcutId(entry);
 			if (type === 'release') {
@@ -1135,11 +1272,11 @@ class KeybindManager {
 				}
 				return;
 			}
-			if (!keyboardEventStartsComboPress(entry.combo, event, {isMacOS})) continue;
+			if (!keyboardEventStartsComboPress(entry.combo, event, {isMacOS, heldCodes})) continue;
 			if (this.activeLocalShortcutPressIds.has(id)) {
 				if (
 					this.globalPressDedupeId(entry) !== null ||
-					!keyboardEventCanRecoverStaleMacMetaPress(entry.combo, event, {isMacOS})
+					!keyboardEventCanRecoverStaleMacMetaPress(entry.combo, event, {isMacOS, heldCodes})
 				) {
 					continue;
 				}
@@ -1152,22 +1289,34 @@ class KeybindManager {
 				return;
 			}
 		}
-		if (type === 'press' && this.resolvedKeybinds.some((entry) => this.claimsBrowserDefault(entry, event, isMacOS))) {
+		if (
+			type === 'press' &&
+			this.resolvedKeybinds.some((entry) => this.claimsBrowserDefault(entry, event, isMacOS, heldCodes))
+		) {
 			event.preventDefault();
 		}
 	}
 
-	private claimsBrowserDefault(entry: RuntimeKeybind, event: KeyboardEvent, isMacOS: boolean): boolean {
+	private claimsBrowserDefault(
+		entry: RuntimeKeybind,
+		event: KeyboardEvent,
+		isMacOS: boolean,
+		heldCodes: ReadonlySet<string>,
+	): boolean {
 		const {action, combo} = entry;
 		if (!(combo.ctrl || combo.ctrlOrMeta || combo.meta)) return false;
 		if (this.suspended || this.routeSuspended) return false;
 		if (!this.canBindLocalShortcut(entry)) return false;
-		if (!keyboardEventMatchesCombo(combo, event, {isMacOS})) return false;
+		if (
+			!keyboardEventMatchesCombo(combo, event, {isMacOS, heldCodes}) &&
+			!keyboardEventLeadsComboChord(combo, event, {isMacOS})
+		) {
+			return false;
+		}
 		if (Keybind.isActionMuted(action) || !this.isActionAvailableForLocalShortcut(action)) return false;
 		if (entry.requiresMessageFocus && !MessageFocus.getFocusedMessage()) return false;
 		if (entry.requiresKeyboardMode && !KeyboardMode.keyboardModeEnabled) return false;
-		if (shouldSuppressShortcutForFullscreenMedia(event)) return false;
-		return !(isEditableElement(event.target ?? null) && isTextEditingShortcutEvent(event));
+		return !this.shouldIgnoreLocalShortcutEvent(entry, event);
 	}
 
 	private localKeyEventMatchesBinding(binding: HoldBindingRuntime, event: KeyboardEvent): boolean {
@@ -1182,6 +1331,7 @@ class KeybindManager {
 		}
 		if (!expectedCode && !expectedKey) return false;
 		if (binding.isModifierOnly) return true;
+		if (!comboChordHeld(binding.combo, this.heldLocalKeyCodes)) return false;
 		return this.matchesModifiers(binding, event);
 	}
 
@@ -1415,6 +1565,7 @@ class KeybindManager {
 			this.globalKeybindTriggeredUnsubscribe = null;
 		}
 		this.stopGlobalKeyHook();
+		this.detachHeldKeyTracker();
 		this.detachLocalHoldListener();
 		this.detachLocalKeyboardShortcutListener();
 		this.detachLocalMouseShortcutListener();
@@ -1782,7 +1933,7 @@ class KeybindManager {
 
 	private isCompactCallTextareaActionBlocked(action: KeybindCommand): boolean {
 		const channelId = this.currentChannelId;
-		if (!channelId) return false;
+		if (!channelId || LocationSplit.rightFocused) return false;
 		const channel = Channels.getChannel(channelId);
 		if (!channel) return false;
 		if (isGuildVoiceLikeChannelType(channel.type)) {
@@ -1809,7 +1960,7 @@ class KeybindManager {
 			isGuildVoiceCallExpanded: false,
 			isConnectedToPrivateCall: true,
 			isPrivateCompactCallExpanded: CompactVoiceCallHeight.getExpandedForKey(
-				getCompactVoiceCallExpansionKey(channel.id, call.messageId ?? null),
+				getCompactCallHeightKey(channel.id, call.messageId ?? null),
 				false,
 			),
 		});
@@ -1840,6 +1991,7 @@ class KeybindManager {
 	private computeDesiredGlobalHookShortcuts(): Map<string, KeyCombo> {
 		const desiredCombos = new Map<string, KeyCombo>();
 		for (const k of this.activeGlobalKeybinds) {
+			if (comboHasChord(k.combo)) continue;
 			const shortcut = hookShortcutIdForKeybind(k);
 			if (shortcut && !desiredCombos.has(shortcut)) {
 				desiredCombos.set(shortcut, k.combo);
@@ -1989,7 +2141,9 @@ class KeybindManager {
 				const priorityDiff =
 					(LOCAL_SHORTCUT_ACTION_PRIORITY[right.entry.action] ?? 0) -
 					(LOCAL_SHORTCUT_ACTION_PRIORITY[left.entry.action] ?? 0);
-				return priorityDiff || left.index - right.index;
+				const chordDiff = (right.entry.combo.chord?.length ?? 0) - (left.entry.combo.chord?.length ?? 0);
+				const customDiff = Number(right.entry.id !== null) - Number(left.entry.id !== null);
+				return priorityDiff || chordDiff || customDiff || left.index - right.index;
 			})
 			.map(({entry}) => entry);
 	}
@@ -2004,6 +2158,7 @@ class KeybindManager {
 		if (!isEditableElement(target)) return false;
 		if (EDITABLE_ALWAYS_ALLOWED_ACTIONS.has(entry.action)) return false;
 		if (isTextEditingShortcutEvent(event)) return true;
+		if (isNativeLinux() && isLinuxUnicodeEntryEvent(event)) return true;
 		if (this.shouldAllowLocalShortcutFromEditable(entry, target)) {
 			return false;
 		}
@@ -2039,6 +2194,8 @@ class KeybindManager {
 		if (!keyboardEventTriggerMatchesCombo(combo, event, {isMacOS: isNativeMacOS()})) {
 			return false;
 		}
+		if (type === 'press' && !comboChordHeld(combo, this.heldLocalKeyCodes)) return false;
+		if (this.isLocalShortcutServedByPortal(entry)) return false;
 		if (this.shouldIgnoreLocalShortcutEvent(entry, event)) return false;
 		if (Keybind.isActionMuted(action)) return false;
 		if (requiresKeyboardMode && !KeyboardMode.keyboardModeEnabled) {

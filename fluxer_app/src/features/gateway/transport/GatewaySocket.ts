@@ -11,6 +11,7 @@ import {
 	DISPATCH_FLUSH_DELAY_MS,
 	DISPATCH_IDLE_RETRY_TIMEOUT_MS,
 	DISPATCH_IDLE_TIMEOUT_MS,
+	type GatewayDispatchFlushMode,
 	isCriticalGatewayDispatch,
 	selectGatewayDispatchFlushMode,
 	shouldRetryIdleWait,
@@ -35,12 +36,14 @@ import {
 	GatewayWireReadyState,
 	type GatewayWireTransport,
 } from '@app/features/gateway/transport/GatewayWireTransport';
+import {recordCrashBreadcrumb} from '@app/features/platform/crash_reports/Breadcrumbs';
 import {Logger, LogLevel} from '@app/features/platform/utils/AppLogger';
 import type {GatewayCustomStatusPayload} from '@app/features/user/state/CustomStatus';
 import type {GatewayErrorCode} from '@fluxer/constants/src/GatewayConstants';
 import {GatewayCloseCodes, GatewayOpcodes} from '@fluxer/constants/src/GatewayConstants';
 import type {ValueOf} from '@fluxer/constants/src/ValueOf';
 import {isRecord} from '@fluxer/record_utils/src/RecordGuards';
+import {type FluxerVoiceGatewayReach, FluxerVoiceGatewayWrites} from '@fluxer/voice_client/support';
 import EventEmitter from 'eventemitter3';
 
 const GATEWAY_TIMEOUTS = {
@@ -125,6 +128,8 @@ export interface GatewayVoiceStateUpdateParams {
 	viewer_stream_keys?: ReadonlyArray<string>;
 	connection_id: string | null;
 	p2p?: boolean;
+	p2p_seq?: number;
+	fluxer_voice?: boolean;
 }
 
 interface GatewayVoiceSignalParams {
@@ -156,6 +161,7 @@ interface GatewaySocketOptions {
 	isMobileLayout: () => boolean;
 	geo: () => {latitude: string | null; longitude: string | null};
 	showsRestoredView: () => boolean;
+	flushesOwnVoiceState: () => boolean;
 	logName?: string;
 }
 
@@ -175,6 +181,7 @@ interface GatewayResumeProbeOptions {
 export interface GatewayErrorData {
 	code: GatewayErrorCode;
 	message: string;
+	fluxer_voice?: true;
 }
 
 function parseGatewayPayload(json: string): GatewayPayload {
@@ -253,8 +260,10 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 	private heartbeatTimeoutId: number | null = null;
 	private heartbeatAckTimeoutId: number | null = null;
 	private awaitingHeartbeatAck = false;
+	private readonly liveConfirmations = new Set<(live: boolean) => void>();
 	private lastHeartbeatAckAt: number | null = null;
 	private lastHeartbeatSentAt: number | null = null;
+	private readonly writes = new FluxerVoiceGatewayWrites();
 	private lastGatewayMessageAt: number | null = null;
 	private helloTimeoutId: number | null = null;
 	private resumeTimeoutId: number | null = null;
@@ -285,15 +294,24 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 	}
 
 	private emitDeferred<K extends keyof GatewaySocketEvents>(event: K, ...args: GatewaySocketEventArgs<K>): void {
-		this.enqueueDeferredEmit(0, null, () => {
+		this.enqueueDeferredEmit(0, null, 'immediate', () => {
 			(this.emit as (event: K, ...args: GatewaySocketEventArgs<K>) => boolean)(event, ...args);
 		});
 	}
 	private emitDispatchDeferred(delivery: GatewayDispatchDelivery): void {
-		this.enqueueDeferredEmit(delivery.retainedByteSize, delivery.type, () => this.emit('dispatch', delivery));
+		const ownSessionId = this.options.flushesOwnVoiceState() ? this.activeSessionId : null;
+		const flushMode = selectGatewayDispatchFlushMode(delivery.type, delivery.data, ownSessionId);
+		this.enqueueDeferredEmit(delivery.retainedByteSize, delivery.type, flushMode, () =>
+			this.emit('dispatch', delivery),
+		);
 	}
 
-	private enqueueDeferredEmit(byteSize: number, dispatchType: string | null, run: () => void): void {
+	private enqueueDeferredEmit(
+		byteSize: number,
+		dispatchType: string | null,
+		flushMode: GatewayDispatchFlushMode,
+		run: () => void,
+	): void {
 		if (
 			this.deferredEmitQueue.length >= MAX_DEFERRED_GATEWAY_EMITS ||
 			this.deferredEmitBytes + byteSize > MAX_DEFERRED_GATEWAY_EMIT_BYTES
@@ -310,14 +328,14 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		}
 		this.deferredEmitQueue.push(run);
 		this.deferredEmitBytes += byteSize;
-		this.scheduleDeferredFlush(dispatchType);
+		this.scheduleDeferredFlush(dispatchType, flushMode);
 	}
 
-	private scheduleDeferredFlush(dispatchType: string | null): void {
+	private scheduleDeferredFlush(dispatchType: string | null, flushMode: GatewayDispatchFlushMode): void {
 		if (isCriticalGatewayDispatch(dispatchType)) {
 			this.criticalWorkScheduled = true;
 		}
-		if (selectGatewayDispatchFlushMode(dispatchType) === 'immediate') {
+		if (flushMode === 'immediate') {
 			this.clearDeferredFlushWork();
 			this.flushDeferredEmits();
 			return;
@@ -580,6 +598,15 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		this.kickHeartbeat();
 	}
 
+	voiceStateReached(write: number): FluxerVoiceGatewayReach {
+		return this.writes.reached(write);
+	}
+
+	probeHeartbeat(): void {
+		if (!this.isConnected() || this.awaitingHeartbeatAck) return;
+		this.kickHeartbeat();
+	}
+
 	private kickHeartbeat(): void {
 		if (!this.heartbeatIntervalMs) return;
 		if (this.heartbeatTimeoutId != null) {
@@ -661,7 +688,11 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 	}
 
 	updateVoiceStateExplicit(params: GatewayVoiceStateUpdateParams): boolean {
-		return this.sendPayload(this.buildVoiceStatePayload(params));
+		return this.writeVoiceState(params) !== null;
+	}
+
+	writeVoiceState(params: GatewayVoiceStateUpdateParams): number | null {
+		return this.sendPayload(this.buildVoiceStatePayload(params)) ? this.writes.voiceOp() : null;
 	}
 
 	sendVoiceSignal(params: GatewayVoiceSignalParams): VoiceSignalSendResult {
@@ -743,6 +774,36 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		});
 	}
 
+	createStream(params: {
+		type: 'guild' | 'call';
+		guild_id: string | null;
+		channel_id: string;
+		preferred_region?: string | null;
+	}): boolean {
+		if (!this.isConnected()) return false;
+		return this.sendPayload({op: GatewayOpcodes.STREAM_CREATE, d: params});
+	}
+
+	deleteStream(streamKey: string): boolean {
+		if (!this.isConnected()) return false;
+		return this.sendPayload({op: GatewayOpcodes.STREAM_DELETE, d: {stream_key: streamKey}});
+	}
+
+	watchStream(streamKey: string): boolean {
+		if (!this.isConnected()) return false;
+		return this.sendPayload({op: GatewayOpcodes.STREAM_WATCH, d: {stream_key: streamKey}});
+	}
+
+	pingStream(streamKey: string): boolean {
+		if (!this.isConnected()) return false;
+		return this.sendPayload({op: GatewayOpcodes.STREAM_PING, d: {stream_key: streamKey}});
+	}
+
+	setStreamPaused(streamKey: string, paused: boolean): boolean {
+		if (!this.isConnected()) return false;
+		return this.sendPayload({op: GatewayOpcodes.STREAM_SET_PAUSED, d: {stream_key: streamKey, paused}});
+	}
+
 	requestForumUnreads(params: {
 		guild_id: string;
 		channel_id: string;
@@ -753,6 +814,13 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 			op: GatewayOpcodes.REQUEST_FORUM_UNREADS,
 			d: params,
 		});
+	}
+
+	requestSoundboardSounds(guildIds: ReadonlyArray<string>): boolean {
+		if (!this.isConnected()) return false;
+		const uniqueGuildIds = [...new Set(guildIds.filter((id) => id.length > 0))];
+		if (uniqueGuildIds.length === 0) return false;
+		return this.sendPayload({op: GatewayOpcodes.REQUEST_SOUNDBOARD_SOUNDS, d: {guild_ids: uniqueGuildIds}});
 	}
 
 	setToken(token: string): void {
@@ -812,6 +880,30 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 
 	isConnected(): boolean {
 		return this.connectionState === GatewayState.Connected && this.socket?.readyState === GatewayWireReadyState.OPEN;
+	}
+
+	confirmLive(timeoutMs: number): Promise<boolean> {
+		if (!this.isConnected() || !this.heartbeatIntervalMs) {
+			return Promise.resolve(false);
+		}
+		return new Promise((resolve) => {
+			const settle = (live: boolean): void => {
+				clearTimeout(timeoutId);
+				this.liveConfirmations.delete(settle);
+				resolve(live);
+			};
+			const timeoutId = window.setTimeout(() => settle(false), timeoutMs);
+			this.liveConfirmations.add(settle);
+			if (!this.awaitingHeartbeatAck) {
+				this.kickHeartbeat();
+			}
+		});
+	}
+
+	private settleLiveConfirmations(live: boolean): void {
+		for (const settle of [...this.liveConfirmations]) {
+			settle(live);
+		}
 	}
 
 	private openSocket(): void {
@@ -1272,6 +1364,7 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		}
 		this.awaitingHeartbeatAck = true;
 		this.lastHeartbeatSentAt = Date.now();
+		this.writes.heartbeat(this.lastHeartbeatSentAt);
 		this.emitDeferred('heartbeat', this.lastSequenceNumber);
 		if (serverRequested && this.heartbeatAckTimeoutId != null) {
 			clearTimeout(this.heartbeatAckTimeoutId);
@@ -1294,11 +1387,13 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 	private handleHeartbeatAck(): void {
 		this.awaitingHeartbeatAck = false;
 		this.lastHeartbeatAckAt = Date.now();
+		this.writes.acked(this.lastHeartbeatAckAt);
 		if (this.heartbeatAckTimeoutId != null) {
 			clearTimeout(this.heartbeatAckTimeoutId);
 			this.heartbeatAckTimeoutId = null;
 		}
 		this.log.debug('Heartbeat acknowledgment received');
+		this.settleLiveConfirmations(true);
 		this.emitDeferred('heartbeatAck');
 	}
 
@@ -1318,13 +1413,16 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 			this.heartbeatAckTimeoutId = null;
 		}
 		this.awaitingHeartbeatAck = false;
+		this.writes.reset();
 		this.heartbeatIntervalMs = null;
+		this.settleLiveConfirmations(false);
 		this.log.debug('Heartbeat stopped');
 	}
 
 	private resetHeartbeatHistory(): void {
 		this.lastHeartbeatAckAt = null;
 		this.lastHeartbeatSentAt = null;
+		this.writes.reset();
 	}
 
 	private handleConnectionFailure(): void {
@@ -1541,6 +1639,7 @@ export class GatewaySocket extends EventEmitter<GatewaySocketEvents> {
 		if (this.connectionState === nextState) return;
 		const previous = this.connectionState;
 		this.connectionState = nextState;
+		recordCrashBreadcrumb('gateway', nextState.toLowerCase());
 		this.log.debug(`Gateway state ${previous} -> ${nextState}`);
 		this.emitDeferred('stateChange', nextState, previous);
 	}

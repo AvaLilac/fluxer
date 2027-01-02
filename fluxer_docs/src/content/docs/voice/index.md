@@ -13,6 +13,7 @@ Fluxer runs voice over LiveKit. The Gateway places a session in a voice channel 
 | Private call | The voice channel of a direct message or group DM | [Calls](/http-api/calls/) |
 | Stream | A screen share published on an existing connection | [Streams](/http-api/streams/) |
 | Entrance sound | A clip played for everyone in a voice channel when you join | [Entrance sounds](/http-api/entrance-sounds/) |
+| Soundboard sound | A short clip anyone connected can play for everyone in a voice channel, while the instance has the soundboard on | [Soundboard](/http-api/soundboard/) |
 | Voice activity sharing | Whether friends see which voice channel you are in | [User settings](/http-api/users/settings/#modify-voice-activity-sharing) |
 
 ## Media transport
@@ -74,16 +75,29 @@ The default `bitrate` is 64000 and the maximum is 96000. The `AUDIO_BITRATE_128_
 
 | Condition | Code |
 | --- | --- |
-| The channel has `user_limit` members (0 is no limit, and 25 is the limit while anyone has a camera on) | `VOICE_CHANNEL_FULL` |
+| The channel has `user_limit` members (0 is no limit, and on LiveKit 25 is the limit while anyone has a camera on). A member a moderator moves in isn't held to `user_limit`. In a room on the [Fluxer voice server](#fluxer-voice), a member with `MOVE_MEMBERS` in the channel isn't held to it either | `VOICE_CHANNEL_FULL` |
 | The member has `voice_connection_limit` connections in the channel (5 by default, 100 at most, 5 in a private call) | `VOICE_CONNECTION_LIMIT_REACHED` |
-| 25 members already have a camera on | `VOICE_CAMERA_USER_LIMIT` |
+| 25 members already have a camera on in a LiveKit room. On the [Fluxer voice server](#fluxer-voice) anyone may turn on a camera, and video quality drops as more cameras come on | `VOICE_CAMERA_USER_LIMIT` |
 | The member has an active timeout | `VOICE_MEMBER_TIMED_OUT` |
 | An unclaimed account joins a one-on-one call or a voice channel in a guild it doesn't own | `VOICE_UNCLAIMED_ACCOUNT` |
 | Voice encryption is on, everyone in the channel is `e2ee_capable`, and the session (not a bot) didn't identify with it | `VOICE_E2EE_REQUIRED` |
 | The instance's `interaction_tier` is `enforced` and the account isn't [verified](/http-api/users/#account-tiers) | `VOICE_ACCOUNT_VERIFICATION_REQUIRED` |
+| An account under 18 joins a voice or stage channel that is 18+, or any voice or stage channel of an 18+ guild | `VOICE_AGE_RESTRICTED` |
 | Fluxer couldn't issue a voice token | `VOICE_TOKEN_FAILED` |
+| The channel or call is on or starting on the [Fluxer voice server](#fluxer-voice) and the session didn't send `fluxer_voice: true` | `VOICE_E2EE_REQUIRED` |
+| The channel or call runs on the Fluxer voice server and its room has 1,024 connections | `VOICE_CHANNEL_FULL` |
 
 A refused join sends no Voice Server Update. The session that asked gets a [Gateway Error](/gateway/opcodes-and-close-codes/#gateway-error) with the code, and the connection stays open.
+
+### <span id="fluxer-voice"></span>Fluxer voice server
+
+The Fluxer voice server is a second voice backend, and it is in testing. While the instance setting `fluxer_voice.enabled` is true, a room uses it when its guild has the `FLUXER_VOICE` [guild feature](/http-api/guilds/#guild-features) or when Fluxer's enrolment picks the call. A room keeps its backend until everyone has left. Channels with `rtc_p2p` stay off the Fluxer voice server, except as a direct mesh while the instance setting `fluxer_voice.direct_mesh` is true, see [peer-to-peer channels](/admin-api/fluxer-voice/#peer-to-peer-channels). A call that asks to start [peer-to-peer](/gateway/events/#peer-to-peer-voice) stays off it too, unless the instance setting `fluxer_voice.scope_p2p` is true and the enrolment picks the call, which then runs end-to-end encrypted on the Fluxer voice server.
+
+A client joins a room on the Fluxer voice server by sending `fluxer_voice: true` in [Voice State Update](/gateway/commands/#voice-state-update), and gets a [Voice Server Update](/gateway/events/#voice-server-update) with `fluxer_voice: true`. Any other session is refused with `VOICE_E2EE_REQUIRED`. When no Fluxer voice server can take the join, it is refused with `VOICE_ENGINE_UNAVAILABLE`, and the call doesn't move to LiveKit. [Fluxer voice](/gateway/events/#fluxer-voice) has the join rules. Media on the Fluxer voice server needs UDP.
+
+Rooms on the Fluxer voice server accept up to 1,024 connections, and the next connection is refused with `VOICE_CHANNEL_FULL`. `user_limit` and `voice_connection_limit` still apply. The limit of 25 members while anyone has a camera on and the limit of 25 cameras apply only to LiveKit rooms. On the Fluxer voice server any member with STREAM may turn on a camera however many people are in the room, and each viewer gets lower video quality or fewer live videos when its connection or device can't keep up.
+
+When a call's region has no Fluxer voice server, the call runs in the Fluxer voice server region nearest to it, and Voice Server Update returns the region used in `region_id`.
 
 ### Regions
 
@@ -91,7 +105,7 @@ A refused join sends no Voice Server Update. The session that asked gets a [Gate
 
 ## Stage channels
 
-A stage channel is a voice channel for events, where a few speakers talk to an audience that listens. It has text chat like a voice channel. A guild can create stage channels when stage channels are on for the instance and the guild has the `STAGE_CHANNELS` [feature](/http-api/guilds/#guild-features), or the instance has them on for every guild. A guild with `STAGE_CHANNELS_DISABLED` never has them. The routes and commands for stage channels return `STAGE_CHANNELS_UNAVAILABLE` otherwise.
+A stage channel is a voice channel for events, where a few speakers talk to an audience that listens. It has text chat like a voice channel. Every guild can create stage channels unless instance staff gave it the `STAGE_CHANNELS_DISABLED` [feature](/http-api/guilds/#guild-features). In such a guild the routes and commands for stage channels return `STAGE_CHANNELS_UNAVAILABLE`.
 
 A stage is live while its channel has a [stage instance](/http-api/stage-instances/), which has a topic and a start message. [Stage moderators](/http-api/stage-instances/#stage-moderators) start, change and end it. A stage with no speakers and no stage moderator for 5 minutes, or with no stage moderator for about a minute after the last one leaves, [ends on its own](/http-api/stage-instances/#automatic-end).
 
@@ -99,7 +113,7 @@ A stage is live while its channel has a [stage instance](/http-api/stage-instanc
 
 Stage channels (type 13) are in channel lists and channel events for every session and every HTTP request, also for clients that don't support stages. A client without stage support should hide type 13 channels, as Fluxer's apps did before stages.
 
-A user session declares stage support with the `STAGE_CHANNELS` [session flag](/gateway/commands/#session-flags) in Identify, and bots always have it. [Ready](/gateway/events/#ready) has `stage_channels: true` when stage channels are on for the instance, and `stage_channels_everyone: true` when they are on for every guild. A session without the flag gets no stage events, no voice states from stage channels, no `stage_instances` and no messages of the stage types 27 to 31. Its [Voice State Update](/gateway/commands/#voice-state-update) to a stage channel is refused with `STAGE_CLIENT_UNSUPPORTED`, and [moving](/http-api/guild-members/#modify-guild-member) a member into a stage returns 400 `STAGE_CLIENT_UNSUPPORTED` when one of the connections moved belongs to such a session.
+A user session declares stage support with the `STAGE_CHANNELS` [session flag](/gateway/commands/#session-flags) in Identify, and bots always have it. [Ready](/gateway/events/#ready) always has `stage_channels: true` and `stage_channels_everyone: true`. A session without the flag gets no stage events, no voice states from stage channels, no `stage_instances` and no messages of the stage types 27 to 31. Its [Voice State Update](/gateway/commands/#voice-state-update) to a stage channel is refused with `STAGE_CLIENT_UNSUPPORTED`, and [moving](/http-api/guild-members/#modify-guild-member) a member into a stage returns 400 `STAGE_CLIENT_UNSUPPORTED` when one of the connections moved belongs to such a session.
 
 An HTTP request declares `stage_channels` in the `X-Fluxer-Features` header to change the `REQUEST_TO_SPEAK` and `MODERATE_STAGE` permissions. Without it, role and permission overwrite updates keep the stored bits.
 
@@ -148,9 +162,11 @@ An audience member's voice state goes only to their own sessions. A raised hand,
 | The stage has `user_limit` participants, or the instance limit when `user_limit` is 0 | `STAGE_FULL` |
 | The guild's stages together have the instance's audience limit | `STAGE_FULL` |
 | The session didn't set the `STAGE_CHANNELS` flag | `STAGE_CLIENT_UNSUPPORTED` |
-| Stage channels are off on the instance or for the guild | `STAGE_CHANNELS_UNAVAILABLE` |
+| The guild has `STAGE_CHANNELS_DISABLED` | `STAGE_CHANNELS_UNAVAILABLE` |
 | The member has an active timeout | `VOICE_MEMBER_TIMED_OUT` |
 | A speaker joins the stage again from another session while still connected | `VOICE_CONNECTION_LIMIT_REACHED` |
+
+A stage on the [Fluxer voice server](#fluxer-voice) has no instance limit and no guild audience limit. Only `user_limit` applies there, where 0 is no limit, and a member with `MOVE_MEMBERS` in the channel, a stage moderator, or one a moderator moves in, isn't held to it.
 
 A user has one connection in a stage. An audience member's second join replaces the first. A speaker's second join is refused, so leave the stage on the first session before joining from another. When many people join at once, the Gateway can wait up to 3 seconds before it sends the grant for a join. A join that would wait longer gets a place in line and [Voice Join Queued](/gateway/events/#voice-join-queued), and the client sends the join again after `retry_after_ms`, with a little random delay added. People in line get in first come, first served, and a long line waits longer, not fails.
 
@@ -179,6 +195,10 @@ A viewer's Voice State Update lists the streams it watches in `viewer_stream_key
 ## Entrance sounds
 
 An account uploads [entrance sounds](/http-api/entrance-sounds/#clip-limits) and assigns one to each [scope](/http-api/entrance-sounds/#entrance-sound-scopes), and the client picks which one to play. [Play entrance sound](/http-api/entrance-sounds/#play-entrance-sound) needs a voice state in the channel and sends [ENTRANCE_SOUND_PLAY](/gateway/events/#entrance-sound-play) to every other account in it. Each of those accounts gets it on every session, and a client checks `channel_id` before playing it.
+
+## Soundboard
+
+The soundboard is off unless the instance sets `soundboard_enabled` in its Fluxer voice configuration. While it is on, [Send soundboard sound](/http-api/soundboard/#send-soundboard-sound) and [Send custom call sound](/http-api/soundboard/#send-custom-call-sound) need a voice state in the channel and send [VOICE_CHANNEL_EFFECT_SEND](/gateway/events/#voice-channel-effect-send) to everyone in it, the sender included. Each client checks `channel_id`, fetches the clip from the Media Proxy at `/soundboard-sounds/{sound_id}` and plays it locally, so nothing goes through the voice engine. An entrance sound is the `join_sound` of your [guild settings](/http-api/users/settings/#user-guild-settings-object), which picks a default sound, a guild sound or one of your [legacy sounds](/http-api/soundboard/#legacy-sounds).
 
 ## Voice activity sharing
 

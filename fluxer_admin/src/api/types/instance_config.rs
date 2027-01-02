@@ -45,6 +45,8 @@ pub struct InstanceConfigResponse {
     pub domain_migration: DomainMigrationConfigResponse,
     #[serde(default)]
     pub voice_p2p: VoiceP2pConfigResponse,
+    #[serde(default)]
+    pub fluxer_voice: FluxerVoiceConfigResponse,
     pub captcha: CaptchaConfigResponse,
     #[serde(default)]
     pub experiment_delivery: ExperimentDeliveryConfigResponse,
@@ -57,11 +59,9 @@ pub struct InstanceConfigResponse {
     #[serde(default)]
     pub self_assignable_roles: SelfAssignableRolesConfigResponse,
     #[serde(default)]
-    pub polls: PollsConfigResponse,
-    #[serde(default)]
-    pub favorites: FavoritesConfigResponse,
-    #[serde(default)]
     pub stage_channels: StageChannelsConfigResponse,
+    #[serde(default)]
+    pub public_stats: PublicStatsConfigResponse,
     #[serde(default)]
     pub notice: Option<InstanceNoticeResponse>,
     #[serde(default)]
@@ -131,7 +131,7 @@ impl TagStyle {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct AccountIdentityConfigResponse {
     #[serde(default)]
     pub mode: AccountIdentityMode,
@@ -141,6 +141,28 @@ pub struct AccountIdentityConfigResponse {
     pub tag_style: TagStyle,
     #[serde(default)]
     pub lock_reason: Option<AccountIdentityLockReason>,
+    #[serde(default)]
+    pub tag_style_migration: Option<TagStyleMigrationResponse>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct TagStyleMigrationResponse {
+    pub job_id: Option<String>,
+    pub to: TagStyle,
+    pub started_at: String,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct TagStyleChangeRequest {
+    pub tag_style: TagStyle,
+    pub dry_run: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview_job_id: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct TagStyleChangeResponse {
+    pub job_id: String,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -592,6 +614,18 @@ pub struct SsoConfigResponse {
     pub groups_claim: Option<String>,
     #[serde(default)]
     pub group_role_mappings: Vec<SsoGroupRoleMapping>,
+    #[serde(default = "default_sso_session_lifetime_mode")]
+    pub session_lifetime_mode: String,
+    #[serde(default = "default_sso_session_lifetime_days")]
+    pub session_lifetime_days: u32,
+}
+
+fn default_sso_session_lifetime_mode() -> String {
+    "inactivity".to_string()
+}
+
+const fn default_sso_session_lifetime_days() -> u32 {
+    30
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -648,6 +682,18 @@ pub const EXPERIMENT_MAX_ROLLOUT_COUNTRY_CODES: usize = 250;
 pub const DOMAIN_MIGRATION_DEFAULT_SALT: &str = "domain-migration-v1";
 pub const VOICE_P2P_DEFAULT_SALT: &str = "voice-p2p-v1";
 pub const VOICE_P2P_MAX_PARTICIPANTS_RANGE: std::ops::RangeInclusive<u32> = 2..=4;
+pub const FLUXER_VOICE_DEFAULT_USER_SALT: &str = "fluxer-voice-user-v1";
+pub const FLUXER_VOICE_DEFAULT_NATIVE_SALT: &str = "fluxer-voice-native-v1";
+pub const FLUXER_VOICE_ROOM_LIMIT_RANGE: std::ops::RangeInclusive<u32> = 2..=16_384;
+pub const FLUXER_VOICE_DIRECT_PROBE_MS_RANGE: std::ops::RangeInclusive<u32> = 3_000..=20_000;
+pub const FLUXER_VOICE_DIRECT_PROBE_MS_DEFAULT: u32 = 8_000;
+pub const FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_RANGE: std::ops::RangeInclusive<u32> = 1..=5;
+pub const FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_DEFAULT: u32 = 3;
+pub const FLUXER_VOICE_NATIVE_PLATFORMS: &[(&str, &str)] = &[
+    ("windows", "Windows"),
+    ("macos", "macOS"),
+    ("linux", "Linux"),
+];
 pub const CAPTCHA_COST_RANGE: std::ops::RangeInclusive<u32> = 1_000..=20_000;
 pub const CAPTCHA_MAX_COUNTER_RANGE: std::ops::RangeInclusive<u32> = 100..=20_000;
 
@@ -778,6 +824,142 @@ pub struct VoiceP2pConfigUpdateRequest {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
+pub struct FluxerVoiceDesktopNativeConfigResponse {
+    pub enabled: bool,
+    pub platforms: Vec<String>,
+    pub forced_user_ids: Vec<String>,
+    pub user_basis_points: u32,
+    pub user_salt: String,
+}
+
+impl Default for FluxerVoiceDesktopNativeConfigResponse {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            platforms: Vec::new(),
+            forced_user_ids: Vec::new(),
+            user_basis_points: 0,
+            user_salt: FLUXER_VOICE_DEFAULT_NATIVE_SALT.to_owned(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
+pub struct FluxerVoiceConfigResponse {
+    pub enabled: bool,
+    pub config_version: u64,
+    pub scope_guild_voice: bool,
+    pub scope_guild_voice_by_user: bool,
+    pub scope_dm: bool,
+    pub scope_group_dm: bool,
+    pub scope_p2p: bool,
+    pub direct_enabled: bool,
+    pub direct_mesh: bool,
+    pub direct_relay_only: bool,
+    pub direct_probe_ms: u32,
+    pub direct_attempts_max: u32,
+    pub forced_guild_ids: Vec<String>,
+    pub excluded_guild_ids: Vec<String>,
+    pub forced_user_ids: Vec<String>,
+    pub forced_user_basis_points: u32,
+    pub user_salt: String,
+    pub excluded_user_ids: Vec<String>,
+    pub room_users_max: Option<u32>,
+    pub room_connections_max: Option<u32>,
+    pub soundboard_enabled: bool,
+    pub desktop_native: FluxerVoiceDesktopNativeConfigResponse,
+}
+
+impl Default for FluxerVoiceConfigResponse {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            config_version: 0,
+            scope_guild_voice: false,
+            scope_guild_voice_by_user: false,
+            scope_dm: false,
+            scope_group_dm: false,
+            scope_p2p: false,
+            direct_enabled: false,
+            direct_mesh: false,
+            direct_relay_only: false,
+            direct_probe_ms: FLUXER_VOICE_DIRECT_PROBE_MS_DEFAULT,
+            direct_attempts_max: FLUXER_VOICE_DIRECT_ATTEMPTS_MAX_DEFAULT,
+            forced_guild_ids: Vec::new(),
+            excluded_guild_ids: Vec::new(),
+            forced_user_ids: Vec::new(),
+            forced_user_basis_points: 0,
+            user_salt: FLUXER_VOICE_DEFAULT_USER_SALT.to_owned(),
+            excluded_user_ids: Vec::new(),
+            room_users_max: None,
+            room_connections_max: None,
+            soundboard_enabled: false,
+            desktop_native: FluxerVoiceDesktopNativeConfigResponse::default(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct FluxerVoiceDesktopNativeUpdateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub platforms: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forced_user_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_basis_points: Option<u32>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct FluxerVoiceConfigUpdateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_guild_voice: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_guild_voice_by_user: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_dm: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_group_dm: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scope_p2p: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_mesh: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_relay_only: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_probe_ms: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub direct_attempts_max: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forced_guild_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_guild_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forced_user_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forced_user_basis_points: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_salt: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excluded_user_ids: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub room_users_max: Option<Option<u32>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub room_connections_max: Option<Option<u32>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub soundboard_enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub desktop_native: Option<FluxerVoiceDesktopNativeUpdateRequest>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct CaptchaConfigResponse {
     pub provider: CaptchaProvider,
     pub cost: u32,
@@ -824,6 +1006,8 @@ pub struct InstanceRegistrationResponse {
     #[serde(default = "default_registration_urls_enabled")]
     pub admin_registration_urls_enabled: bool,
     #[serde(default)]
+    pub pending_approval_message: Option<String>,
+    #[serde(default)]
     pub allowed_email_domains: Vec<String>,
     #[serde(default)]
     pub urls: Vec<RegistrationUrlResponse>,
@@ -834,6 +1018,7 @@ impl Default for InstanceRegistrationResponse {
         Self {
             mode: RegistrationMode::Open,
             admin_registration_urls_enabled: true,
+            pending_approval_message: None,
             allowed_email_domains: Vec::new(),
             urls: Vec::new(),
         }
@@ -1054,6 +1239,8 @@ pub struct InstanceConfigUpdateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice_p2p: Option<VoiceP2pConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub fluxer_voice: Option<FluxerVoiceConfigUpdateRequest>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub captcha: Option<CaptchaConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub experiment_delivery: Option<ExperimentDeliveryConfigUpdateRequest>,
@@ -1068,11 +1255,9 @@ pub struct InstanceConfigUpdateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub self_assignable_roles: Option<SelfAssignableRolesConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub polls: Option<PollsConfigUpdateRequest>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub favorites: Option<FavoritesConfigUpdateRequest>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub stage_channels: Option<StageChannelsConfigUpdateRequest>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub public_stats: Option<PublicStatsConfigUpdateRequest>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notice: Option<InstanceNoticeUpdateRequest>,
 }
@@ -1322,6 +1507,8 @@ pub struct InstanceRegistrationConfigUpdateRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub admin_registration_urls_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_approval_message: Option<Option<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub allowed_email_domains: Option<Vec<String>>,
 }
 
@@ -1363,6 +1550,10 @@ pub struct SsoConfigUpdateRequest {
     pub groups_claim: Option<Option<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub group_role_mappings: Option<Vec<SsoGroupRoleMapping>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_lifetime_mode: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session_lifetime_days: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub migrate_identities: Option<bool>,
 }
@@ -1465,6 +1656,47 @@ pub struct GuildVisitsConfigUpdateRequest {
     pub excluded_user_ids: Option<Vec<String>>,
 }
 
+pub const PUBLIC_STATS_GRANULARITIES: [(&str, &str); 4] = [
+    ("minute", "Minute"),
+    ("hour", "Hour"),
+    ("day", "Day"),
+    ("month", "Month"),
+];
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(default)]
+pub struct PublicStatsConfigResponse {
+    pub enabled: bool,
+    pub user_history: bool,
+    pub signups: bool,
+    pub granularities: Vec<String>,
+    pub available: bool,
+}
+
+impl Default for PublicStatsConfigResponse {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            user_history: true,
+            signups: false,
+            granularities: vec!["day".to_owned(), "month".to_owned()],
+            available: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct PublicStatsConfigUpdateRequest {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enabled: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_history: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub signups: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub granularities: Option<Vec<String>>,
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default)]
 pub struct SelfAssignableRolesConfigResponse {
@@ -1493,96 +1725,6 @@ impl Default for SelfAssignableRolesConfigResponse {
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct SelfAssignableRolesConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_basis_points: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_salt: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_user_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_guild_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub excluded_user_ids: Option<Vec<String>>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(default)]
-pub struct PollsConfigResponse {
-    pub enabled: bool,
-    pub user_basis_points: u32,
-    pub user_salt: String,
-    pub included_user_ids: Vec<String>,
-    pub included_guild_ids: Vec<String>,
-    pub excluded_user_ids: Vec<String>,
-}
-
-pub const POLLS_DEFAULT_SALT: &str = "polls-v1";
-
-impl Default for PollsConfigResponse {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            user_basis_points: 0,
-            user_salt: POLLS_DEFAULT_SALT.to_owned(),
-            included_user_ids: Vec::new(),
-            included_guild_ids: Vec::new(),
-            excluded_user_ids: Vec::new(),
-        }
-    }
-}
-
-#[derive(Clone, Debug, Default, Serialize)]
-pub struct PollsConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_basis_points: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_salt: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_user_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub included_guild_ids: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub excluded_user_ids: Option<Vec<String>>,
-}
-
-#[derive(Clone, Debug, Deserialize, Serialize)]
-#[serde(default)]
-pub struct FavoritesConfigResponse {
-    pub phase: String,
-    pub enabled: bool,
-    pub user_basis_points: u32,
-    pub user_salt: String,
-    pub included_user_ids: Vec<String>,
-    pub included_guild_ids: Vec<String>,
-    pub excluded_user_ids: Vec<String>,
-}
-
-pub const FAVORITES_DEFAULT_SALT: &str = "favorites-client-v1";
-
-pub const FAVORITES_PHASES: [&str; 4] = ["legacy", "shadow", "primary", "final"];
-
-impl Default for FavoritesConfigResponse {
-    fn default() -> Self {
-        Self {
-            phase: FAVORITES_PHASES[0].to_owned(),
-            enabled: false,
-            user_basis_points: 0,
-            user_salt: FAVORITES_DEFAULT_SALT.to_owned(),
-            included_user_ids: Vec::new(),
-            included_guild_ids: Vec::new(),
-            excluded_user_ids: Vec::new(),
-        }
-    }
-}
-
-#[derive(Clone, Debug, Default, Serialize)]
-pub struct FavoritesConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub phase: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1772,27 +1914,22 @@ pub const STAGE_CHANNELS_LIMITS: &[StageChannelsLimit] = &[
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct StageChannelsConfigResponse {
-    pub enabled: bool,
-    pub everyone: bool,
-    pub shards_enabled: bool,
     #[serde(flatten)]
-    pub limits: std::collections::BTreeMap<String, u32>,
+    pub limits: std::collections::BTreeMap<String, serde_json::Value>,
 }
 
 impl StageChannelsConfigResponse {
     pub fn limit(&self, limit: &StageChannelsLimit) -> u32 {
-        self.limits.get(limit.key).copied().unwrap_or(limit.default)
+        self.limits
+            .get(limit.key)
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|value| u32::try_from(value).ok())
+            .unwrap_or(limit.default)
     }
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct StageChannelsConfigUpdateRequest {
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub enabled: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub everyone: Option<bool>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub shards_enabled: Option<bool>,
     #[serde(flatten)]
     pub limits: std::collections::BTreeMap<&'static str, u32>,
 }

@@ -166,7 +166,7 @@ export class StageRoomAssigner {
 		requests: ReadonlyArray<StageAssignRequest>;
 	}): Promise<{results: Array<StageAssignResult>; relaySyncNeeded: boolean}> {
 		const config = getCachedStageChannelsConfig();
-		const shardsAllowed = config.shards_enabled && (await this.relayClient.isHealthy());
+		const shardsAllowed = await this.relayClient.isHealthy();
 		const outcome = await this.withLock(params.channelId, async () => {
 			const shardsKey = stageShardsKey(params.channelId);
 			const connsKey = stageConnectionsKey(params.channelId);
@@ -541,7 +541,7 @@ export class StageRoomAssigner {
 
 	private pickRegion(context: VoiceAccessContext, request: StageAssignRequest, selectionKey: string): string | null {
 		const accessibleRegions = this.voiceAvailabilityService
-			.getAvailableRegions(context)
+			.getLiveKitRegions(context)
 			.filter((region) => region.isAccessible);
 		const preferred =
 			request.region && accessibleRegions.some((region) => region.id === request.region) ? request.region : null;
@@ -571,7 +571,7 @@ export class StageRoomAssigner {
 			return {regionId, serverId: spread.serverId, endpoint: spread.endpoint};
 		}
 		const accessibleRegions = this.voiceAvailabilityService
-			.getAvailableRegions(context)
+			.getLiveKitRegions(context)
 			.filter((region) => region.isAccessible);
 		const selection = this.voiceAvailabilityService.selectServerOrFallback(regionId, context, accessibleRegions);
 		if (!selection) return null;

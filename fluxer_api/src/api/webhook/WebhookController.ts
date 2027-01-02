@@ -62,7 +62,19 @@ import {
 	WebhookTokenResponse,
 } from '@fluxer/schema/src/domains/webhook/WebhookSchemas';
 import type {Context} from 'hono';
+import {createMiddleware} from 'hono/factory';
 import type {z} from 'zod';
+
+const WebhookTokenRequired = createMiddleware<HonoEnv, string, {out: {param: WebhookIdTokenParam}}>(
+	async (ctx, next) => {
+		const {webhook_id: webhookId, token} = ctx.req.valid('param');
+		await ctx.get('webhookService').getWebhookByToken({
+			webhookId: createWebhookID(webhookId),
+			token: createWebhookToken(token),
+		});
+		await next();
+	},
+);
 
 const GITHUB_WEBHOOK_MAX_BODY_BYTES = 25 * 1024 * 1024;
 const FORUM_POST_FIELDS = {thread_name: true, applied_tags: true} as const;
@@ -337,6 +349,7 @@ export function WebhookController(app: HonoApp) {
 			tags: ['Webhooks'],
 		}),
 		Validator('param', WebhookIdTokenParam),
+		WebhookTokenRequired,
 		Validator('json', WebhookTokenUpdateRequest),
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
@@ -387,6 +400,7 @@ export function WebhookController(app: HonoApp) {
 		}),
 		Validator('param', WebhookIdTokenParam),
 		Validator('query', WebhookExecuteQueryRequest),
+		WebhookTokenRequired,
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
 			const {wait} = ctx.req.valid('query');
@@ -447,6 +461,7 @@ export function WebhookController(app: HonoApp) {
 		}),
 		Validator('param', WebhookIdTokenMessageIdParam),
 		Validator('query', WebhookMessageQueryRequest),
+		WebhookTokenRequired,
 		Validator('json', WebhookMessageEditRequest),
 		async (ctx) => {
 			const {webhook_id: webhookId, token, message_id: messageId} = ctx.req.valid('param');
@@ -503,6 +518,7 @@ export function WebhookController(app: HonoApp) {
 		}),
 		Validator('param', WebhookIdTokenParam),
 		Validator('query', WebhookMessageQueryRequest),
+		WebhookTokenRequired,
 		Validator('json', GitHubWebhook),
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
@@ -532,6 +548,7 @@ export function WebhookController(app: HonoApp) {
 		}),
 		Validator('param', WebhookIdTokenParam),
 		Validator('query', WebhookMessageQueryRequest),
+		WebhookTokenRequired,
 		Validator('json', SlackWebhookRequest),
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
@@ -559,6 +576,7 @@ export function WebhookController(app: HonoApp) {
 			tags: ['Webhooks'],
 		}),
 		Validator('param', WebhookIdTokenParam),
+		WebhookTokenRequired,
 		Validator('json', InstatusWebhook),
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
@@ -585,6 +603,7 @@ export function WebhookController(app: HonoApp) {
 		}),
 		Validator('param', WebhookIdTokenParam),
 		Validator('query', WebhookMessageQueryRequest),
+		WebhookTokenRequired,
 		Validator('json', LibredeskWebhook),
 		async (ctx) => {
 			const {webhook_id: webhookId, token} = ctx.req.valid('param');
@@ -605,12 +624,27 @@ export function WebhookController(app: HonoApp) {
 		});
 		return response;
 	});
+	app.post('/webhooks/fluxer-voice', async (ctx) => {
+		const response = await ctx.get('webhookRequestService').handleFluxerVoiceWebhook({
+			body: await ctx.req.text(),
+			authHeader: ctx.req.header('Authorization') ?? undefined,
+		});
+		return response;
+	});
 	app.post('/webhooks/sweego', async (ctx) => {
 		const response = await ctx.get('webhookRequestService').handleSweegoWebhook({
 			body: await ctx.req.text(),
 			webhookId: ctx.req.header('webhook-id') ?? undefined,
 			timestamp: ctx.req.header('webhook-timestamp') ?? undefined,
 			signature: ctx.req.header('webhook-signature') ?? undefined,
+		});
+		return response;
+	});
+	app.post('/webhooks/sendgrid', async (ctx) => {
+		const response = await ctx.get('webhookRequestService').handleSendGridWebhook({
+			body: await ctx.req.text(),
+			timestamp: ctx.req.header('x-twilio-email-event-webhook-timestamp') ?? undefined,
+			signature: ctx.req.header('x-twilio-email-event-webhook-signature') ?? undefined,
 		});
 		return response;
 	});

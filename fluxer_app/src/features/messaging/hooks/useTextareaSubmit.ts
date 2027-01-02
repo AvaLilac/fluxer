@@ -3,6 +3,7 @@
 import Accessibility from '@app/features/accessibility/state/Accessibility';
 import {accountOwnsActiveView} from '@app/features/auth/state/AccountViewOwnership';
 import * as ChannelStickerCommands from '@app/features/channel/commands/ChannelStickerCommands';
+import {getMessageEditBlockText, getMessagePermissions} from '@app/features/channel/components/MessageActionUtils';
 import ChannelSticker from '@app/features/channel/state/ChannelSticker';
 import Channels from '@app/features/channel/state/Channels';
 import * as CommandUtils from '@app/features/devtools/utils/CommandUtils';
@@ -42,7 +43,9 @@ import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import Presence from '@app/features/presence/state/Presence';
 import RollingTypingSender from '@app/features/typing/rolling/RollingTypingSender';
+import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import * as FormUtils from '@app/lib/forms';
+import {detectAuthTokenKind} from '@fluxer/constants/src/AuthTokenPatterns';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {GuildOperations} from '@fluxer/constants/src/GuildConstants';
 import {StatusTypes} from '@fluxer/constants/src/StatusConstants';
@@ -50,7 +53,7 @@ import type {MessageStickerItem} from '@fluxer/schema/src/domains/message/Messag
 import type {I18n} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import type React from 'react';
-import {useCallback} from 'react';
+import {useCallback, useRef} from 'react';
 
 const COULDN_T_RUN_THAT_COMMAND_DESCRIPTOR = msg({
 	message: "Couldn't run that command: {detail}",
@@ -85,8 +88,7 @@ interface UseTextareaSubmitOptions {
 		content: string,
 		hasAttachments: boolean,
 		stickersOrTts?: Array<MessageStickerItem> | boolean,
-		favoriteMemeIdOrStickers?: string | Array<MessageStickerItem>,
-		maybeFavoriteMemeId?: string,
+		ttsStickers?: Array<MessageStickerItem>,
 	) => boolean;
 	onMentionConfirmationNeeded?: (info: MentionConfirmationInfo) => void;
 	commandsEnabled?: boolean;
@@ -395,6 +397,7 @@ export const useTextareaSubmit = ({
 				resolvedMemberCount = highestImpact.memberCount;
 			}
 			onMentionConfirmationNeeded({
+				kind: 'mention',
 				mentionType: highestImpact.mentionType,
 				memberCount: resolvedMemberCount,
 				content,
@@ -406,6 +409,33 @@ export const useTextareaSubmit = ({
 			return true;
 		},
 		[channelId, guildId, onMentionConfirmationNeeded],
+	);
+	const acknowledgedTokenSourceRef = useRef<string | null>(null);
+	const checkTokenConfirmation = useCallback(
+		(content: string, sourceContent: string, tts?: boolean): boolean => {
+			if (!onMentionConfirmationNeeded) {
+				return false;
+			}
+			if (acknowledgedTokenSourceRef.current === sourceContent) {
+				return false;
+			}
+			if (Channels.getChannel(channelId)?.isPersonalNotes()) {
+				return false;
+			}
+			const tokenKind = detectAuthTokenKind(content);
+			if (tokenKind === null) {
+				return false;
+			}
+			onMentionConfirmationNeeded({kind: 'token', tokenKind, content, sourceContent, tts});
+			return true;
+		},
+		[channelId, onMentionConfirmationNeeded],
+	);
+	const checkSendConfirmation = useCallback(
+		async (content: string, sourceContent: string, tts?: boolean): Promise<boolean> =>
+			checkTokenConfirmation(content, sourceContent, tts) ||
+			(await checkMentionConfirmation(content, sourceContent, tts)),
+		[checkTokenConfirmation, checkMentionConfirmation],
 	);
 	const ttsCommandEnabled = Accessibility.enableTTSCommand;
 	const checkCustomEmojiAvailability = useCallback(
@@ -536,6 +566,9 @@ export const useTextareaSubmit = ({
 			if (checkCustomEmojiAvailability(resolvedContent)) {
 				return;
 			}
+			if (checkTokenConfirmation(resolvedContent, actualContent)) {
+				return;
+			}
 			MessageCommands.confirmPublishedMessageEdit(i18n, editingMessage, () => {
 				finishMobileEdit();
 				void MessageCommands.edit(
@@ -553,7 +586,10 @@ export const useTextareaSubmit = ({
 		}
 		if (replaceCommand) {
 			const lastMessage = Messages.getLastEditableMessage(channelId);
-			if (lastMessage) {
+			const permissions = lastMessage ? getMessagePermissions(lastMessage) : null;
+			if (permissions?.editBlock) {
+				ToastCommands.error(getMessageEditBlockText(i18n, permissions.channel, permissions.editBlock));
+			} else if (lastMessage && permissions?.canEditMessage) {
 				const newContent = ReplaceCommandUtils.executeReplaceCommand(lastMessage.content, replaceCommand);
 				if (newContent !== lastMessage.content) {
 					MessageCommands.confirmPublishedMessageEdit(i18n, lastMessage, () => {
@@ -603,7 +639,7 @@ export const useTextareaSubmit = ({
 					if (checkCustomEmojiAvailability(transformedContent)) {
 						return;
 					}
-					if (!(await checkMentionConfirmation(transformedContent, actualContent))) {
+					if (!(await checkSendConfirmation(transformedContent, actualContent))) {
 						sendWithPendingSticker(transformedContent, false);
 						return;
 					}
@@ -612,7 +648,7 @@ export const useTextareaSubmit = ({
 					if (checkCustomEmojiAvailability(ttsContent)) {
 						return;
 					}
-					if (!(await checkMentionConfirmation(ttsContent, actualContent, true))) {
+					if (!(await checkSendConfirmation(ttsContent, actualContent, true))) {
 						sendWithPendingSticker(ttsContent, false, true);
 						return;
 					}
@@ -647,7 +683,7 @@ export const useTextareaSubmit = ({
 		if (checkCustomEmojiAvailability(resolvedContent)) {
 			return;
 		}
-		if (!(await checkMentionConfirmation(resolvedContent, actualContent))) {
+		if (!(await checkSendConfirmation(resolvedContent, actualContent))) {
 			sendWithPendingSticker(resolvedContent, false);
 		}
 	}, [
@@ -667,10 +703,20 @@ export const useTextareaSubmit = ({
 		hasPendingSticker,
 		setValue,
 		checkCustomEmojiAvailability,
-		checkMentionConfirmation,
+		checkSendConfirmation,
+		checkTokenConfirmation,
 		resolveTypedEmojiContent,
 		ttsCommandEnabled,
 		commandsEnabled,
 	]);
-	return {onSubmit};
+	const submitAfterTokenWarning = useCallback(
+		(sourceContent: string) => {
+			acknowledgedTokenSourceRef.current = sourceContent;
+			void onSubmit().finally(() => {
+				acknowledgedTokenSourceRef.current = null;
+			});
+		},
+		[onSubmit],
+	);
+	return {onSubmit, submitAfterTokenWarning};
 };

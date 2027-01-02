@@ -19,9 +19,8 @@ You need a 64-bit Linux machine with 2 CPU cores, 2 GB of memory at least, 4 GB 
 
 ```sh
 mkdir fluxer && cd fluxer
-url=https://github.com/fluxerapp/fluxer/releases/latest/download
-curl -fLO "$url/compose.yaml"
-curl -fLO "$url/fluxer.env"
+curl -fLO https://github.com/fluxerapp/fluxer/releases/latest/download/compose.yaml
+curl -fLO https://github.com/fluxerapp/fluxer/releases/latest/download/fluxer.env
 ```
 
 Set `FLUXER_DOMAIN` in `fluxer.env`, then run `docker compose up -d` and `docker compose exec fluxer fluxerd setup-token`. On a machine with IPv6, leave out the `AAAA` record for now, or [put a reverse proxy in front](#ipv6).
@@ -61,9 +60,8 @@ The answer is the machine's address. If it isn't, wait a few minutes. Leave out 
 
    ```sh
    mkdir fluxer && cd fluxer
-   url=https://github.com/fluxerapp/fluxer/releases/latest/download
-   curl -fLO "$url/compose.yaml"
-   curl -fLO "$url/fluxer.env"
+   curl -fLO https://github.com/fluxerapp/fluxer/releases/latest/download/compose.yaml
+   curl -fLO https://github.com/fluxerapp/fluxer/releases/latest/download/fluxer.env
    ```
 
    `ls` in that folder now lists `compose.yaml` and `fluxer.env`.
@@ -212,7 +210,7 @@ Set up your proxy with one of the [proxy configs](/operator/reverse-proxy/).
 
 ## Voice and video
 
-Calls use TCP port 7881 and UDP port 7882 on the machine, also behind a proxy or tunnel. Open both in any firewall in front of the machine.
+Calls use TCP port 7881 and UDP port 7882 on the machine, also behind a proxy or tunnel. Open both in any firewall in front of the machine. A tunnel that forwards TCP and UDP ports, such as [Pangolin](/operator/reverse-proxy/#pangolin), can forward them, and calls then use the tunnel's address.
 
 When `FLUXER_DOMAIN` is an IP address, calls use that address. With a domain, Fluxer finds its public address over STUN. On a home network, or when STUN finds the wrong address, set it yourself. Use your public IPv4 address, the one a site such as `ifconfig.me` shows, not the `192.168` address of the machine on your own network.
 

@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {availableParallelism} from 'node:os';
+import {loadAdminServiceAccounts} from '@app/api/admin/AdminServiceAccounts';
 import type {AgePolicyConfig, APIConfig, BlueskyOAuthConfig, TrustedCallerConfig} from '@app/api/config/APIConfig';
 import {parseIpBanEntry} from '@app/api/utils/IpRangeUtils';
 import {trimTrailingSlash} from '@app/api/utils/UrlUtils';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
-import {parseUploadsTtlMs} from '@fluxer/config/src/ConfigLoader';
+import {
+	parseUploadsTtlMs,
+	resolveMediaProxyInternalKeys,
+	resolveMediaProxyUrlSigningKeys,
+} from '@fluxer/config/src/ConfigLoader';
 import type {MasterConfig} from '@fluxer/config/src/MasterConfig';
 import {EmailDeliveryModes} from '@fluxer/constants/src/AccountConfigConstants';
 import {smtpTlsModeFromSecure} from '@fluxer/constants/src/SmtpConstants';
@@ -53,6 +58,7 @@ function toSmtpConfig(
 		username: smtp.username,
 		password: smtp.password,
 		tlsMode: smtp.tls_mode ?? smtpTlsModeFromSecure(smtp.secure, smtp.port),
+		...(smtp.headers ? {headers: smtp.headers} : {}),
 	};
 }
 
@@ -256,6 +262,7 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 		port: master.services.api.port,
 		host: master.services.api.host,
 		metricsPort: master.services.api.metrics_port,
+		adminPort: master.services.api.admin_port,
 		headersTimeoutMs: master.services.api.headers_timeout_ms,
 		requestTimeoutMs: master.services.api.request_timeout_ms,
 		maxInflightRequests: master.services.api.max_inflight_requests,
@@ -327,7 +334,8 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 			port: new URL(master.internal.media_proxy).port
 				? Number.parseInt(new URL(master.internal.media_proxy).port, 10)
 				: 80,
-			secretKey: master.services.media_proxy.secret_key,
+			internalKey: resolveMediaProxyInternalKeys(master)[0].secret,
+			urlSigningKey: resolveMediaProxyUrlSigningKeys(master)[0].secret,
 			uploadRelay: {
 				endpoint: trimTrailingSlash(uploadRelayConfig.endpoint),
 				relaySecretBase64: uploadRelaySecretBase64,
@@ -394,6 +402,7 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 		email: {
 			...resolveEnvEmailSwitch(master.integrations.email),
 			webhookSecret: master.integrations.email.webhook_secret ?? undefined,
+			sendgridWebhookPublicKey: master.integrations.email.sendgrid_webhook_public_key || undefined,
 			fromEmail: master.integrations.email.from_email,
 			fromName: master.integrations.email.from_name,
 			replyToEmail: master.integrations.email.reply_to_email,
@@ -405,10 +414,7 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 				? {
 						domains: master.integrations.email.fallback.domains,
 						failover: master.integrations.email.fallback.failover ?? false,
-						smtp: {
-							...toSmtpConfig(master.integrations.email.fallback.smtp),
-							headers: master.integrations.email.fallback.smtp.headers,
-						},
+						smtp: toSmtpConfig(master.integrations.email.fallback.smtp),
 					}
 				: undefined,
 		},
@@ -431,6 +437,7 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 			defaultRegion: master.integrations.voice.default_region,
 			p2pStunUrls: master.integrations.voice.p2p_stun_urls,
 			turnServers: master.integrations.voice.turn_servers ?? [],
+			directTurn: master.integrations.voice.direct_turn ?? null,
 			joinAllowPrivateEndpoints: master.integrations.voice.join_allow_private_endpoints ?? false,
 			healthIntervalMs: master.integrations.voice.health_interval_ms ?? 15000,
 			participantSweepEnabled: master.integrations.voice.participant_sweep_enabled ?? true,
@@ -481,8 +488,12 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 		},
 		adminAccess: {
 			sessionTokens: master.services.api.admin_access.session_tokens,
+			publicPort: master.services.api.admin_access.public_port,
+			apiKeysEnabled: master.services.api.admin_access.api_keys_enabled,
+			serviceAccounts: loadAdminServiceAccounts(master.services.api.admin_access.service_accounts_file),
 			apiKeyMaxDays: master.services.api.admin_access.api_key_max_days,
 			serviceApiKeyIds: new Set(master.services.api.admin_access.service_api_key_ids),
+			operatorSocketEnabled: master.services.api.admin_access.operator_socket_enabled,
 		},
 		admin: {
 			oauthClientSecret: master.services.admin.oauth_client_secret,
@@ -515,6 +526,8 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 				scope: master.auth.sso.scope,
 				displayName: master.auth.sso.display_name,
 				allowedDomains: master.auth.sso.allowed_domains,
+				sessionLifetimeMode: master.auth.sso.session_lifetime_mode,
+				sessionLifetimeDays: master.auth.sso.session_lifetime_days,
 			},
 			passkeys: {
 				rpName: master.auth.passkeys.rp_name,
@@ -562,6 +575,7 @@ export function buildAPIConfigFromMaster(master: MasterConfig): APIConfig {
 		discovery: {
 			enabled: master.discovery.enabled,
 			minMemberCount: master.discovery.min_member_count,
+			applicationsPaused: master.discovery.applications_paused,
 		},
 		paymentDisputes: {
 			closureEffectiveAt: parseOptionalIsoInstant(

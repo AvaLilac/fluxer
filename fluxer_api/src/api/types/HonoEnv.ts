@@ -2,6 +2,7 @@
 
 import type {ApiContext} from '@app/api/ApiContext';
 import type {AdminService} from '@app/api/admin/AdminService';
+import type {AdminServicePrincipal} from '@app/api/admin/AdminServiceAccounts';
 import type {AdminApiKeyService} from '@app/api/admin/services/AdminApiKeyService';
 import type {AdminArchiveService} from '@app/api/admin/services/AdminArchiveService';
 import type {AttachmentMediaTokenPayload} from '@app/api/attachment/AttachmentMediaToken';
@@ -60,6 +61,7 @@ import type {StripeService} from '@app/api/stripe/StripeService';
 import type {ThemeService} from '@app/api/theme/ThemeService';
 import type {EntranceSoundPlayService} from '@app/api/user/entrance_sound/EntranceSoundPlayService';
 import type {EntranceSoundService} from '@app/api/user/entrance_sound/EntranceSoundService';
+import type {LegacySoundService} from '@app/api/user/legacy_sound/LegacySoundService';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import type {EmailChangeService} from '@app/api/user/services/EmailChangeService';
 import type {MfaBackupCodesChallengeService} from '@app/api/user/services/MfaBackupCodesChallengeService';
@@ -73,6 +75,7 @@ import type {UserContentRequestService} from '@app/api/user/services/UserContent
 import type {UserRelationshipRequestService} from '@app/api/user/services/UserRelationshipRequestService';
 import type {UserService} from '@app/api/user/services/UserService';
 import type {ClientIpResolution} from '@app/api/utils/RequestClientIp';
+import type {SoundboardSendService} from '@app/api/voice/soundboard/SoundboardSendService';
 import type {ChannelFollowService} from '@app/api/webhook/ChannelFollowService';
 import type {WebhookRequestService} from '@app/api/webhook/WebhookRequestService';
 import type {WebhookService} from '@app/api/webhook/WebhookService';
@@ -83,7 +86,14 @@ import type {IRateLimitService} from '@pkgs/rate_limit/src/IRateLimitService';
 import type {IWorkerService} from '@pkgs/worker/src/contracts/IWorkerService';
 import type {Hono} from 'hono';
 
-export type AuthTokenType = 'session' | 'bearer' | 'bot' | 'admin_api_key' | 'operator' | 'attachment_media';
+export type AuthTokenType =
+	| 'session'
+	| 'bearer'
+	| 'bot'
+	| 'admin_api_key'
+	| 'admin_service'
+	| 'operator'
+	| 'attachment_media';
 
 export interface HonoEnv {
 	Variables: {
@@ -98,6 +108,7 @@ export interface HonoEnv {
 		adminApiKeyService: AdminApiKeyService;
 		adminApiKeyAcls: Set<string> | null;
 		adminApiKeyId: bigint | null;
+		adminServicePrincipal?: AdminServicePrincipal;
 		adminUserId: UserID;
 		adminUserAcls: Set<string>;
 		authTokenType?: AuthTokenType;
@@ -130,6 +141,8 @@ export interface HonoEnv {
 		entityAssetService: EntityAssetService;
 		entranceSoundService: EntranceSoundService;
 		entranceSoundPlayService: EntranceSoundPlayService;
+		soundboardSendService: SoundboardSendService;
+		legacySoundService: LegacySoundService;
 		favoriteMemeService: FavoriteMemeService;
 		favoriteMemeRequestService: FavoriteMemeRequestService;
 		gatewayService: IGatewayService;

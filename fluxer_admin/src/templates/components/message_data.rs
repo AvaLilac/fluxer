@@ -42,6 +42,7 @@ pub struct PollAnswerCount {
 #[derive(Default, Debug, PartialEq)]
 pub struct PollResults {
     pub answer_counts: Option<Vec<PollAnswerCount>>,
+    pub total_votes: Option<i32>,
     pub is_finalized: Option<bool>,
 }
 
@@ -52,6 +53,8 @@ pub struct Poll {
     pub expiry: Option<String>,
     pub allow_multiselect: Option<bool>,
     pub anonymous_voting: Option<bool>,
+    pub moderators_see_votes: Option<bool>,
+    pub results_visibility: Option<i32>,
     pub results: Option<PollResults>,
 }
 
@@ -63,7 +66,37 @@ pub struct EmbedField {
 }
 
 #[derive(Debug, PartialEq)]
+pub struct MessageUser {
+    pub id: String,
+    pub username: Option<String>,
+    pub global_name: Option<String>,
+}
+
+impl MessageUser {
+    pub fn display_name(&self) -> &str {
+        self.global_name
+            .as_deref()
+            .or(self.username.as_deref())
+            .unwrap_or(&self.id)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Sticker {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Call {
+    pub participants: Vec<MessageUser>,
+    pub ended_timestamp: Option<String>,
+}
+
+#[derive(Debug, PartialEq)]
 pub struct Embed {
+    pub kind: Option<String>,
+    pub provider_name: Option<String>,
     pub title: Option<String>,
     pub url: Option<String>,
     pub description: Option<String>,
@@ -97,6 +130,12 @@ pub struct Message {
     pub attachments: Vec<Attachment>,
     pub missing_attachments: Vec<MissingAttachment>,
     pub embeds: Vec<Embed>,
+    pub message_type: i64,
+    pub flags: u64,
+    pub mention_everyone: bool,
+    pub mentions: Vec<MessageUser>,
+    pub stickers: Vec<Sticker>,
+    pub call: Option<Call>,
 }
 
 pub fn ordered_messages(values: &[Value]) -> Vec<Message> {
@@ -153,11 +192,51 @@ fn message_from_value(value: &Value) -> Message {
         attachments,
         missing_attachments,
         embeds,
+        message_type: value["type"].as_i64().unwrap_or(0),
+        flags: value["flags"].as_u64().unwrap_or(0),
+        mention_everyone: value["mention_everyone"].as_bool().unwrap_or(false),
+        mentions: value["mentions"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(message_user_from_value)
+            .collect(),
+        stickers: value["stickers"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|sticker| Sticker {
+                id: value_id(&sticker["id"]).unwrap_or_default(),
+                name: sticker["name"].as_str().unwrap_or("").to_owned(),
+            })
+            .collect(),
+        call: value
+            .get("call")
+            .filter(|call| call.is_object())
+            .map(|call| Call {
+                participants: call["participants"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(message_user_from_value)
+                    .collect(),
+                ended_timestamp: non_empty_str(&call["ended_timestamp"]),
+            }),
+    }
+}
+
+fn message_user_from_value(value: &Value) -> MessageUser {
+    MessageUser {
+        id: value_id(&value["id"]).unwrap_or_default(),
+        username: non_empty_str(&value["username"]),
+        global_name: non_empty_str(&value["global_name"]),
     }
 }
 
 fn embed_from_value(value: &Value) -> Embed {
     Embed {
+        kind: non_empty_str(&value["type"]),
+        provider_name: non_empty_str(&value["provider"]["name"]),
         title: non_empty_str(&value["title"]),
         url: non_empty_str(&value["url"]),
         description: non_empty_str(&value["description"]),
@@ -212,6 +291,11 @@ fn poll_from_value(value: &Value) -> Poll {
             .map(ToOwned::to_owned),
         allow_multiselect: value.get("allow_multiselect").and_then(Value::as_bool),
         anonymous_voting: value.get("anonymous_voting").and_then(Value::as_bool),
+        moderators_see_votes: value.get("moderators_see_votes").and_then(Value::as_bool),
+        results_visibility: value
+            .get("results_visibility")
+            .and_then(Value::as_i64)
+            .and_then(|visibility| i32::try_from(visibility).ok()),
         results: value.get("results").map(poll_results_from_value),
     }
 }
@@ -245,6 +329,10 @@ fn poll_results_from_value(value: &Value) -> PollResults {
                     .map(poll_answer_count_from_value)
                     .collect()
             }),
+        total_votes: value
+            .get("total_votes")
+            .and_then(Value::as_i64)
+            .and_then(|total| i32::try_from(total).ok()),
         is_finalized: value.get("is_finalized").and_then(Value::as_bool),
     }
 }

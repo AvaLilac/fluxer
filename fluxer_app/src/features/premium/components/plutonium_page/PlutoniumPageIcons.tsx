@@ -3,7 +3,6 @@
 export type PlutoniumPageIconName =
 	| 'arrowRight'
 	| 'atom'
-	| 'bookmark'
 	| 'certificate'
 	| 'chatCenteredText'
 	| 'check'
@@ -12,14 +11,14 @@ export type PlutoniumPageIconName =
 	| 'hash'
 	| 'heart'
 	| 'image'
-	| 'images'
 	| 'monitor'
 	| 'paperclip'
 	| 'smiley'
 	| 'speakerHigh'
 	| 'userCircle'
 	| 'usersThree'
-	| 'videoCamera';
+	| 'videoCamera'
+	| 'waveform';
 
 type IconBody = {kind: 'stroke'; inner: React.ReactNode} | {kind: 'fill'; path: string};
 
@@ -75,10 +74,6 @@ const ICONS: Record<PlutoniumPageIconName, IconBody> = {
 			</>
 		),
 	},
-	bookmark: {
-		kind: 'fill',
-		path: 'M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z',
-	},
 	certificate: {
 		kind: 'fill',
 		path: 'M232,86.53V56a16,16,0,0,0-16-16H40A16,16,0,0,0,24,56V184a16,16,0,0,0,16,16H160v24A8,8,0,0,0,172,231l24-13.74L220,231A8,8,0,0,0,232,224V161.47a51.88,51.88,0,0,0,0-74.94ZM128,144H72a8,8,0,0,1,0-16h56a8,8,0,0,1,0,16Zm0-32H72a8,8,0,0,1,0-16h56a8,8,0,0,1,0,16Zm88,98.21-16-9.16a8,8,0,0,0-7.94,0l-16,9.16V172a51.88,51.88,0,0,0,40,0ZM196,160a36,36,0,1,1,36-36A36,36,0,0,1,196,160Z',
@@ -118,10 +113,6 @@ const ICONS: Record<PlutoniumPageIconName, IconBody> = {
 		kind: 'fill',
 		path: 'M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM156,88a12,12,0,1,1-12,12A12,12,0,0,1,156,88Zm60,112H40V160.69l46.34-46.35a8,8,0,0,1,11.32,0h0L165,181.66a8,8,0,0,0,11.32-11.32l-17.66-17.65L173,138.34a8,8,0,0,1,11.31,0L216,170.07V200Z',
 	},
-	images: {
-		kind: 'fill',
-		path: 'M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z',
-	},
 	monitor: {
 		kind: 'fill',
 		path: 'M232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64ZM160,216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Z',
@@ -149,6 +140,18 @@ const ICONS: Record<PlutoniumPageIconName, IconBody> = {
 	videoCamera: {
 		kind: 'fill',
 		path: 'M192,72V184a16,16,0,0,1-16,16H32a16,16,0,0,1-16-16V72A16,16,0,0,1,32,56H176A16,16,0,0,1,192,72Zm58,.25a8.23,8.23,0,0,0-6.63,1.22L209.78,95.86A4,4,0,0,0,208,99.19v57.62a4,4,0,0,0,1.78,3.33l33.78,22.52a8,8,0,0,0,8.58.19,8.33,8.33,0,0,0,3.86-7.17V80A8,8,0,0,0,250,72.25Z',
+	},
+	waveform: {
+		kind: 'stroke',
+		inner: (
+			<>
+				<line x1="48" y1="96" x2="48" y2="160" data-flx="premium.plutonium-page.plutonium-page-icons.line--6" />
+				<line x1="88" y1="32" x2="88" y2="224" data-flx="premium.plutonium-page.plutonium-page-icons.line--7" />
+				<line x1="128" y1="64" x2="128" y2="192" data-flx="premium.plutonium-page.plutonium-page-icons.line--8" />
+				<line x1="168" y1="96" x2="168" y2="160" data-flx="premium.plutonium-page.plutonium-page-icons.line--9" />
+				<line x1="208" y1="80" x2="208" y2="176" data-flx="premium.plutonium-page.plutonium-page-icons.line--10" />
+			</>
+		),
 	},
 };
 

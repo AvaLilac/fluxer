@@ -16,11 +16,13 @@ use crate::types::{
     MessageAttachment, MessageCall, MessageEmbed, MessageEmbedAuthor, MessageEmbedChild,
     MessageEmbedField, MessageEmbedFooter, MessageEmbedMedia, MessageEmbedProvider, MessagePoll,
     MessagePollAnswer, MessagePollEmoji, MessagePollMedia, MessageReference, MessageRequest,
-    MessageResponse, MessageSnapshot, MessageStickerItem,
+    MessageResponse, MessageSnapshot, MessageStickerItem, embed_epoch_millis,
 };
 use crate::udt;
 use base64::prelude::{BASE64_STANDARD, Engine};
 use chrono::{DateTime, Utc};
+use fluxer_common::config::EnvMap;
+use fluxer_common::media_keys::KeyRing;
 use fluxer_common::time::{unix_millis, unix_seconds};
 use fluxer_common::user_partial::{FLUXER_SYSTEM_USER_ID, UserPartialFields, fluxer_system_user};
 use fluxer_svc::shard::ShardService;
@@ -98,6 +100,7 @@ fn copy_source(message: &Message) -> Option<(i64, i64)> {
 
 const MESSAGE_FLAG_SUPPRESS_EMBEDS: i64 = 1 << 2;
 const MESSAGE_TYPE_THREAD_CREATED: i32 = 18;
+const MESSAGE_TYPE_POLL_RESULT: i32 = 46;
 const THREAD_MESSAGE_FLAG_MASK: i64 = 0x120;
 const THREAD_FEATURE_CHANNEL_TYPES: [i32; 5] = [10, 11, 12, 15, 16];
 const EMBED_MEDIA_OWNED_ATTACHMENT_FLAG: i32 = 1 << 30;
@@ -143,9 +146,38 @@ const MESSAGE_COLUMNS: &str = "\
     has_reaction, version, \
     attachments, embeds, poll, sticker_items, message_reference, call, message_snapshots";
 
+const ATTACHMENT_URL_SECRETS_VAR: &str = "FLUXER_MEDIA_PROXY_ATTACHMENT_URL_SECRETS_BASE64";
+
 pub struct MessagesShard<T> {
     storage: MessagesStorage,
     transport: T,
+    media_signing: MediaSigning,
+}
+
+#[derive(Clone, Default)]
+pub struct MediaSigning {
+    url_signing_key: Vec<u8>,
+    attachment_url_secret: Vec<u8>,
+}
+
+impl MediaSigning {
+    pub fn from_env(env: &EnvMap) -> anyhow::Result<Self> {
+        let url_signing = KeyRing::url_signing(env)?;
+        let attachment_url_secret = match env.get(ATTACHMENT_URL_SECRETS_VAR).and_then(|list| {
+            list.split(',')
+                .map(str::trim)
+                .find(|entry| !entry.is_empty())
+        }) {
+            Some(encoded) => BASE64_STANDARD.decode(encoded).map_err(|_| {
+                anyhow::anyhow!("{ATTACHMENT_URL_SECRETS_VAR} entries must be standard base64")
+            })?,
+            None => Vec::new(),
+        };
+        Ok(Self {
+            url_signing_key: url_signing.signing_key().to_vec(),
+            attachment_url_secret,
+        })
+    }
 }
 
 #[cfg(test)]
@@ -375,7 +407,7 @@ struct ResponseBuildOptions {
     message_history_cutoff_ms: Option<i64>,
     can_read_message_history: bool,
     media_endpoint: String,
-    media_proxy_secret_key: String,
+    url_signing_key: Vec<u8>,
     attachment_url_secret: Vec<u8>,
     include_reactions: bool,
     nonce: Option<String>,
@@ -462,6 +494,7 @@ impl<T: Transport> MessagesShard<T> {
         kv: postgres::KvClient,
         transport: T,
         reaction_count_config: ReactionCountConfig,
+        media_signing: MediaSigning,
     ) -> anyhow::Result<Self> {
         let poll_counts = ReactionCounts::new(
             CountStore::postgres(kv.clone(), CountFamily::PollVotes),
@@ -481,6 +514,7 @@ impl<T: Transport> MessagesShard<T> {
                 poll_counts,
             }),
             transport,
+            media_signing,
         })
     }
 
@@ -489,6 +523,7 @@ impl<T: Transport> MessagesShard<T> {
         db: Arc<Session>,
         transport: T,
         reaction_count_config: ReactionCountConfig,
+        media_signing: MediaSigning,
     ) -> anyhow::Result<Self> {
         let stmt_get_by_id = db
             .prepare(format!(
@@ -596,6 +631,7 @@ impl<T: Transport> MessagesShard<T> {
                 poll_counts,
             })),
             transport,
+            media_signing,
         })
     }
 
@@ -1594,7 +1630,11 @@ impl<T: Transport> MessagesShard<T> {
             .mention_users
             .iter()
             .copied()
-            .filter(|id| content_mentions.users.contains(id) || !referenced_user_ids.contains(id))
+            .filter(|id| {
+                message.message_type == MESSAGE_TYPE_POLL_RESULT
+                    || content_mentions.users.contains(id)
+                    || !referenced_user_ids.contains(id)
+            })
             .collect::<Vec<_>>();
         let mentions = mentioned_user_ids
             .iter()
@@ -2308,22 +2348,23 @@ impl PostgresMessagesStorage {
         if wanted.is_empty() {
             return HashMap::new();
         }
-        let partition_key = match postgres::kv_key(&[
-            KeyPart::BigInt(channel_id),
-            KeyPart::Number(bucket as i64),
-        ]) {
-            Ok(key) => key,
+        let prefixes = match wanted
+            .iter()
+            .map(|message_id| {
+                postgres::kv_key(&[
+                    KeyPart::BigInt(channel_id),
+                    KeyPart::Number(bucket as i64),
+                    KeyPart::BigInt(*message_id),
+                ])
+            })
+            .collect::<anyhow::Result<Vec<_>>>()
+        {
+            Ok(prefixes) => prefixes,
             Err(_) => return HashMap::new(),
         };
-        let wanted_values = wanted.iter().copied().collect::<Vec<_>>();
         let rows = match self
             .kv
-            .get_partition_rows_by_bigint_field_values(
-                "message_reactions",
-                &partition_key,
-                "message_id",
-                &wanted_values,
-            )
+            .get_rows_by_key_prefixes("message_reactions", &prefixes)
             .await
         {
             Ok(rows) => rows,
@@ -2369,14 +2410,14 @@ impl PostgresMessagesStorage {
         user_id: i64,
         message_ids: Vec<i64>,
     ) -> anyhow::Result<HashSet<i64>> {
-        let partition_key = postgres::kv_key(&[KeyPart::BigInt(user_id)])?;
+        let keys = message_ids
+            .iter()
+            .map(|message_id| {
+                postgres::kv_key(&[KeyPart::BigInt(user_id), KeyPart::BigInt(*message_id)])
+            })
+            .collect::<anyhow::Result<Vec<_>>>()?;
         self.kv
-            .get_partition_rows_by_bigint_field_values(
-                "saved_messages",
-                &partition_key,
-                "message_id",
-                &message_ids,
-            )
+            .get_rows("saved_messages", &keys)
             .await?
             .into_iter()
             .map(|(_, row)| {
@@ -2818,8 +2859,6 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                 message_history_cutoff_ms,
                 can_read_message_history,
                 media_endpoint,
-                media_proxy_secret_key,
-                attachment_url_secret_base64,
                 include_reactions,
                 attachment_decay,
                 nonce,
@@ -2847,10 +2886,8 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                             message_history_cutoff_ms,
                             can_read_message_history,
                             media_endpoint,
-                            media_proxy_secret_key,
-                            attachment_url_secret: decode_attachment_url_secret(
-                                attachment_url_secret_base64.as_deref(),
-                            ),
+                            url_signing_key: self.media_signing.url_signing_key.clone(),
+                            attachment_url_secret: self.media_signing.attachment_url_secret.clone(),
                             include_reactions: include_reactions.unwrap_or(true),
                             attachment_decay: attachment_decay.unwrap_or(true),
                             nonce,
@@ -2876,8 +2913,6 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                 message_history_cutoff_ms,
                 can_read_message_history,
                 media_endpoint,
-                media_proxy_secret_key,
-                attachment_url_secret_base64,
                 include_reactions,
                 attachment_decay,
                 nonce,
@@ -2901,10 +2936,8 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                             message_history_cutoff_ms,
                             can_read_message_history,
                             media_endpoint,
-                            media_proxy_secret_key,
-                            attachment_url_secret: decode_attachment_url_secret(
-                                attachment_url_secret_base64.as_deref(),
-                            ),
+                            url_signing_key: self.media_signing.url_signing_key.clone(),
+                            attachment_url_secret: self.media_signing.attachment_url_secret.clone(),
                             include_reactions: include_reactions.unwrap_or(true),
                             attachment_decay: attachment_decay.unwrap_or(true),
                             nonce,
@@ -2930,8 +2963,6 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                 message_history_cutoff_ms,
                 can_read_message_history,
                 media_endpoint,
-                media_proxy_secret_key,
-                attachment_url_secret_base64,
                 include_reactions,
                 attachment_decay,
                 include_hidden,
@@ -2954,10 +2985,8 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                             message_history_cutoff_ms,
                             can_read_message_history,
                             media_endpoint,
-                            media_proxy_secret_key,
-                            attachment_url_secret: decode_attachment_url_secret(
-                                attachment_url_secret_base64.as_deref(),
-                            ),
+                            url_signing_key: self.media_signing.url_signing_key.clone(),
+                            attachment_url_secret: self.media_signing.attachment_url_secret.clone(),
                             include_reactions: include_reactions.unwrap_or(true),
                             attachment_decay: attachment_decay.unwrap_or(true),
                             nonce: None,
@@ -2984,8 +3013,6 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                 message_history_cutoff_ms,
                 can_read_message_history,
                 media_endpoint,
-                media_proxy_secret_key,
-                attachment_url_secret_base64,
                 include_reactions,
                 attachment_decay,
                 include_hidden,
@@ -3029,10 +3056,8 @@ impl<T: Transport> ShardService for MessagesShard<T> {
                             message_history_cutoff_ms,
                             can_read_message_history,
                             media_endpoint,
-                            media_proxy_secret_key,
-                            attachment_url_secret: decode_attachment_url_secret(
-                                attachment_url_secret_base64.as_deref(),
-                            ),
+                            url_signing_key: self.media_signing.url_signing_key.clone(),
+                            attachment_url_secret: self.media_signing.attachment_url_secret.clone(),
                             include_reactions: include_reactions.unwrap_or(true),
                             attachment_decay: attachment_decay.unwrap_or(true),
                             nonce: None,
@@ -3591,19 +3616,6 @@ fn make_attachment_cdn_url(
     )
 }
 
-fn decode_attachment_url_secret(encoded: Option<&str>) -> Vec<u8> {
-    let Some(encoded) = encoded.filter(|value| !value.is_empty()) else {
-        return Vec::new();
-    };
-    match BASE64_STANDARD.decode(encoded) {
-        Ok(secret) => secret,
-        Err(error) => {
-            tracing::warn!(%error, "attachment url secret is not standard base64");
-            Vec::new()
-        }
-    }
-}
-
 fn attachment_anchor_secs(attachment_id: i64) -> u64 {
     snowflake_to_epoch_millis(attachment_id).max(0) as u64 / 1_000
 }
@@ -3912,13 +3924,13 @@ fn media_proxy_url_at(input_url: &str, options: &ResponseBuildOptions, now_secs:
             &options.attachment_url_secret,
         );
     }
-    if options.media_proxy_secret_key.is_empty() {
+    if options.url_signing_key.is_empty() {
         return input_url.to_owned();
     }
     fluxer_common::external_media_path::build_external_media_proxy_url(
         media_endpoint,
         parsed_url.as_str(),
-        options.media_proxy_secret_key.as_bytes(),
+        &options.url_signing_key,
     )
     .unwrap_or_else(|| input_url.to_owned())
 }
@@ -3997,7 +4009,7 @@ fn convert_embed_child(c: udt::EmbedChildUdt) -> MessageEmbedChild {
         title: c.title,
         description: c.description,
         url: c.url,
-        timestamp: c.timestamp.as_ref().map(dt_to_epoch_millis),
+        timestamp: c.timestamp.and_then(|value| embed_epoch_millis(value.0)),
         color: c.color,
         author: c.author.map(convert_embed_author),
         provider: c.provider.map(convert_embed_provider),
@@ -4022,7 +4034,7 @@ fn convert_embed(e: udt::EmbedUdt) -> MessageEmbed {
         title: e.title,
         description: e.description,
         url: e.url,
-        timestamp: e.timestamp.as_ref().map(dt_to_epoch_millis),
+        timestamp: e.timestamp.and_then(|value| embed_epoch_millis(value.0)),
         color: e.color,
         author: e.author.map(convert_embed_author),
         provider: e.provider.map(convert_embed_provider),
@@ -4053,7 +4065,12 @@ fn map_poll_emoji(emoji: &MessagePollEmoji) -> Option<ApiPollEmoji> {
     })
 }
 
+const POLL_RESULTS_ALWAYS: i32 = 0;
+const POLL_RESULTS_AFTER_VOTING: i32 = 1;
+
 fn map_poll_response(poll: &MessagePoll, tally: Option<&PollTally>) -> ApiMessagePoll {
+    let results_visibility = poll.results_visibility.unwrap_or(POLL_RESULTS_ALWAYS);
+    let expiry = poll.expiry.unwrap_or_default();
     ApiMessagePoll {
         question: ApiPollQuestion {
             text: poll
@@ -4081,13 +4098,46 @@ fn map_poll_response(poll: &MessagePoll, tally: Option<&PollTally>) -> ApiMessag
                 })
             })
             .collect(),
-        expiry: epoch_millis_to_iso(poll.expiry.unwrap_or_default()),
+        expiry: epoch_millis_to_iso(expiry),
         allow_multiselect: poll.allow_multiselect.unwrap_or(false),
         anonymous_voting: poll.anonymous_voting.unwrap_or(false),
+        moderators_see_votes: poll.moderators_see_votes.unwrap_or(false),
+        results_visibility,
         layout_type: poll.layout_type.unwrap_or(1),
-        results: tally.map(|tally| ApiPollResults {
+        results: tally.map(|tally| map_poll_results(tally, results_visibility, expiry)),
+    }
+}
+
+fn map_poll_results(tally: &PollTally, results_visibility: i32, expiry: i64) -> ApiPollResults {
+    let total_votes = tally
+        .answers
+        .iter()
+        .fold(0i32, |total, (_, count, _)| total.saturating_add(*count));
+    let me_answer_ids: Vec<i32> = tally
+        .answers
+        .iter()
+        .filter(|(_, _, me_voted)| *me_voted == Some(true))
+        .map(|(id, _, _)| *id)
+        .collect();
+    let ended = tally.finalized || expiry <= unix_millis();
+    let visible = match results_visibility {
+        POLL_RESULTS_ALWAYS => true,
+        POLL_RESULTS_AFTER_VOTING => ended || !me_answer_ids.is_empty(),
+        _ => ended,
+    };
+    if !visible {
+        return ApiPollResults {
             is_finalized: tally.finalized,
-            answer_counts: tally
+            total_votes,
+            answer_counts: None,
+            me_answer_ids: tally.viewer.then_some(me_answer_ids),
+        };
+    }
+    ApiPollResults {
+        is_finalized: tally.finalized,
+        total_votes,
+        answer_counts: Some(
+            tally
                 .answers
                 .iter()
                 .map(|(id, count, me_voted)| ApiPollAnswerCount {
@@ -4096,7 +4146,8 @@ fn map_poll_response(poll: &MessagePoll, tally: Option<&PollTally>) -> ApiMessag
                     me_voted: *me_voted,
                 })
                 .collect(),
-        }),
+        ),
+        me_answer_ids: None,
     }
 }
 
@@ -4127,6 +4178,8 @@ fn convert_poll(poll: udt::PollUdt) -> MessagePoll {
         allow_multiselect: poll.allow_multiselect,
         layout_type: poll.layout_type,
         anonymous_voting: poll.anonymous_voting,
+        results_visibility: poll.results_visibility,
+        moderators_see_votes: poll.moderators_see_votes,
     }
 }
 
@@ -4317,7 +4370,8 @@ mod tests {
             "message_history_cutoff_ms": null,
             "can_read_message_history": true,
             "media_endpoint": "https://media.example",
-            "media_proxy_secret_key": "secret",
+            "media_proxy_secret_key": "sent-by-an-older-api",
+            "attachment_url_secret_base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
             "include_reactions": true
         }))
         .unwrap();
@@ -4370,6 +4424,7 @@ mod tests {
         MessagesShard {
             storage: MessagesStorage::Deletions(deleted.clone()),
             transport: InMemoryTransport::new(),
+            media_signing: MediaSigning::default(),
         }
     }
 
@@ -4388,6 +4443,41 @@ mod tests {
         assert_eq!(deleted.lock().unwrap().len(), 1);
     }
 
+    #[test]
+    fn media_signing_comes_from_the_shard_env_and_never_from_the_request() {
+        let legacy = MediaSigning::from_env(&EnvMap::from_pairs([
+            ("FLUXER_MEDIA_PROXY_SECRET_KEY", "legacy-secret"),
+            (
+                ATTACHMENT_URL_SECRETS_VAR,
+                " AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=, AQEB",
+            ),
+        ]))
+        .unwrap();
+        assert_eq!(b"legacy-secret".to_vec(), legacy.url_signing_key);
+        assert_eq!((0u8..32).collect::<Vec<_>>(), legacy.attachment_url_secret);
+        let split = MediaSigning::from_env(&EnvMap::from_pairs([
+            ("FLUXER_MEDIA_PROXY_SECRET_KEY", "legacy-secret"),
+            (
+                "FLUXER_MEDIA_PROXY_URL_SIGNING_KEYS",
+                "k2:newest-url-signing-key-0123456789abcdef,legacy:legacy-secret-0123456789abcdef0123",
+            ),
+        ]))
+        .unwrap();
+        assert_eq!(
+            b"newest-url-signing-key-0123456789abcdef".to_vec(),
+            split.url_signing_key
+        );
+        assert!(split.attachment_url_secret.is_empty());
+        assert!(MediaSigning::from_env(&EnvMap::default()).is_err());
+        assert!(
+            MediaSigning::from_env(&EnvMap::from_pairs([
+                ("FLUXER_MEDIA_PROXY_SECRET_KEY", "legacy-secret"),
+                (ATTACHMENT_URL_SECRETS_VAR, "not base64!"),
+            ]))
+            .is_err()
+        );
+    }
+
     fn build_options() -> ResponseBuildOptions {
         ResponseBuildOptions {
             viewer_user_id: 1,
@@ -4395,7 +4485,7 @@ mod tests {
             message_history_cutoff_ms: None,
             can_read_message_history: true,
             media_endpoint: "https://media.example.com".to_owned(),
-            media_proxy_secret_key: "secret".to_owned(),
+            url_signing_key: b"secret".to_vec(),
             attachment_url_secret: Vec::new(),
             include_reactions: false,
             nonce: None,
@@ -4410,8 +4500,9 @@ mod tests {
         }
     }
 
-    const SIGNATURE_VECTORS: &str =
-        include_str!("../../fluxer_common/src/testdata/attachment_url_signature_vectors.json");
+    const SIGNATURE_VECTORS: &str = include_str!(
+        "../../fluxer_common/rs/fluxer-common/src/testdata/attachment_url_signature_vectors.json"
+    );
     const SIGNED_CHANNEL_ID: i64 = 1_544_725_486_800_732_163;
     const SIGNED_ATTACHMENT_ID: i64 = 1_544_971_349_200_470_016;
     const SIGNED_FILENAME: &str = "cat.gif";

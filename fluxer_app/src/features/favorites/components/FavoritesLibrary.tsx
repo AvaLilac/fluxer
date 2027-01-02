@@ -3,12 +3,15 @@
 import {SettingsSection} from '@app/features/app/components/dialogs/shared/SettingsSection';
 import * as FavoriteItemCommands from '@app/features/favorites/commands/FavoriteItemCommands';
 import {exportFavorites} from '@app/features/favorites/commands/FavoritesTransferCommands';
+import {pickAndUploadFavorites} from '@app/features/favorites/commands/FavoritesUploadCommands';
+import {openAddFavoriteLinks} from '@app/features/favorites/components/AddFavoriteLinksModal';
 import {
 	FavoriteBadge,
 	FavoritesStaleNotice,
 	FavoriteThumb,
 	favoriteItemKeyAction,
 	favoriteMetaLine,
+	favoriteViewerItem,
 	formatAddedDate,
 } from '@app/features/favorites/components/FavoriteDisplay';
 import {type EditorFocus, FavoriteItemEditor} from '@app/features/favorites/components/FavoriteItemEditor';
@@ -18,12 +21,16 @@ import {
 	favoriteItemSheetGroups,
 } from '@app/features/favorites/components/FavoriteItemMenu';
 import {
+	ADD_FROM_LINKS_DESCRIPTOR,
+	DROP_LINKS_TO_ADD_DESCRIPTOR,
+	DROP_TO_ADD_DESCRIPTOR,
 	EMPTY_HINT_DESKTOP_DESCRIPTOR,
 	EMPTY_HINT_TOUCH_DESCRIPTOR,
 	KIND_LABELS,
 	LOAD_FAILED_DESCRIPTOR,
 	NO_FAVORITES_YET_DESCRIPTOR,
 	NO_RESULTS_DESCRIPTOR,
+	OPEN_FAVORITE_PREVIEW_DESCRIPTOR,
 	REMOVE_FROM_FAVORITES_DESCRIPTOR,
 	SEARCH_FAVORITES_DESCRIPTOR,
 	SORT_BY_DESCRIPTOR,
@@ -31,10 +38,12 @@ import {
 	TRY_ANOTHER_SEARCH_DESCRIPTOR,
 	TRY_ANOTHER_WORD_DESCRIPTOR,
 	TYPE_DESCRIPTOR,
+	UPLOAD_FILES_DESCRIPTOR,
 	YOUR_FAVORITES_DESCRIPTOR,
 } from '@app/features/favorites/components/FavoritesMessages';
 import styles from '@app/features/favorites/components/FavoritesSettings.module.css';
 import {useEscapeLayer} from '@app/features/favorites/hooks/useEscapeLayer';
+import {useFavoritesDrop} from '@app/features/favorites/hooks/useFavoritesDrop';
 import {useFavoritesRemote} from '@app/features/favorites/hooks/useFavoritesRemote';
 import type {FavoriteItem} from '@app/features/favorites/models/FavoriteItem';
 import FavoriteItems, {
@@ -46,9 +55,11 @@ import FavoriteItems, {
 	sortFavoriteItems,
 } from '@app/features/favorites/state/FavoriteItems';
 import {TRY_AGAIN_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {Button} from '@app/features/ui/button/Button';
 import {Checkbox} from '@app/features/ui/checkbox/Checkbox';
 import * as ContextMenuCommands from '@app/features/ui/commands/ContextMenuCommands';
+import * as MediaViewerCommands from '@app/features/ui/commands/MediaViewerCommands';
 import {Combobox} from '@app/features/ui/components/form/FormCombobox';
 import {Input} from '@app/features/ui/components/form/FormInput';
 import {Spinner} from '@app/features/ui/components/Spinner';
@@ -58,7 +69,14 @@ import MobileLayout from '@app/features/ui/state/MobileLayout';
 import {getFormattingLocale} from '@app/features/user/utils/LocaleUtils';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
-import {DotsThreeIcon, MagnifyingGlassIcon, StarIcon, WarningCircleIcon} from '@phosphor-icons/react';
+import {
+	DotsThreeIcon,
+	FileArrowUpIcon,
+	LinkIcon,
+	MagnifyingGlassIcon,
+	StarIcon,
+	WarningCircleIcon,
+} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
@@ -249,6 +267,28 @@ interface ItemControlProps extends React.HTMLAttributes<HTMLDivElement> {
 	open: boolean;
 }
 
+const PreviewThumb = observer(
+	({item, selecting, className}: {item: FavoriteItem; selecting: boolean; className: string}) => {
+		const {i18n} = useLingui();
+		const viewerItem = selecting ? null : favoriteViewerItem(item);
+		const openViewer = (event: React.SyntheticEvent) => {
+			if (viewerItem === null) return;
+			event.preventDefault();
+			event.stopPropagation();
+			MediaViewerCommands.openMediaViewer([viewerItem], 0);
+		};
+		return (
+			<FavoriteThumb
+				item={item}
+				className={className}
+				previewLabel={i18n._(OPEN_FAVORITE_PREVIEW_DESCRIPTOR, {title: item.name})}
+				onPreview={viewerItem === null ? undefined : openViewer}
+				data-flx="favorites.settings.preview-thumb"
+			/>
+		);
+	},
+);
+
 const ItemControl = forwardRef<HTMLDivElement, ItemControlProps>(({selecting, checked, open, ...rest}, ref) =>
 	selecting ? (
 		<div
@@ -293,7 +333,6 @@ const ItemRow = observer(
 					open && styles.rowOpen,
 					menuOpen && styles.rowMenuOpen,
 					checked && styles.rowSelected,
-					item.optimistic && styles.rowOptimistic,
 				)}
 				data-flx="favorites.settings.row"
 			>
@@ -315,7 +354,12 @@ const ItemRow = observer(
 									<Checkbox checked={checked} aria-hidden data-flx="favorites.settings.row.checkbox" />
 								</span>
 							)}
-							<FavoriteThumb item={item} className={styles.thumb} data-flx="favorites.settings.row.thumb" />
+							<PreviewThumb
+								item={item}
+								selecting={selecting}
+								className={styles.thumb}
+								data-flx="favorites.settings.row.thumb"
+							/>
 							<span className={styles.rowText} data-flx="favorites.settings.row.text">
 								<span className={styles.rowName} data-flx="favorites.settings.row.name">
 									{item.name}
@@ -351,7 +395,7 @@ const ItemRow = observer(
 								onClick={(event) => onMenu(item, event)}
 								data-flx="favorites.settings.row.more"
 							>
-								<DotsThreeIcon weight="bold" size={20} data-flx="favorites.settings.row.more-icon" />
+								<DotsThreeIcon weight="bold" size={remFromPx(20)} data-flx="favorites.settings.row.more-icon" />
 							</button>
 						</FocusRing>
 					)}
@@ -389,7 +433,6 @@ const GridTile = observer(
 						styles.gridTile,
 						(open || menuOpen) && styles.gridTileOpen,
 						checked && styles.gridTileSelected,
-						item.optimistic && styles.rowOptimistic,
 					)}
 					onClick={(event) => onClick(item, event)}
 					onKeyDown={(event) => onKeyDown(item, event)}
@@ -402,7 +445,12 @@ const GridTile = observer(
 								<Checkbox checked={checked} aria-hidden data-flx="favorites.settings.grid-tile.checkbox" />
 							</span>
 						)}
-						<FavoriteThumb item={item} className={styles.gridThumb} data-flx="favorites.settings.grid-tile.thumb" />
+						<PreviewThumb
+							item={item}
+							selecting={selecting}
+							className={styles.gridThumb}
+							data-flx="favorites.settings.grid-tile.thumb"
+						/>
 						{!selecting && <FavoriteBadge item={item} data-flx="favorites.settings.grid-tile.badge" />}
 					</span>
 					<span className={styles.gridName} data-flx="favorites.settings.grid-tile.name">
@@ -447,7 +495,9 @@ const LibraryToolbar = ({
 					value={query}
 					placeholder={i18n._(SEARCH_FAVORITES_DESCRIPTOR)}
 					aria-label={i18n._(SEARCH_FAVORITES_DESCRIPTOR)}
-					leftIcon={<MagnifyingGlassIcon size={16} weight="bold" data-flx="favorites.settings.toolbar.search-icon" />}
+					leftIcon={
+						<MagnifyingGlassIcon size={remFromPx(16)} weight="bold" data-flx="favorites.settings.toolbar.search-icon" />
+					}
 					onChange={(event) => onQuery(event.target.value)}
 					data-flx="favorites.settings.toolbar.search"
 				/>
@@ -498,6 +548,17 @@ const LibraryToolbar = ({
 						</button>
 					))}
 				</div>
+				<Button
+					variant="secondary"
+					small
+					onClick={() => pickAndUploadFavorites(i18n)}
+					data-flx="favorites.settings.toolbar.upload"
+				>
+					{i18n._(UPLOAD_FILES_DESCRIPTOR)}
+				</Button>
+				<Button variant="secondary" small onClick={openAddFavoriteLinks} data-flx="favorites.settings.toolbar.add-link">
+					{i18n._(ADD_FROM_LINKS_DESCRIPTOR)}
+				</Button>
 				<span className={styles.selectSlot} data-flx="favorites.settings.toolbar.select-slot">
 					<Button variant="secondary" small onClick={onToggleSelecting} data-flx="favorites.settings.toolbar.select">
 						{i18n._(selecting ? DONE_DESCRIPTOR : SELECT_DESCRIPTOR)}
@@ -594,6 +655,9 @@ export const FavoritesLibrary = observer(() => {
 	const [menuKey, setMenuKey] = useState<string | null>(null);
 	const [limit, setLimit] = useState(PAGE);
 	const gridRef = useRef<HTMLDivElement>(null);
+	const dropRef = useRef<HTMLDivElement>(null);
+	const loaded = FavoriteItems.status === 'loaded';
+	const dropping = useFavoritesDrop(dropRef, loaded);
 	useEffect(() => {
 		void FavoriteItemCommands.ensureLoaded();
 	}, []);
@@ -683,7 +747,6 @@ export const FavoritesLibrary = observer(() => {
 	const itemByKey = useMemo(() => new Map(known.map((item) => [item.renderKey, item])), [known]);
 	const menuItem = menuKey ? (itemByKey.get(menuKey) ?? null) : null;
 	const openItem = openKey ? (itemByKey.get(openKey) ?? null) : null;
-	const loaded = FavoriteItems.status === 'loaded';
 	const gridColumns = useGridColumns(gridRef, loaded && layout === 'grid' && visible.length > 0);
 	const openIndex = openKey && !selecting ? shown.findIndex((item) => item.renderKey === openKey) : -1;
 	const editorAfter =
@@ -714,123 +777,158 @@ export const FavoritesLibrary = observer(() => {
 			}
 			data-flx="favorites.settings.library"
 		>
-			{!loaded && <LibraryLoadState data-flx="favorites.settings.library-load-state" />}
-			{loaded && all.length === 0 && (
-				<LibraryNotice
-					icon={<StarIcon weight="fill" className={styles.emptyIcon} data-flx="favorites.settings.empty.icon" />}
-					title={i18n._(NO_FAVORITES_YET_DESCRIPTOR)}
-					text={i18n._(MobileLayout.enabled ? EMPTY_HINT_TOUCH_DESCRIPTOR : EMPTY_HINT_DESKTOP_DESCRIPTOR)}
-					data-flx="favorites.settings.empty"
-				/>
-			)}
-			{loaded && all.length > 0 && (
-				<>
-					<FavoritesStaleNotice className={styles.staleNotice} data-flx="favorites.settings.stale" />
-					<LibraryToolbar
-						query={query}
-						onQuery={setQuery}
-						kind={kind}
-						onKind={setKind}
-						sort={sort}
-						onSort={setSort}
-						layout={layout}
-						onLayout={setLayout}
-						selecting={selecting}
-						onToggleSelecting={() => {
-							if (selecting) selection.stopSelecting();
-							else selection.setSelecting(true);
-							setOpenKey(null);
-						}}
-						data-flx="favorites.settings.library-toolbar"
+			<div ref={dropRef} className={styles.libraryBody} data-flx="favorites.settings.library-body">
+				{dropping !== null && (
+					<div className={styles.dropOverlay} data-flx="favorites.settings.drop-overlay">
+						{dropping === 'links' ? (
+							<LinkIcon
+								weight="bold"
+								className={styles.dropOverlayIcon}
+								data-flx="favorites.settings.drop-overlay.link-icon"
+							/>
+						) : (
+							<FileArrowUpIcon
+								weight="fill"
+								className={styles.dropOverlayIcon}
+								data-flx="favorites.settings.drop-overlay.icon"
+							/>
+						)}
+						<span className={styles.dropOverlayText} data-flx="favorites.settings.drop-overlay.text">
+							{i18n._(dropping === 'links' ? DROP_LINKS_TO_ADD_DESCRIPTOR : DROP_TO_ADD_DESCRIPTOR)}
+						</span>
+					</div>
+				)}
+				{!loaded && <LibraryLoadState data-flx="favorites.settings.library-load-state" />}
+				{loaded && all.length === 0 && (
+					<LibraryNotice
+						icon={<StarIcon weight="fill" className={styles.emptyIcon} data-flx="favorites.settings.empty.icon" />}
+						title={i18n._(NO_FAVORITES_YET_DESCRIPTOR)}
+						text={i18n._(MobileLayout.enabled ? EMPTY_HINT_TOUCH_DESCRIPTOR : EMPTY_HINT_DESKTOP_DESCRIPTOR)}
+						action={
+							<Button
+								variant="secondary"
+								small
+								onClick={() => pickAndUploadFavorites(i18n)}
+								data-flx="favorites.settings.empty.upload"
+							>
+								{i18n._(UPLOAD_FILES_DESCRIPTOR)}
+							</Button>
+						}
+						data-flx="favorites.settings.empty"
 					/>
-					{visible.length === 0 && remote.pending && (
-						<LibraryNotice
-							action={<Spinner data-flx="favorites.settings.search-pending.spinner" />}
-							data-flx="favorites.settings.search-pending"
+				)}
+				{loaded && all.length > 0 && (
+					<>
+						<FavoritesStaleNotice className={styles.staleNotice} data-flx="favorites.settings.stale" />
+						<LibraryToolbar
+							query={query}
+							onQuery={setQuery}
+							kind={kind}
+							onKind={setKind}
+							sort={sort}
+							onSort={setSort}
+							layout={layout}
+							onLayout={setLayout}
+							selecting={selecting}
+							onToggleSelecting={() => {
+								if (selecting) selection.stopSelecting();
+								else selection.setSelecting(true);
+								setOpenKey(null);
+							}}
+							data-flx="favorites.settings.library-toolbar"
 						/>
-					)}
-					{visible.length === 0 && !remote.pending && (
-						<LibraryNotice
-							icon={
-								<MagnifyingGlassIcon
-									weight="bold"
-									className={styles.emptyIcon}
-									data-flx="favorites.settings.no-results.icon"
-								/>
-							}
-							title={i18n._(NO_RESULTS_DESCRIPTOR)}
-							text={i18n._(kind !== 'all' ? TRY_ANOTHER_SEARCH_DESCRIPTOR : TRY_ANOTHER_WORD_DESCRIPTOR)}
-							data-flx="favorites.settings.no-results"
-						/>
-					)}
-					{visible.length > 0 && layout === 'list' && (
-						<div className={styles.list} data-flx="favorites.settings.list">
-							{shown.map((item) => (
-								<ItemRow
-									key={item.renderKey}
-									item={item}
-									open={openKey === item.renderKey}
-									menuOpen={menuKey === item.renderKey}
-									selecting={selecting}
-									checked={selection.selected.has(item.id)}
-									focus={focus}
-									onClick={handleClick}
-									onKeyDown={handleKeyDown}
-									onMenu={openMenu}
-									data-flx="favorites.settings.item-row"
-								/>
-							))}
-							{sentinel}
-						</div>
-					)}
-					{visible.length > 0 && layout === 'grid' && (
-						<>
-							<div ref={gridRef} className={styles.grid} data-flx="favorites.settings.grid">
-								{shown.map((item, index) => (
-									<GridTile
+						{visible.length === 0 && remote.pending && (
+							<LibraryNotice
+								action={<Spinner data-flx="favorites.settings.search-pending.spinner" />}
+								data-flx="favorites.settings.search-pending"
+							/>
+						)}
+						{visible.length === 0 && !remote.pending && (
+							<LibraryNotice
+								icon={
+									<MagnifyingGlassIcon
+										weight="bold"
+										className={styles.emptyIcon}
+										data-flx="favorites.settings.no-results.icon"
+									/>
+								}
+								title={i18n._(NO_RESULTS_DESCRIPTOR)}
+								text={i18n._(kind !== 'all' ? TRY_ANOTHER_SEARCH_DESCRIPTOR : TRY_ANOTHER_WORD_DESCRIPTOR)}
+								data-flx="favorites.settings.no-results"
+							/>
+						)}
+						{visible.length > 0 && layout === 'list' && (
+							<div className={styles.list} data-flx="favorites.settings.list">
+								{shown.map((item) => (
+									<ItemRow
 										key={item.renderKey}
 										item={item}
 										open={openKey === item.renderKey}
 										menuOpen={menuKey === item.renderKey}
 										selecting={selecting}
 										checked={selection.selected.has(item.id)}
+										focus={focus}
 										onClick={handleClick}
 										onKeyDown={handleKeyDown}
 										onMenu={openMenu}
-										editor={
-											index === editorAfter && openItem ? (
-												<div className={clsx(styles.list, styles.gridEditor)} data-flx="favorites.settings.grid-editor">
-													<FavoriteItemEditor
-														key={openItem.renderKey}
-														item={openItem}
-														focus={focus}
-														data-flx="favorites.settings.grid-editor.editor"
-													/>
-												</div>
-											) : null
-										}
-										data-flx="favorites.settings.grid-tile-wrap"
+										data-flx="favorites.settings.item-row"
 									/>
 								))}
+								{sentinel}
 							</div>
-							{sentinel}
-						</>
-					)}
-					{selecting && (
-						<SelectBar
-							count={selection.selected.size}
-							allChecked={selection.allChecked}
-							someChecked={selection.someChecked}
-							onToggleAll={() =>
-								selection.setSelected(selection.allChecked ? new Set() : new Set(visible.map((item) => item.id)))
-							}
-							onExport={() => void exportFavorites(i18n, selection.selectedItems, {progressToast: true})}
-							onRemove={() => void removeSelected()}
-							data-flx="favorites.settings.library-select-bar"
-						/>
-					)}
-				</>
-			)}
+						)}
+						{visible.length > 0 && layout === 'grid' && (
+							<>
+								<div ref={gridRef} className={styles.grid} data-flx="favorites.settings.grid">
+									{shown.map((item, index) => (
+										<GridTile
+											key={item.renderKey}
+											item={item}
+											open={openKey === item.renderKey}
+											menuOpen={menuKey === item.renderKey}
+											selecting={selecting}
+											checked={selection.selected.has(item.id)}
+											onClick={handleClick}
+											onKeyDown={handleKeyDown}
+											onMenu={openMenu}
+											editor={
+												index === editorAfter && openItem ? (
+													<div
+														className={clsx(styles.list, styles.gridEditor)}
+														data-flx="favorites.settings.grid-editor"
+													>
+														<FavoriteItemEditor
+															key={openItem.renderKey}
+															item={openItem}
+															focus={focus}
+															data-flx="favorites.settings.grid-editor.editor"
+														/>
+													</div>
+												) : null
+											}
+											data-flx="favorites.settings.grid-tile-wrap"
+										/>
+									))}
+								</div>
+								{sentinel}
+							</>
+						)}
+						{selecting && (
+							<SelectBar
+								count={selection.selected.size}
+								allChecked={selection.allChecked}
+								someChecked={selection.someChecked}
+								onToggleAll={() =>
+									selection.setSelected(selection.allChecked ? new Set() : new Set(visible.map((item) => item.id)))
+								}
+								onExport={() => void exportFavorites(i18n, selection.selectedItems, {progressToast: true})}
+								onRemove={() => void removeSelected()}
+								data-flx="favorites.settings.library-select-bar"
+							/>
+						)}
+					</>
+				)}
+			</div>
 			{MobileLayout.enabled && (
 				<MenuBottomSheet
 					isOpen={menuItem !== null}

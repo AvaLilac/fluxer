@@ -61,7 +61,9 @@ import type {AccountEngineRendererAPI} from '@fluxer/desktop_ipc/src/AccountEngi
 import type {DesktopBootStateAPI} from '@fluxer/desktop_ipc/src/BootStateContract';
 import type {DesktopHandoffAPI} from '@fluxer/desktop_ipc/src/BrowserHandoffContract';
 import type {DesktopCapabilityManifest} from '@fluxer/desktop_ipc/src/CapabilityManifest';
+import type {DesktopTabsAPI} from '@fluxer/desktop_ipc/src/DesktopTabsContract';
 import type {DesktopFavoritesCopiesAPI} from '@fluxer/desktop_ipc/src/FavoritesCopiesContract';
+import type {FluxerVoiceRendererAPI} from '@fluxer/desktop_ipc/src/FluxerVoiceContract';
 import type {NativeGatewayTransportAPI} from '@fluxer/desktop_ipc/src/GatewayTransportContract';
 import type {DesktopKnownInstanceStorageAPI} from '@fluxer/desktop_ipc/src/KnownInstanceContract';
 import type {DesktopModuleAPI, DesktopUpdateAPI} from '@fluxer/desktop_ipc/src/ModuleContract';
@@ -88,6 +90,7 @@ export interface DesktopInfo {
 	chromeVersion: string;
 	nodeVersion: string;
 	waylandSession: boolean;
+	gamescopeSession: boolean;
 	portable: boolean;
 	flatpak: boolean;
 	flatpakAppId: string | null;
@@ -115,6 +118,12 @@ export interface DesktopWindowBehaviorSettings {
 	activeSmoothScrolling: boolean;
 	middleClickAutoscroll: boolean;
 	activeMiddleClickAutoscroll: boolean;
+}
+
+export interface LinuxAppMenuEntryState {
+	available: boolean;
+	enabled: boolean;
+	prompt: boolean;
 }
 
 export type UpdaterContext = 'user' | 'background' | 'focus';
@@ -310,6 +319,7 @@ export interface ElectronAPI {
 	windowMinimize: () => void;
 	windowMaximize: () => void;
 	windowClose: () => void;
+	windowShow: () => void;
 	windowIsMaximized: () => Promise<boolean>;
 	windowIsShown: () => Promise<boolean>;
 	onWindowShownChange: (callback: (shown: boolean) => void) => () => void;
@@ -340,6 +350,9 @@ export interface ElectronAPI {
 	autostartIsEnabled: () => Promise<boolean>;
 	autostartIsInitialized: () => Promise<boolean>;
 	autostartMarkInitialized: () => Promise<void>;
+	linuxAppMenuEntryGet: () => Promise<LinuxAppMenuEntryState>;
+	linuxAppMenuEntrySet: (enabled: boolean) => Promise<LinuxAppMenuEntryState>;
+	linuxAppMenuEntryDismissPrompt: () => Promise<void>;
 	checkMediaAccess: (type: MediaAccessType) => Promise<MediaAccessStatus>;
 	requestMediaAccess: (type: MediaAccessType) => Promise<boolean>;
 	openMediaAccessSettings: (type: MediaAccessType) => Promise<void>;
@@ -350,7 +363,7 @@ export interface ElectronAPI {
 	requestScreenRecordingPermission: () => Promise<InputMonitoringPermissionStatus>;
 	downloadFile: (url: string, defaultPath: string, sha256?: string | null) => Promise<DownloadFileResult>;
 	showNotification: (options: NotificationOptions) => Promise<NotificationResult>;
-	shouldPlayNotificationSound: () => Promise<boolean>;
+	shouldPlayNotificationSound: (purpose?: 'call-ring') => Promise<boolean>;
 	getStreamerModeCaptureAppStatus: () => Promise<StreamerModeCaptureAppStatus>;
 	closeNotification: (id: string) => void;
 	closeNotifications: (ids: Array<string>) => void;
@@ -377,6 +390,10 @@ export interface ElectronAPI {
 	setDirectMessagesAvailable: (available: boolean) => void;
 	acquireStreamingPriority: () => void;
 	releaseStreamingPriority: () => void;
+	acquireCallPriority: () => void;
+	releaseCallPriority: () => void;
+	acquireViewerDisplayAwake: () => void;
+	releaseViewerDisplayAwake: () => void;
 	getStreamingPriorityDiagnostics: () => Promise<StreamingPriorityDiagnostics>;
 	onTrayAction: (callback: (action: TrayActionPayload) => void) => () => void;
 	globalKeyHookStart: () => Promise<boolean>;
@@ -434,6 +451,7 @@ export interface ElectronAPI {
 	setDisplayMediaPortalPreference: (preference: DisplayMediaPortalSurfacePreference) => Promise<void>;
 	getAppMetrics?: () => Promise<AppMetricsSnapshot>;
 	capabilities: DesktopCapabilityManifest;
+	tabs: DesktopTabsAPI;
 	desktopModules: DesktopModuleAPI;
 	desktopUpdate: DesktopUpdateAPI;
 	reportLastRoute: (routePath: string) => void;
@@ -446,6 +464,7 @@ export interface ElectronAPI {
 	desktopHandoff: DesktopHandoffAPI;
 	nativeGatewayTransport: NativeGatewayTransportAPI;
 	accountEngine: AccountEngineRendererAPI;
+	fluxerVoice: FluxerVoiceRendererAPI;
 	otherPlatformTemplate: OtherPlatformTemplateAPI;
 	bootState?: DesktopBootStateAPI;
 }

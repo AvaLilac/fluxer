@@ -12,19 +12,8 @@ fn int_env(key: String, default: Int) -> Int {
   get_env(atom.create("fluxer_gateway"), atom.create(key), default)
 }
 
-pub fn enabled() -> Bool {
-  stage_channels.current().enabled
-}
-
-pub fn everyone() -> Bool {
-  stage_channels.current().everyone
-}
-
 pub fn available(facts: GuildFacts) -> Bool {
-  let config = stage_channels.current()
-  config.enabled
-  && !guild.has_feature(facts, "STAGE_CHANNELS_DISABLED")
-  && { config.everyone || guild.has_feature(facts, "STAGE_CHANNELS") }
+  !guild.has_feature(facts, "STAGE_CHANNELS_DISABLED")
 }
 
 pub fn max_participants() -> Int {
@@ -41,6 +30,14 @@ pub fn max_speakers() -> Int {
 
 pub fn request_queue_max() -> Int {
   stage_channels.current().request_queue_max |> int.clamp(1, 100_000)
+}
+
+pub fn request_queue_share_pct() -> Int {
+  int_env("stage_request_queue_share_pct", 10) |> int.clamp(1, 100)
+}
+
+pub fn request_budget(audience: Int) -> Int {
+  int.max(request_queue_max(), audience * request_queue_share_pct() / 100)
 }
 
 pub fn join_rate() -> Int {
@@ -105,6 +102,10 @@ pub fn large_guild_members() -> Int {
 
 pub fn join_hold_ms() -> Int {
   stage_channels.current().join_hold_ms |> int.clamp(0, 4000)
+}
+
+pub fn join_held_max_ms() -> Int {
+  int_env("stage_join_held_max_ms", 60_000) |> int.clamp(1000, 60_000)
 }
 
 pub fn watch_coalesce_ms() -> Int {

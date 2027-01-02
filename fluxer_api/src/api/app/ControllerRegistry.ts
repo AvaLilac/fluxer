@@ -32,6 +32,7 @@ import {OAuth2Controller} from '@app/api/oauth/OAuth2Controller';
 import {OpenAPIController} from '@app/api/openapi/OpenAPIController';
 import {OperatorPassController} from '@app/api/operator_pass/OperatorPassController';
 import {PremiumController} from '@app/api/premium/PremiumController';
+import {PublicStatsController} from '@app/api/public_stats/PublicStatsController';
 import {ReadStateController} from '@app/api/read_state/ReadStateController';
 import {ReportController} from '@app/api/report/ReportController';
 import {InternalRpcController} from '@app/api/rpc/InternalRpcController';
@@ -44,11 +45,17 @@ import {ThemeController} from '@app/api/theme/ThemeController';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {UnfurlController} from '@app/api/unfurl/UnfurlController';
 import {UserController} from '@app/api/user/controllers/UserController';
+import {SoundboardSendController} from '@app/api/voice/soundboard/SoundboardSendController';
+import {VoiceFluxerVoiceOutcomeReportController} from '@app/api/voice/VoiceFluxerVoiceOutcomeReportController';
+import {VoiceFluxerVoiceServerCheckController} from '@app/api/voice/VoiceFluxerVoiceServerCheckController';
+import {VoiceIdentityController} from '@app/api/voice/VoiceIdentityController';
 import {VoiceNodeController} from '@app/api/voice/VoiceNodeController';
 import {VoiceP2pConnectionReportController} from '@app/api/voice/VoiceP2pConnectionReportController';
 import {WebhookController} from '@app/api/webhook/WebhookController';
+import {plugins} from '@app/plugin/PluginRegistry';
 
 export function registerControllers(routes: HonoApp, config: APIConfig): void {
+	plugins.routes(routes);
 	registerExtensionRoutes(routes);
 	InternalRpcController(routes);
 	GatewayController(routes);
@@ -65,6 +72,7 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	BlueskyOAuthController(routes);
 	OAuthConnectionController(routes);
 	InstanceController(routes);
+	PublicStatsController(routes);
 	ActivityPubController(routes);
 	OpenAPIController(routes);
 	DownloadController(routes);
@@ -86,6 +94,10 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	}
 	UserController(routes);
 	VoiceP2pConnectionReportController(routes);
+	VoiceFluxerVoiceOutcomeReportController(routes);
+	VoiceFluxerVoiceServerCheckController(routes);
+	VoiceIdentityController(routes);
+	SoundboardSendController(routes);
 	VoiceNodeController(routes);
 	WebhookController(routes);
 	OAuth2Controller(routes);
@@ -96,4 +108,5 @@ export function registerControllers(routes: HonoApp, config: APIConfig): void {
 	StripeController(routes);
 	DonationController(routes);
 	AttachmentMediaController(routes);
+	plugins.assertNoOverlap(routes);
 }

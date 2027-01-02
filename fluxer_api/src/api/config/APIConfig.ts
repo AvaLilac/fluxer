@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type {AdminServiceAccounts} from '@app/api/admin/AdminServiceAccounts';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
-import type {AdminAccessMode, CachePurgeAdapterName, VoiceTurnServerConfig} from '@fluxer/config/src/MasterConfig';
+import type {
+	AdminAccessMode,
+	CachePurgeAdapterName,
+	VoiceDirectTurnConfig,
+	VoiceTurnServerConfig,
+} from '@fluxer/config/src/MasterConfig';
 import type {AccountIdentityMode, TagStyle} from '@fluxer/constants/src/AccountIdentityConstants';
 import type {SmtpTlsMode} from '@fluxer/constants/src/SmtpConstants';
 import type {GeoEntry} from '@fluxer/schema/src/domains/geolocation/GeolocationSchemas';
@@ -27,6 +33,7 @@ interface SmtpConfig {
 	username: string;
 	password: string;
 	tlsMode: SmtpTlsMode | null;
+	headers?: Record<string, string>;
 }
 
 interface APICachePurgeTarget {
@@ -60,6 +67,7 @@ export interface APIConfig {
 	port: number;
 	host?: string;
 	metricsPort?: number;
+	adminPort?: number;
 	headersTimeoutMs: number;
 	requestTimeoutMs: number;
 	maxInflightRequests: number;
@@ -131,7 +139,8 @@ export interface APIConfig {
 	mediaProxy: {
 		host: string;
 		port: number;
-		secretKey: string;
+		internalKey: string;
+		urlSigningKey: string;
 		uploadRelay: {
 			endpoint: string;
 			relaySecretBase64: string;
@@ -204,6 +213,7 @@ export interface APIConfig {
 		enabled: boolean;
 		provider: 'smtp' | 'none';
 		webhookSecret?: string;
+		sendgridWebhookPublicKey?: string;
 		fromEmail: string;
 		fromName: string;
 		replyToEmail: string;
@@ -214,7 +224,7 @@ export interface APIConfig {
 		fallback?: {
 			domains: Array<string>;
 			failover: boolean;
-			smtp: SmtpConfig & {headers?: Record<string, string>};
+			smtp: SmtpConfig;
 		};
 	};
 	blocklistFeeds: {
@@ -242,6 +252,7 @@ export interface APIConfig {
 		};
 		p2pStunUrls?: Array<string>;
 		turnServers: Array<VoiceTurnServerConfig>;
+		directTurn: VoiceDirectTurnConfig | null;
 		joinAllowPrivateEndpoints: boolean;
 		healthIntervalMs: number;
 		participantSweepEnabled: boolean;
@@ -280,8 +291,12 @@ export interface APIConfig {
 	};
 	adminAccess: {
 		sessionTokens: AdminAccessMode;
+		publicPort: AdminAccessMode;
+		apiKeysEnabled: boolean;
+		serviceAccounts: AdminServiceAccounts | null;
 		apiKeyMaxDays: number;
 		serviceApiKeyIds: ReadonlySet<string>;
+		operatorSocketEnabled: boolean;
 	};
 	admin: {
 		oauthClientSecret?: string;
@@ -309,6 +324,8 @@ export interface APIConfig {
 			scope: string;
 			displayName: string;
 			allowedDomains: Array<string>;
+			sessionLifetimeMode: string;
+			sessionLifetimeDays: number | null;
 		};
 		passkeys: {
 			rpName: string;
@@ -356,6 +373,7 @@ export interface APIConfig {
 	discovery: {
 		enabled: boolean;
 		minMemberCount: number;
+		applicationsPaused: boolean;
 	};
 	paymentDisputes: {
 		closureEffectiveAt: Date | null;

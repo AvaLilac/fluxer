@@ -12,11 +12,15 @@ import {
 	type InvitePauseResult,
 	pauseGuildInvites,
 } from '@app/api/guild/services/GuildInvitePauseApplier';
+import {emitAdminAction} from '@app/api/infrastructure/events/DomainEvents';
 import type {KVBulkMessageDeletionQueueService} from '@app/api/infrastructure/KVBulkMessageDeletionQueueService';
 import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
 import type {User} from '@app/api/models/User';
 import {clearNewConversationLimit, setNewConversationLimit} from '@app/api/user/NewConversationLimit';
+import {isUnderLegalHold} from '@app/api/user/UserHelpers';
 import {dispatchUserUpdate} from '@app/api/user/UserMappers';
+import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
+import {ConflictError} from '@fluxer/errors/src/domains/core/ConflictError';
 import {UnknownGuildError} from '@fluxer/errors/src/domains/guild/UnknownGuildError';
 import {snowflakeToDate} from '@fluxer/snowflake/src/Snowflake';
 import {ms} from 'itty-time';
@@ -78,12 +82,19 @@ export class AdminRestrictionService {
 			auditLogReason: actor.auditLogReason,
 			metadata,
 		});
+		emitAdminAction(actor.adminUserId, userId, 'update_restrictions');
 		return {user: await mapUserToAdminResponse(user, this.deps.apiContext.services.cache, actor.acls)};
 	}
 
 	async scheduleMessageDeletion(userId: UserID, data: {archive: boolean}, actor: AdminActor) {
 		const users = this.deps.apiContext.services.users;
 		const user = await users.findUniqueAssert(userId);
+		if (isUnderLegalHold(user)) {
+			throw new ConflictError({
+				code: APIErrorCodes.CONFLICT,
+				message: 'This account is under legal hold, so its messages cannot be deleted until the hold is lifted',
+			});
+		}
 		const now = Date.now();
 		const archiveId = data.archive ? await this.archiveBeforeDeletion(userId, actor.adminUserId, now) : null;
 		const target = now + this.deps.messageDeletionDelayMs;
@@ -114,6 +125,7 @@ export class AdminRestrictionService {
 				...(archiveId ? ([['archive_id', archiveId]] as Array<[string, string]>) : []),
 			]),
 		});
+		emitAdminAction(actor.adminUserId, userId, 'schedule_bulk_message_deletion');
 		return {user: await mapUserToAdminResponse(scheduled, this.deps.apiContext.services.cache, actor.acls)};
 	}
 
@@ -140,6 +152,7 @@ export class AdminRestrictionService {
 				['invites_paused_until', pausedUntil ?? 'none'],
 			]),
 		});
+		emitAdminAction(actor.adminUserId, guildId, 'pause_guild_invites', {targetType: 'guild'});
 		return {status: result.status, invites_paused_until: pausedUntil};
 	}
 

@@ -67,6 +67,8 @@ rexctl config set FLUXER_SEARCH_ENGINE none
 
 rexctl checks the value, shows what restarts and for about how long, and asks first. `rexctl config get` shows one setting, and `rexctl config list --all` every setting.
 
+rexctl writes `fluxer.env` itself. A line you add to it by hand becomes one of your settings the next time rexctl changes anything, and rexctl tells you when it does.
+
 </TabItem>
 </Tabs>
 
@@ -154,6 +156,30 @@ With `docker run`, pass `-v /mnt/disk/fluxer:/var/lib/fluxer` in place of `-v fl
 <TabItem label="Linux by hand">
 
 Fluxer keeps its data in `/var/lib/fluxer`. Mount the disk there before you create that folder in the [install steps](/operator/linux-manual/). The folder on the disk then belongs to the `fluxer` account.
+
+To use a folder on the disk such as `/srv/fluxer`, set [`FLUXER_DATA_DIR`](/operator/settings/#fluxer_data_dir). Create the folder for the `fluxer` account first. Under systemd, Fluxer can't create it.
+
+```sh
+install -d -o fluxer -g fluxer -m 0750 /srv/fluxer
+```
+
+Run `systemctl edit fluxerd` and add a drop-in that sets the folder and lets Fluxer write to it.
+
+```ini
+[Service]
+Environment=FLUXER_DATA_DIR=/srv/fluxer
+ReadWritePaths=/srv/fluxer
+```
+
+The `fluxerd` commands you run yourself don't read the unit. Run them with `env FLUXER_DATA_DIR=/srv/fluxer` in front, as in the restore below. On an instance that already runs, [make a backup](/operator/backups/) first, then stop Fluxer, restore the backup into the new folder and start Fluxer again.
+
+```sh
+systemctl stop fluxerd
+runuser -u fluxer -- env FLUXER_DATA_DIR=/srv/fluxer /opt/fluxer/current/bin/fluxerd restore /var/lib/fluxer/backups/<file>.tar.zst
+systemctl start fluxerd
+```
+
+Keep `TMPDIR` outside the data folder. Fluxer empties the `tmp` folder in it each time it starts.
 
 </TabItem>
 <TabItem label="With rexctl">
@@ -269,6 +295,33 @@ Fluxer can move people from the old address of the web app to a new one. Their s
 6. Turn on the domain migration in the admin panel under Domain Migration, and set how many accounts and signed-out devices move, where 10000 is everyone. With rexctl, run `rexctl config set domain_migration.enabled=true domain_migration.rollout_basis_points=10000 domain_migration.anonymous_rollout_basis_points=10000`.
 
 People who open the old domain then move to the new one. Turning the domain migration off stops new moves at once. Web apps installed on a computer move too once you turn on standalone forwarding there, which needs the new origin in [`FLUXER_APP_PROXY_MANIFEST_SCOPE_EXTENSIONS`](/operator/settings/#fluxer_app_proxy_manifest_scope_extensions) and a `/.well-known/web-app-origin-association` file on the new domain.
+
+## Serve the admin panel on its own address
+
+The admin panel is at `/admin` on your domain. To serve it on a host of its own instead, such as `https://admin.example.com`:
+
+1. Add a DNS record for the host that points to the same place as your domain, such as a CNAME to your domain.
+2. Set [`FLUXER_ADMIN_ENDPOINT`](/operator/settings/#fluxer_admin_endpoint) to the new address. With rexctl, run `rexctl config set FLUXER_ADMIN_ENDPOINT https://admin.example.com`.
+
+The edge then serves the admin panel at the root of that host, and `/admin` on your domain redirects there. It gets a certificate for the host the same way as for your domain, so ports 80 and 443 have to be open on this machine for both, and `rexctl doctor` checks that the host points here. With your own certificate in [`FLUXER_EDGE_TLS`](/operator/settings/#fluxer_edge_tls), the certificate has to cover both hosts. Behind your own proxy or a tunnel, send the host to Fluxer too, and give it a certificate there. If you sign in to the admin panel through single sign-on, also register the new address followed by `/sso/callback` with your provider.
+
+To keep a path on the new host, add it to the address, such as `https://admin.example.com/panel`.
+
+## Share public statistics
+
+Your instance can share how many people use it at `/.well-known/fluxer-stats` on your domain, in the same format as fluxer.com. It needs the Postgres database. On an instance that uses Cassandra the setting can't be turned on. Anyone can read it, so it stays off until you turn it on in the admin panel under Public statistics. With rexctl, run `rexctl config set public_stats.enabled=true`.
+
+While it's on, the current number of users is always shared. The count leaves out bots, system accounts, deleted and banned accounts, and paused accounts. You choose what else to share:
+
+| Setting | What it adds | Default |
+| --- | --- | --- |
+| `public_stats.user_history` | The number of users at the end of each period and how much it changed | On |
+| `public_stats.signups` | How many accounts were created in each period, and the running total | Off |
+| `public_stats.granularities` | The periods to share, from `minute`, `hour`, `day` and `month` | `day,month` |
+
+On a small instance, the number of users or new accounts by minute or hour can show when a person joined or left. The current number of users changes every minute, so someone who checks it often can see the same thing. Share only the day and month periods unless your instance is large.
+
+Fluxer counts once a minute, and the documents change at most once a minute. It keeps the number of users for each minute for 7 days, for each hour for 90 days, and for each day and month for good. Only totals are shared, never usernames, IDs or anything about communities. A period you don't share, and every path while the setting is off, returns 404. Browsers and caches in front of your instance can keep showing documents they already have for a few minutes after you turn it off. Start at `/.well-known/fluxer-stats/`, which lists every document, and `/.well-known/fluxer-stats/schema.json` describes each field.
 
 ## Put the container on your own network
 

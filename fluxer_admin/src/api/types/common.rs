@@ -39,6 +39,7 @@ pub fn deserialize_string_or_u64<'de, D: Deserializer<'de>>(d: D) -> Result<u64,
 pub struct AdminUserMeResponse {
     pub user: AdminUser,
     pub pending_registration_count: Option<u32>,
+    pub api_keys_enabled: Option<bool>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -86,6 +87,8 @@ pub struct AdminUser {
     pub email_verified: bool,
     #[serde(default)]
     pub email_bounced: bool,
+    #[serde(default)]
+    pub email_bounce: Option<AdminEmailBounce>,
     pub global_name: Option<String>,
     pub bio: Option<String>,
     pub pronouns: Option<String>,
@@ -127,6 +130,8 @@ pub struct AdminUser {
     pub temp_banned_until: Option<String>,
     pub pending_deletion_at: Option<String>,
     pub pending_bulk_message_deletion_at: Option<String>,
+    #[serde(default)]
+    pub content_hidden_since: Option<String>,
     pub deletion_reason_code: Option<i32>,
     pub deletion_public_reason: Option<String>,
     #[serde(default)]
@@ -141,6 +146,15 @@ pub struct AdminUser {
     pub last_active_ip: Option<String>,
     pub last_active_ip_reverse: Option<String>,
     pub last_active_location: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct AdminEmailBounce {
+    pub bounced_at: Option<String>,
+    pub reason: Option<String>,
+    pub provider: Option<String>,
+    pub details: Option<String>,
+    pub delivered_after_bounce_at: Option<String>,
 }
 
 pub fn account_tier_label(tier: AccountTierSchema) -> &'static str {

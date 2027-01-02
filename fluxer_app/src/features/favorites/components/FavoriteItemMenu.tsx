@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import Channels from '@app/features/channel/state/Channels';
 import * as FavoriteItemCommands from '@app/features/favorites/commands/FavoriteItemCommands';
 import {
 	ADD_TO_FAVORITES_DESCRIPTOR,
@@ -12,22 +13,27 @@ import {
 	RESTORE_DESCRIPTOR,
 	SEND_DESCRIPTOR,
 	SHOW_IN_FOLDER_DESCRIPTOR,
+	UPLOAD_AGAIN_DESCRIPTOR,
 } from '@app/features/favorites/components/FavoritesMessages';
 import {useFavoriteToggle} from '@app/features/favorites/hooks/useFavoriteToggle';
 import type {FavoriteItem} from '@app/features/favorites/models/FavoriteItem';
 import FavoritesCopies from '@app/features/favorites/state/FavoritesCopies';
-import {fetchableFileUrl} from '@app/features/favorites/utils/FavoritesFiles';
+import {downloadNameFor, fetchableFileUrl} from '@app/features/favorites/utils/FavoritesFiles';
 import {type FavoriteTarget, favoriteItemLink} from '@app/features/favorites/utils/FavoriteTargets';
 import {createDownloadHandler} from '@app/features/messaging/utils/FileDownloadUtils';
 import {goToMessage} from '@app/features/messaging/utils/MessageNavigator';
+import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {isApplePlatform} from '@app/features/platform/utils/PlatformHelpers';
+import {remFromPx} from '@app/features/theme/layout/RemFromPx';
+import {FavoriteIcon} from '@app/features/ui/action_menu/ContextMenuIcons';
 import {copyMediaLinkToClipboard} from '@app/features/ui/action_menu/items/MediaMenuData';
 import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
 import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {formatKeyHintText} from '@app/features/ui/keybind_hint/KeybindHint';
 import type {MenuGroupType} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
+import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import type {I18n} from '@lingui/core';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
@@ -39,9 +45,9 @@ import {
 	LinkIcon,
 	PaperPlaneRightIcon,
 	PencilSimpleIcon,
-	StarIcon,
 	TagIcon,
 	TrashIcon,
+	UploadSimpleIcon,
 } from '@phosphor-icons/react';
 import {observer} from 'mobx-react-lite';
 
@@ -68,6 +74,12 @@ interface FavoriteMenuEntry {
 	danger?: boolean;
 }
 
+function canOpenChannel(channelId: string): boolean {
+	const channel = Channels.getChannel(channelId);
+	if (!channel) return false;
+	return !channel.guildId || Permission.can(Permissions.VIEW_CHANNEL, channel);
+}
+
 function downloadType(item: FavoriteItem): 'image' | 'gif' | 'video' | 'audio' | 'file' {
 	if (item.kind === 'gif') return item.contentType.startsWith('video/') ? 'video' : 'gif';
 	if (item.kind === 'video' || item.kind === 'audio') return item.kind;
@@ -78,12 +90,14 @@ function downloadType(item: FavoriteItem): 'image' | 'gif' | 'video' | 'audio' |
 function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions): Array<FavoriteMenuEntry> {
 	const entries: Array<FavoriteMenuEntry> = [];
 	const hasLocal = FavoritesCopies.hasLocalCopy(item.id);
-	if (actions.onSend && !item.isUnavailable) {
+	if (actions.onSend && (!item.isUnavailable || FavoritesCopies.sendsFromLocalCopy(item))) {
 		entries.push({
 			key: 'send',
 			group: 1,
 			label: i18n._(SEND_DESCRIPTOR),
-			icon: <PaperPlaneRightIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.send-icon" />,
+			icon: (
+				<PaperPlaneRightIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.send-icon" />
+			),
 			onClick: actions.onSend,
 			shortcut: formatKeyHintText(i18n, {key: 'Enter'}),
 		});
@@ -93,16 +107,16 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			key: 'rename',
 			group: 1,
 			label: i18n._(RENAME_DESCRIPTOR),
-			icon: <PencilSimpleIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.rename-icon" />,
-			onClick: actions.onRename,
+			icon: <PencilSimpleIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.rename-icon" />,
+			onClick: () => requestAnimationFrame(actions.onRename),
 			shortcut: formatKeyHintText(i18n, {key: 'F2'}),
 		},
 		{
 			key: 'tags',
 			group: 1,
 			label: i18n._(EDIT_TAGS_DESCRIPTOR),
-			icon: <TagIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.tag-icon" />,
-			onClick: actions.onEditTags,
+			icon: <TagIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.tag-icon" />,
+			onClick: () => requestAnimationFrame(actions.onEditTags),
 		},
 	);
 	if (!item.isUnavailable) {
@@ -110,17 +124,17 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			key: 'copy-link',
 			group: 2,
 			label: i18n._(COPY_LINK_DESCRIPTOR),
-			icon: <LinkIcon weight="bold" size={20} data-flx="favorites.favorite-item-menu.link-icon" />,
+			icon: <LinkIcon weight="bold" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.link-icon" />,
 			onClick: () => void copyMediaLinkToClipboard({i18n, originalSrc: favoriteItemLink(item)}),
 		});
 	}
 	const origin = item.sourceMessageLink;
-	if (origin) {
+	if (origin && canOpenChannel(origin.channelId)) {
 		entries.push({
 			key: 'jump',
 			group: 2,
 			label: i18n._(JUMP_TO_MESSAGE_DESCRIPTOR),
-			icon: <ChatTextIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.chat-icon" />,
+			icon: <ChatTextIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.chat-icon" />,
 			onClick: () => goToMessage(origin.channelId, origin.messageId),
 		});
 	}
@@ -129,7 +143,7 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			key: 'reveal',
 			group: 2,
 			label: i18n._(SHOW_IN_FOLDER_DESCRIPTOR),
-			icon: <FolderOpenIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.folder-icon" />,
+			icon: <FolderOpenIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.folder-icon" />,
 			onClick: () => FavoritesCopies.reveal(item.id),
 		});
 	} else if (item.kind !== 'link' && !item.isUnavailable) {
@@ -137,11 +151,13 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			key: 'download',
 			group: 2,
 			label: i18n._(DOWNLOAD_DESCRIPTOR),
-			icon: <DownloadSimpleIcon weight="bold" size={20} data-flx="favorites.favorite-item-menu.download-icon" />,
+			icon: (
+				<DownloadSimpleIcon weight="bold" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.download-icon" />
+			),
 			onClick: () => {
 				void fetchableFileUrl(item.wire)
 					.then((url) => {
-						if (url) void createDownloadHandler(url, downloadType(item), item.name)();
+						if (url) void createDownloadHandler(url, downloadType(item), downloadNameFor(item.wire))();
 					})
 					.catch((error) => {
 						logger.warn('Failed to download a favorite:', error);
@@ -150,12 +166,26 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 			},
 		});
 	}
-	if (FavoritesCopies.canRestore(item)) {
+	if (FavoritesCopies.canUploadAgain(item)) {
+		entries.push({
+			key: 'upload-again',
+			group: 2,
+			label: i18n._(UPLOAD_AGAIN_DESCRIPTOR),
+			icon: <UploadSimpleIcon weight="bold" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.upload-icon" />,
+			onClick: () => void FavoritesCopies.uploadAgain(item),
+		});
+	} else if (FavoritesCopies.canRestore(item)) {
 		entries.push({
 			key: 'restore',
 			group: 2,
 			label: i18n._(RESTORE_DESCRIPTOR),
-			icon: <ArrowCounterClockwiseIcon weight="bold" size={20} data-flx="favorites.favorite-item-menu.restore-icon" />,
+			icon: (
+				<ArrowCounterClockwiseIcon
+					weight="bold"
+					size={remFromPx(20)}
+					data-flx="favorites.favorite-item-menu.restore-icon"
+				/>
+			),
 			onClick: () => void FavoritesCopies.restore(i18n, item),
 		});
 	}
@@ -163,7 +193,7 @@ function entriesFor(i18n: I18n, item: FavoriteItem, actions: FavoriteItemActions
 		key: 'remove',
 		group: 3,
 		label: i18n._(REMOVE_FROM_FAVORITES_DESCRIPTOR),
-		icon: <TrashIcon weight="fill" size={20} data-flx="favorites.favorite-item-menu.trash-icon" />,
+		icon: <TrashIcon weight="fill" size={remFromPx(20)} data-flx="favorites.favorite-item-menu.trash-icon" />,
 		danger: true,
 		onClick: () => void FavoriteItemCommands.unfavorite(i18n, item),
 		shortcut: formatKeyHintText(i18n, isApplePlatform() ? {key: 'Backspace', ctrlOrMeta: true} : {key: 'Delete'}),
@@ -245,13 +275,7 @@ export const FavoriteToggleMenuItem = observer(
 		if (!target) return null;
 		return (
 			<MenuItem
-				icon={
-					<StarIcon
-						weight={favorite.isFavorited ? 'fill' : 'bold'}
-						size={20}
-						data-flx="favorites.favorite-toggle-menu-item.icon"
-					/>
-				}
+				icon={<FavoriteIcon size={20} data-flx="favorites.favorite-toggle-menu-item.icon" />}
 				onClick={() => {
 					favorite.toggle();
 					onClose();

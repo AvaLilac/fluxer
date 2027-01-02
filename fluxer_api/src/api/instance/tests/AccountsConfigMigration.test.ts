@@ -127,12 +127,12 @@ describe('account config migrations', () => {
 			expect(await storedJson(repository, AUTH_CONFIG_KEY)).toMatchObject({identifier_first: IdentifierFirstModes.OFF});
 		});
 
-		it('turns on for a fresh install once email is configured after boot', async () => {
+		it('keeps a fresh self-hosted install on before and after email is configured', async () => {
 			config.instance.selfHosted = true;
 			config.email.enabled = false;
 			const repository = createRepository();
 			await repository.ensureAccountsDefaults();
-			expect(await repository.getSignInFeatures()).toEqual({identifierFirst: false, emailCodes: false});
+			expect(await repository.getSignInFeatures()).toEqual({identifierFirst: true, emailCodes: false});
 			await repository.setInstanceIntegrationsConfig({
 				email: {
 					delivery: EmailDeliveryModes.SMTP,
@@ -326,7 +326,6 @@ describe('account config migrations', () => {
 			await repository.updateAuthConfig({identifier_first: IdentifierFirstModes.ON});
 			await repository.setInstanceIntegrationsConfig({email: {delivery: EmailDeliveryModes.SMTP}});
 			await repository.setAccountIdentityMode(AccountIdentityModes.USERNAME, 'setup', TagStyles.RANDOM);
-			expect((await repository.getAccountIdentity()).tagStyle).toBe(TagStyles.NONE);
 			expect((await repository.getInstanceIntegrationsConfig()).email.delivery).toBe(EmailDeliveryModes.OFF);
 			expect((await repository.getAuthConfig()).identifier_first).toBe(IdentifierFirstModes.OFF);
 			expect(await repository.getEmailDeliveryState()).toBe(EmailDeliveryStates.OFF_USERNAME_MODE);

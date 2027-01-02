@@ -305,8 +305,8 @@ const EmbedVideo: FC<EmbedVideoProps> = observer(
 						sourceChannel={messageViewContext?.channel}
 						originalSrc={src}
 						type="video"
-						contentHash={contentHash}
 						attachmentId={attachmentId}
+						embedIndex={embedIndex}
 						defaultName={defaultName}
 						defaultAltText={alt}
 						snapshotIndex={snapshotIndex}
@@ -322,6 +322,7 @@ const EmbedVideo: FC<EmbedVideoProps> = observer(
 				src,
 				contentHash,
 				attachmentId,
+				embedIndex,
 				defaultName,
 				alt,
 				onDelete,
@@ -552,7 +553,7 @@ const EmbedVideo: FC<EmbedVideoProps> = observer(
 									alt=""
 									aria-hidden={true}
 									className={styles.blurThumbnail}
-									style={{filter: 'blur(40px)'}}
+									style={{filter: 'blur(2.5rem)'}}
 									data-flx="channel.embeds.media.embed-video.blur-thumbnail"
 								/>
 							)}

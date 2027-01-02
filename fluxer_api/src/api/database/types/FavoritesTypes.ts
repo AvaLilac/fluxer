@@ -38,6 +38,7 @@ export interface FavoriteItemRow {
 	stored_attachment_id: AttachmentID | null;
 	stored_filename: string | null;
 	stored_size: bigint | null;
+	stored_expires_at: Date | null;
 	favorited_at: Date;
 	last_used_at: Date | null;
 	use_count: number | null;
@@ -80,6 +81,7 @@ export const FAVORITE_ITEM_COLUMNS = [
 	'stored_attachment_id',
 	'stored_filename',
 	'stored_size',
+	'stored_expires_at',
 	'favorited_at',
 	'last_used_at',
 	'use_count',
@@ -118,6 +120,16 @@ export const FAVORITES_FILE_COLUMNS = [
 	'item_id',
 	'filename',
 ] as const satisfies ReadonlyArray<keyof FavoritesFileRow>;
+
+export interface FavoritesSourceRow {
+	attachment_id: AttachmentID;
+	user_id: UserID;
+	item_id: FavoriteItemID;
+}
+
+export const FAVORITES_SOURCE_COLUMNS = ['attachment_id', 'user_id', 'item_id'] as const satisfies ReadonlyArray<
+	keyof FavoritesSourceRow
+>;
 
 export interface FavoritesStateRow {
 	user_id: UserID;

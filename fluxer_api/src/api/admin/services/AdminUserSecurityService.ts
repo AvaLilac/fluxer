@@ -11,6 +11,7 @@ import {visibleWebAuthnCredentials} from '@app/api/auth/services/PasskeyRelyingP
 import {RecoveryKitRepository} from '@app/api/auth/services/RecoveryKitRepository';
 import {createPasswordResetToken, createUserID, type UserID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
+import {enqueueOpenPollVoteRemoval} from '@app/api/channel/services/interaction/PollVoteRemoval';
 import {
 	FEATURE_LIMIT_PREMIUM_FLAGS,
 	FEATURE_LIMIT_USER_FLAGS,
@@ -33,6 +34,8 @@ import {
 	type PartialUserChangePropagationDeps,
 	propagateUserUpdate,
 } from '@app/api/user/services/PartialUserChangePropagation';
+import {queueUserHarvest} from '@app/api/user/UserHarvestQueue';
+import {UserHarvestRepository} from '@app/api/user/UserHarvestRepository';
 import {clearPerksSanitizedFlag, createPremiumClearPatch} from '@app/api/user/UserHelpers';
 import {mapWebAuthnCredentialToResponse} from '@app/api/user/UserMappers';
 import {resolveAssignedTraits, UserTraits} from '@app/api/user/UserTraits';
@@ -45,6 +48,7 @@ import type {EnforcementLimit} from '@fluxer/constants/src/EnforcementReasons';
 import {PremiumFlags, UserFlags, UserPremiumTypes} from '@fluxer/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {AccessDeniedError} from '@fluxer/errors/src/domains/core/AccessDeniedError';
+import {ConflictError} from '@fluxer/errors/src/domains/core/ConflictError';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
 import {ServiceUnavailableError} from '@fluxer/errors/src/domains/core/ServiceUnavailableError';
 import {EnforcementDecisionOwnsStateError} from '@fluxer/errors/src/domains/moderation/EnforcementDecisionOwnsStateError';
@@ -259,6 +263,9 @@ export class AdminUserSecurityService {
 		}
 		const oldUser = new User({...updatedUser.toRow(), flags: previousFlags});
 		await propagateUserUpdate(userUpdateDeps, oldUser, updatedUser);
+		if ((newFlags & UserFlags.SPAMMER) !== 0n && (previousFlags & UserFlags.SPAMMER) === 0n) {
+			await enqueueOpenPollVoteRemoval(this.deps.apiContext.services.worker, userId, null);
+		}
 		await auditService.createAuditLog({
 			adminUserId,
 			targetType: 'user',
@@ -271,7 +278,7 @@ export class AdminUserSecurityService {
 				newFlags,
 			}),
 		});
-		emitAdminAction(adminUserId, userId, 'update_flags');
+		emitAdminAction(adminUserId, userId, 'update_flags', {flagsBefore: previousFlags, flagsAfter: newFlags});
 		return {
 			user: await mapUserToAdminResponse(updatedUser, cacheService, acls),
 		};
@@ -461,6 +468,41 @@ export class AdminUserSecurityService {
 		});
 	}
 
+	async sendDataPackage(userId: UserID, adminUserId: UserID, auditLogReason: string | null) {
+		const {users: userRepository, snowflake: snowflakeService, worker: workerService} = this.deps.apiContext.services;
+		const user = await userRepository.findUniqueAssert(userId);
+		if (!user.email) {
+			throw InputValidationError.fromCode('email', ValidationErrorCodes.USER_DOES_NOT_HAVE_AN_EMAIL_ADDRESS);
+		}
+		const latest = await new UserHarvestRepository().findLatestByUserId(userId);
+		const latestStatus = latest?.getStatus();
+		if (latestStatus === 'pending' || latestStatus === 'processing') {
+			throw new ConflictError({
+				code: APIErrorCodes.CONFLICT,
+				message: 'A data package for this user is still being built',
+			});
+		}
+		const harvest = await queueUserHarvest({userId, filter: null, snowflakeService, workerService});
+		await this.deps.auditService.createAuditLog({
+			adminUserId,
+			targetType: 'user',
+			targetId: BigInt(userId),
+			action: 'send_data_package',
+			auditLogReason,
+			metadata: new Map([
+				['harvest_id', harvest.harvest_id],
+				['email', user.email],
+			]),
+		});
+		return harvest;
+	}
+
+	async listDataPackages(userId: UserID) {
+		await this.deps.apiContext.services.users.findUniqueAssert(userId);
+		const harvests = await new UserHarvestRepository().listRecentByUserId(userId);
+		return {data_packages: harvests.map((harvest) => harvest.toResponse())};
+	}
+
 	async createPasswordResetLink(
 		data: SendPasswordResetRequest,
 		adminUserId: UserID,
@@ -491,7 +533,7 @@ export class AdminUserSecurityService {
 			metadata: new Map(),
 		});
 		return {
-			url: `${Config.email.appBaseUrl}/reset/#token=${token}`,
+			url: `${Config.email.appBaseUrl}/reset/?token=${token}`,
 			expires_at: expiresAt.toISOString(),
 		};
 	}
@@ -685,9 +727,10 @@ export class AdminUserSecurityService {
 		const {auditService} = this.deps;
 		const userIdTyped = createUserID(userId);
 		await userRepository.findUniqueAssert(userIdTyped);
-		const [activeSessions, tombstones] = await Promise.all([
+		const [activeSessions, tombstones, lifetime] = await Promise.all([
 			userRepository.listAuthSessions(userIdTyped),
 			userRepository.listAuthSessionTombstones(userIdTyped),
+			getInstanceConfigRepository().getSsoSessionLifetime(),
 		]);
 		const entries: Array<{
 			sessionIdHash: Buffer;
@@ -700,7 +743,7 @@ export class AdminUserSecurityService {
 			deletedAt: Date | null;
 		}> = [
 			...activeSessions
-				.filter((s) => !s.isExpiredSsoSession())
+				.filter((s) => !s.isExpiredSsoSession(lifetime))
 				.map((s) => ({
 					sessionIdHash: s.sessionIdHash,
 					createdAt: s.createdAt,

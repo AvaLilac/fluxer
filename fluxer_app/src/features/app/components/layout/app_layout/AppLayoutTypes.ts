@@ -24,9 +24,9 @@ export const NagbarType = {
 	VOICE_SESSION_RESTORE: 'voice-session-restore',
 	TERMS_ACCEPTANCE: 'terms-acceptance',
 	SOFTWARE_ENCODER: 'software-encoder',
+	VOICE_QUALITY: 'voice-quality',
 	STREAMER_MODE: 'streamer-mode',
 	DOMAIN_MOVED: 'domain-moved',
-	WINDOWS_FONT: 'windows-font',
 	CUSTOM_CSS_OFF: 'custom-css-off',
 } as const;
 
@@ -65,8 +65,8 @@ export interface NagbarConditions {
 	canShowVoiceSessionRestore: boolean;
 	needsTermsAcceptance: boolean;
 	canShowSoftwareEncoder: boolean;
+	canShowVoiceQuality: boolean;
 	canShowStreamerMode: boolean;
 	canShowDomainMoved: boolean;
-	canShowWindowsFont: boolean;
 	canShowCustomCssOff: boolean;
 }

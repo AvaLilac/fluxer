@@ -11,8 +11,10 @@ import {getRollingTypingAnnouncement, getRollingTypingText} from '@app/features/
 import {TYPING_ROLLING_OVERFLOW_SLACK_PX} from '@app/features/typing/rolling/TypingSendThrottle';
 import {AvatarStack} from '@app/features/ui/avatars/AvatarStack';
 import {resolveAvatarStackGeometry} from '@app/features/ui/avatars/AvatarStackGeometry';
+import {appZoomPx} from '@app/features/ui/utils/AppZoomUtils';
 import type {User} from '@app/features/user/models/User';
 import Users from '@app/features/user/state/Users';
+import {splitGraphemes} from '@fluxer/constants/src/GraphemeUtils';
 import type {I18n} from '@lingui/core';
 import {useLingui} from '@lingui/react/macro';
 import {observer} from 'mobx-react-lite';
@@ -69,8 +71,6 @@ type TypingTextFit = {overflowing: boolean; displayNames: ReadonlyArray<string> 
 
 const FITS_WITHOUT_CAP: TypingTextFit = {overflowing: false, displayNames: null};
 
-const graphemeSegmenter = new Intl.Segmenter(undefined, {granularity: 'grapheme'});
-
 function measureProbeWidth(probe: HTMLElement, text: string): number {
 	probe.textContent = text;
 	return probe.getBoundingClientRect().width;
@@ -80,7 +80,7 @@ function truncateNameToWidth(probe: HTMLElement, name: string, maxWidth: number)
 	if (measureProbeWidth(probe, name) <= maxWidth) {
 		return name;
 	}
-	const graphemes = Array.from(graphemeSegmenter.segment(name), (part) => part.segment);
+	const graphemes = splitGraphemes(name);
 	let low = 1;
 	let high = graphemes.length - 1;
 	let best = `${graphemes[0] ?? ''}${TYPING_NAME_ELLIPSIS}`;
@@ -144,13 +144,15 @@ function measureTypingTextFit(
 	const names = Array.from(measure.querySelectorAll<HTMLElement>(`.${CSS.escape(styles.username)}`));
 	const nameWidths = names.map((name) => name.getBoundingClientRect().width);
 	const fixedWidth = measure.getBoundingClientRect().width - nameWidths.reduce((total, width) => total + width, 0);
-	const minWidth = typingUserCount === 1 ? TYPING_SINGLE_NAME_MIN_WIDTH_PX : TYPING_NAME_MIN_WIDTH_PX;
+	const singleNameMinWidth = appZoomPx(TYPING_SINGLE_NAME_MIN_WIDTH_PX, container.ownerDocument);
+	const minWidth =
+		typingUserCount === 1 ? singleNameMinWidth : appZoomPx(TYPING_NAME_MIN_WIDTH_PX, container.ownerDocument);
 	const fit = fitNameWidthCap(nameWidths, fixedWidth, availableWidth, minWidth);
 	if (fit !== null) {
 		return {overflowing: false, displayNames: getDisplayNames(names, probe, fit.nameWidthCap)};
 	}
 	if (typingUserCount === 1) {
-		return {overflowing: false, displayNames: getDisplayNames(names, probe, TYPING_SINGLE_NAME_MIN_WIDTH_PX)};
+		return {overflowing: false, displayNames: getDisplayNames(names, probe, singleNameMinWidth)};
 	}
 	return {overflowing: true, displayNames: null};
 }

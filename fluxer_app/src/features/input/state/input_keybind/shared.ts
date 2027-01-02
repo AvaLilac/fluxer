@@ -324,10 +324,6 @@ export const TOGGLE_FAVORITES_DESCRIPTOR = msg({
 	message: 'Toggle Favorites',
 	comment: 'Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.',
 });
-export const TOGGLE_SAVED_MEDIA_DESCRIPTOR = msg({
-	message: 'Toggle saved media',
-	comment: 'Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.',
-});
 export const SEND_VOICE_MESSAGE_DESCRIPTOR = msg({
 	message: 'Send voice message',
 	comment: 'Keyboard shortcut action label that opens the desktop voice message composer.',
@@ -354,6 +350,10 @@ export const TOGGLE_VOICE_ACTIVITY_DESCRIPTOR = msg({
 });
 export const TOGGLE_CAMERA_DESCRIPTOR = msg({
 	message: 'Toggle camera',
+	comment: 'Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.',
+});
+export const TOGGLE_SCREEN_SHARE_DESCRIPTOR = msg({
+	message: 'Toggle screen share',
 	comment: 'Keyboard shortcut action label shown in the shortcuts list and keybind editor. Keep short, sentence case.',
 });
 export const SWITCH_VOICE_CHANNEL_DESCRIPTOR = msg({

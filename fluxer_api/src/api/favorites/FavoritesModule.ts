@@ -3,7 +3,6 @@
 import type {UserID} from '@app/api/BrandedTypes';
 import type {ChannelService} from '@app/api/channel/services/ChannelService';
 import {FavoritesBackfillRunner} from '@app/api/favorites/FavoritesBackfill';
-import {FavoritesGifSync} from '@app/api/favorites/FavoritesGifSync';
 import {FavoritesLegacyBridge} from '@app/api/favorites/FavoritesLegacy';
 import {FavoritesRepository} from '@app/api/favorites/FavoritesRepository';
 import {FavoritesService} from '@app/api/favorites/FavoritesService';
@@ -13,15 +12,15 @@ import {
 	getFavoriteMemeRepository,
 	getGifService,
 	getLimitConfigService,
+	getPurgeQueue,
 	getStorageService,
+	getUnfurlerService,
 	getUserRepository,
 } from '@app/api/middleware/ServiceSingletons';
-import {mapUserSettingsToResponse} from '@app/api/user/UserMappers';
 
 export interface FavoritesModule {
 	service: FavoritesService;
 	backfill: FavoritesBackfillRunner;
-	gifSync: FavoritesGifSync;
 	legacy: FavoritesLegacyBridge;
 }
 
@@ -49,7 +48,9 @@ function build(): FavoritesModule {
 		snowflake,
 		gateway: getGatewayService(),
 		storage: getStorageService(),
+		purgeQueue: getPurgeQueue(),
 		media: getMediaService(),
+		unfurler: getUnfurlerService(),
 		gifService: getGifService(),
 		limitConfigService: getLimitConfigService(),
 		get channelService() {
@@ -57,26 +58,14 @@ function build(): FavoritesModule {
 		},
 		findUser,
 		ensureReady: (userId) => backfill!.ensureReady(userId),
-		afterLegacyViewChange: (row, change) => legacy.writeThrough(row, change),
-	});
-	const gifSync = new FavoritesGifSync(service, findUser, async (userId) => {
-		const settings = await getUserRepository().findSettings(userId);
-		if (!settings) return;
-		await getGatewayService().dispatchPresence({
-			userId,
-			event: 'USER_SETTINGS_UPDATE',
-			data: mapUserSettingsToResponse({settings}),
-		});
 	});
 	backfill = new FavoritesBackfillRunner({
 		service,
-		gifSync,
 		legacy,
 		favoriteMemeRepository: getFavoriteMemeRepository(),
 		gifService: getGifService(),
-		findUser,
 	});
-	const built: FavoritesModule = {service, backfill, gifSync, legacy};
+	const built: FavoritesModule = {service, backfill, legacy};
 	return built;
 }
 
@@ -84,4 +73,9 @@ export function getFavorites(channel?: ChannelService): FavoritesModule {
 	if (channel && channelServiceRef === null) channelServiceRef = channel;
 	cached ??= build();
 	return cached;
+}
+
+export function resetFavoritesForTesting(): void {
+	channelServiceRef = null;
+	cached = null;
 }

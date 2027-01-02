@@ -88,6 +88,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `ACCESS_DENIED` | You don't have access to this resource or feature |
 | `ACCOUNT_ALREADY_CLAIMED` | This account is already set up to sign in from other devices |
 | `ACCOUNT_BELOW_MINIMUM_AGE` | You aren't old enough to have an account here |
+| `ACCOUNT_DELETION_UNAVAILABLE` | Your account or messages can't be deleted right now. Contact support |
 | `ACCOUNT_IDENTITY_LOCKED` | The sign-in method is already set and can't be changed |
 | `ACCOUNT_LIMITED` | Messaging is paused on your account |
 | `ACCOUNT_SUSPENDED_PERMANENTLY` | This account has been permanently suspended |
@@ -159,6 +160,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `DISCOVERY_ALREADY_APPLIED` | This community has already applied to be listed in Explore |
 | `DISCOVERY_APPLICATION_ALREADY_REVIEWED` | This application to Explore has already been reviewed |
 | `DISCOVERY_APPLICATION_NOT_FOUND` | The application to Explore wasn't found |
+| `DISCOVERY_APPLICATIONS_PAUSED` | Applications to Explore are paused right now |
 | `DISCOVERY_DISABLED` | Explore isn't available on this instance |
 | `DISCOVERY_INSUFFICIENT_MEMBERS` | This community doesn't have enough members to be listed in Explore |
 | `DISCOVERY_NOT_DISCOVERABLE` | This community isn't listed in Explore |
@@ -255,13 +257,13 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `IP_BAN_DECLINED` | This IP address cannot be added to the blocklist |
 | `IP_BAN_LINKED_TO_DECISION` | This network block belongs to an enforcement decision |
 | `LOCAL_SIGN_IN_METHOD_REQUIRED` | Add another way to sign in, such as a password or passkey, before you disconnect single sign-on |
+| `MANAGED_ROLE_CANNOT_BE_ASSIGNED` | This role belongs to a bot. It can't be added to or removed from members by hand |
+| `MANAGED_ROLE_CANNOT_BE_DELETED` | This role belongs to a bot. Remove the bot from the community to delete it |
 | `MAX_ACTIVE_THREADS` | This community is at its active thread limit of {count} |
 | `MAX_APPLICATIONS` | You can't have more than {limit} applications |
 | `MAX_BADGES` | The limit is {count} badges |
-| `MAX_BOOKMARKS` | You can't have more than {count} bookmarks |
 | `MAX_CATEGORY_CHANNELS` | You can't have more than {count} category channels |
 | `MAX_EMOJIS` | You can't have more than {count} emojis |
-| `MAX_FAVORITE_MEMES` | You can't have more than {count} saved media items |
 | `MAX_FORUM_TAGS` | This channel is at its tag limit of {count} |
 | `MAX_FRIENDS` | You can't have more than {count} friends |
 | `MAX_GROUP_DMS` | You can't have more than {count} group DMs |
@@ -270,6 +272,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `MAX_GUILD_CHANNELS` | You can't have more than {count} community channels |
 | `MAX_GUILD_MEMBERS` | You can't have more than {count} community members |
 | `MAX_GUILD_ROLES` | You can't have more than {count} community roles |
+| `MAX_GUILD_SOUNDBOARD_SOUNDS` | You can't have more than {count} soundboard sounds |
 | `MAX_INVITES` | You can't have more than {count} invites |
 | `MAX_PINNED_THREADS_IN_FORUM` | This channel is at its pinned post limit of {count} |
 | `MAX_POLL_VOTES` | This answer can't have more than {count} votes |
@@ -288,7 +291,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `MISSING_ACCESS` | You don't have access to this resource or feature |
 | `MISSING_ACL` | Missing ACL |
 | `MISSING_AUTHORIZATION` | Missing or invalid authorization header |
-| `MISSING_OAUTH_SCOPE` | The requested scope isn't supported or you don't have permission to request it |
+| `MISSING_OAUTH_SCOPE` | This token doesn't have the OAuth2 scope this request needs |
 | `MISSING_PERMISSIONS` | You don't have the permissions required to perform this action |
 | `NEW_CONVERSATIONS_LIMITED` | You can't start new conversations right now |
 | `NOT_A_BOT_APPLICATION` | This application isn't a bot |
@@ -301,7 +304,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `NO_PASSKEYS_REGISTERED` | No passkeys are registered |
 | `NO_PENDING_DELETION` | Invalid request |
 | `NO_TAGS_AVAILABLE_TO_NON_MODERATORS` | A tag is required, but only moderators can apply the tags in this channel |
-| `NO_USERS_WITH_FLUXERTAG_EXIST` | There are too many users with this username |
+| `NO_USERS_WITH_FLUXERTAG_EXIST` | No user has that username and tag |
 | `NSFW_CONTENT_AGE_RESTRICTED` | This mature content isn't available to your account |
 | `PASSKEY_AUTHENTICATION_FAILED` | Passkey authentication failed |
 | `PASSKEY_CONFIRMATION_REQUIRED` | Use one of your passkeys to confirm it works before you turn on passkey two-factor authentication |
@@ -309,9 +312,8 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `PASSWORD_SIGN_IN_REQUIRED` | Sign in to this account with its password |
 | `PERSONAL_NOTES_DISABLED` | Personal notes are turned off on this instance |
 | `POLL_EXPIRED` | This poll has ended |
-| `POLLS_UNAVAILABLE` | Polls aren't available for your account |
 | `POLL_VOTE_EMAIL_VERIFICATION_REQUIRED` | Email verification is required for this action |
-| `PREMIUM_PURCHASE_BLOCKED` | No active subscription |
+| `PREMIUM_PURCHASE_BLOCKED` | You can't make this purchase right now |
 | `PREVIEW_MUST_BE_JPEG` | Preview must be JPEG |
 | `PROCESSING_FAILED` | We couldn't process the request |
 | `PROFILE_EMAIL_VERIFICATION_REQUIRED` | Email verification is required for this action |
@@ -334,7 +336,7 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `RESOURCE_LOCKED` | This resource is being modified |
 | `RESPONSE_VALIDATION_ERROR` | Response validation failed: {errors} |
 | `SEARCH_INDEX_NOT_READY` | The search index isn't ready yet |
-| `SELF_ASSIGNABLE_ROLES_UNAVAILABLE` | Self-assignable roles aren't available in this community |
+| `SELF_ASSIGNABLE_ROLES_UNAVAILABLE` | The Roles page isn't available in this community |
 | `SERVICE_UNAVAILABLE` | Service unavailable |
 | `SESSION_TOKEN_MISMATCH` | Session token mismatch |
 | `SIGN_IN_CODE_EXPIRED` | This code has expired |
@@ -354,7 +356,6 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `STAGE_UNAVAILABLE` | Stages are unavailable right now. Try again later |
 | `FAVORITE_ITEM_UNAVAILABLE` | The original of this favorite is no longer available |
 | `FAVORITE_FILE_MISMATCH` | That file isn't the one this favorite had |
-| `FAVORITES_UNAVAILABLE` | Favorites isn't available yet |
 | `STREAM_KEY_CHANNEL_MISMATCH` | Stream key channel mismatch |
 | `STREAM_KEY_SCOPE_MISMATCH` | Stream key scope mismatch |
 | `STRIPE_BILLING_CYCLE_CHANGE_NEEDS_RESUBSCRIBE` | A Pix or UPI subscription can't switch between monthly and yearly |
@@ -373,6 +374,8 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `STRIPE_WEBHOOK_SIGNATURE_MISSING` | Stripe webhook signature is missing |
 | `SUDO_MODE_REQUIRED` | Sudo mode is required |
 | `SUDO_SECOND_FACTOR_REQUIRED` | Confirm it's you with your authenticator app, passkey or a backup code |
+| `SUPPORT_RESOURCES_BLOCKED` | This account can't get support messages. It's deleted, a bot or a system account, or direct messages are turned off on this instance |
+| `SUPPORT_RESOURCES_SEND_FAILED` | The support message couldn't be sent. Nothing was changed |
 | `SYNCED_PREFERENCES_CONFLICT` | Your preferences changed on another device |
 | `TAG_ALREADY_TAKEN` | This tag is already taken |
 | `TEMPORARY_INVITE_REQUIRES_PRESENCE` | Temporary invite requires presence |
@@ -419,12 +422,16 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `UNKNOWN_REPORT` | Unknown report |
 | `UNKNOWN_ROLE` | Role wasn't found |
 | `UNKNOWN_SIGN_IN_TICKET` | This sign-in attempt has expired |
+| `UNKNOWN_SOUNDBOARD_SOUND` | Unknown soundboard sound |
 | `UNKNOWN_STAGE_INSTANCE` | Unknown stage instance |
 | `UNKNOWN_FAVORITE_ITEM` | That favorite wasn't found |
 | `UNKNOWN_STICKER` | Unknown sticker |
 | `UNKNOWN_THREAD_MEMBER` | Thread member wasn't found |
 | `UNKNOWN_USER` | User wasn't found |
 | `UNKNOWN_USER_FLAG` | The specified user flag isn't recognized |
+| `UNKNOWN_VOICE_OPS_JOB` | Unknown voice operations job |
+| `UNKNOWN_VOICE_OPS_PIN` | Unknown voice placement pin |
+| `UNKNOWN_VOICE_QOS_RULE` | Unknown voice quality rule |
 | `UNKNOWN_VOICE_REGION` | Unknown voice region |
 | `UNKNOWN_VOICE_SERVER` | Unknown voice server |
 | `UNKNOWN_VOICE_STATE` | Unknown voice state |
@@ -446,11 +453,24 @@ These are the values of the top-level `code`, the `APIErrorCode` schema in the [
 | `VOICE_JOIN_KEY_MISMATCH` | The voice server rejected its API key and secret |
 | `VOICE_JOIN_TOKEN_BUSY` | Another voice server is joining with this token right now |
 | `VOICE_JOIN_TOKEN_INVALID` | The voice join token is not valid |
+| `VOICE_MIGRATION_API_NOT_READY` | Calls can't move until every API server runs a build that can move them |
+| `VOICE_MIGRATION_CONFLICT` | Every selected call is already being moved |
+| `VOICE_MOVES_DISABLED` | Moving calls between voice servers is turned off |
+| `VOICE_MOVE_P2P_CHANNEL` | Members can't be moved into a peer-to-peer channel. They have to join it themselves |
+| `VOICE_MOVE_TARGET_AGE_RESTRICTED` | This member isn't eligible for mature content, so they can't be moved into this channel |
+| `VOICE_MOVE_TARGET_UNSUPPORTED` | This member can't be moved there because their app can't join the voice system that channel uses |
 | `VOICE_NODE_SIGNATURE_INVALID` | The voice server's signature doesn't match its secret |
 | `VOICE_NODE_TOKEN_EXPIRED` | The voice server's request is expired or not valid yet. Check the clock on that machine |
 | `VOICE_NODE_UNKNOWN` | No voice server has this API key |
+| `VOICE_OPS_CANARY_NOT_RUNNING` | No canary is running |
+| `VOICE_OPS_JOB_STATE_CONFLICT` | The job can't do that in its current state |
+| `VOICE_OPS_PIN_VERSION_CONFLICT` | This placement pin changed since you read it. Read it again and retry |
+| `VOICE_OPS_STATE_TRANSITION_INVALID` | The voice server can't go to that state from the one it's in |
+| `VOICE_OPS_TABLES_MISSING` | The voice operations tables don't exist yet |
+| `VOICE_QOS_RULE_VERSION_CONFLICT` | This voice quality rule changed since you read it. Read it again and retry |
 | `VOICE_SERVER_API_KEY_IN_USE` | Another voice server already uses this API key |
 | `VOICE_SERVER_ID_IN_USE` | Another voice server already uses this ID |
+| `VOICE_SERVER_UNSUPPORTED_BACKEND` | This action isn't available for this type of voice server |
 | `WEBAUTHN_CREDENTIAL_LIMIT_REACHED` | You can't have more than {count} WebAuthn credentials |
 | `WEBHOOK_FORUM_TARGET_CONFLICT` | You can't specify both `thread_id` and `thread_name` |
 | `WEBHOOK_FORUM_TARGET_REQUIRED` | Webhooks posting to this channel need a `thread_id` or a `thread_name` |
@@ -470,6 +490,7 @@ These are the values of `code` inside `errors`.
 | `ALL_CHANNELS_MUST_BELONG_TO_GUILD` | All channels must belong to this community |
 | `ANIMATED_AVATARS_REQUIRE_PREMIUM` | Animated avatars require Premium |
 | `ANIMATED_GUILD_BANNER_REQUIRES_FEATURE` | Animated community banner requires ANIMATED_BANNER feature |
+| `ANONYMOUS_POLL_IN_DM_NOT_ALLOWED` | A poll in a direct message with one person can't be anonymous |
 | `ATTACHMENTS_NOT_ALLOWED_FOR_MESSAGE` | Attachments aren't allowed for this message |
 | `ATTACHMENT_ID_NOT_FOUND_IN_MESSAGE` | Attachment with ID {attachmentId} wasn't found in the message |
 | `ATTACHMENT_MUST_BE_IMAGE` | Attachment "{filename}" must be an image file (png, jpg, jpeg, webp, or gif) |
@@ -519,7 +540,7 @@ These are the values of `code` inside `errors`.
 | `DUPLICATE_FILE_INDEX` | Duplicate file index: {index} |
 | `DUPLICATE_POLL_ANSWER_IDS_NOT_ALLOWED` | You can't pick the same answer twice |
 | `DUPLICATE_RECIPIENTS_NOT_ALLOWED` | Duplicate recipients aren't allowed |
-| `DUPLICATE_SELF_ASSIGNABLE_ROLE` | Each role can only be in one self-assignable role section |
+| `DUPLICATE_SELF_ASSIGNABLE_ROLE` | {role} is already in another section. A role can be in one section |
 | `EMAIL_ALREADY_IN_USE` | Email is already in use |
 | `EMAIL_DELIVERY_REQUIRES_EMAIL_IDENTITY` | Email delivery only works when people sign in with an email |
 | `EMAIL_DOMAIN_CANNOT_RECEIVE_MAIL` | This email domain can't receive mail |
@@ -679,13 +700,17 @@ These are the values of `code` inside `errors`.
 | `ROLE_ICON_AND_EMOJI_EXCLUSIVE` | A role can have an image icon or an emoji, not both |
 | `ROLE_ICON_SOURCE_AND_ICON_EXCLUSIVE` | Set a role icon or copy one from another role, not both |
 | `SEARCH_FILTER_NEEDS_MEMBERSHIP` | Join this community to search by person or mention |
-| `SELF_ASSIGNABLE_ROLE_ABOVE_MODERATOR_ROLES` | Self-assignable roles must be below every role with moderation permissions |
-| `SELF_ASSIGNABLE_ROLE_HAS_ELEVATED_PERMISSIONS` | Roles with moderation or admin permissions can't be self-assignable |
+| `SELF_ASSIGNABLE_ROLE_ABOVE_EDITOR` | You can't add {role} or show its section to more members. It's at or above your highest role |
+| `SELF_ASSIGNABLE_ROLE_MANAGED` | {role} belongs to a bot, so it can't be on the Roles page |
 | `SESSION_TIMEOUT` | Session timed out |
 | `SETUP_TOKEN_INVALID` | That setup token is not correct |
 | `SETUP_TOKEN_REQUIRED` | This instance is not set up yet |
 | `SMTP_HOST_REQUIRED` | Enter an SMTP server before turning on email delivery |
 | `SNOWFLAKE_OUT_OF_RANGE` | Invalid snowflake |
+| `SOUNDBOARD_SOUND_DURATION_EXCEEDS_LIMIT` | Soundboard sounds can be at most {max_seconds} seconds long |
+| `SOUNDBOARD_SOUND_INVALID_FORMAT` | Soundboard sounds must be MP3 or OGG audio |
+| `SOUNDBOARD_SOUND_SIZE_EXCEEDS_LIMIT` | Soundboard sounds can be at most {max_kib} KiB |
+| `SOUNDBOARD_SOUND_UPLOAD_FAILED` | We couldn't upload the sound |
 | `SSO_ACCOUNT_LINKED_TO_ANOTHER_IDENTITY` | This account is already linked to a different SSO identity |
 | `SSO_ACCOUNT_LINK_REQUIRES_SIGN_IN` | An account with this email already exists. Sign in to it another way, then connect single sign-on |
 | `SSO_DISCOVERY_FAILED` | Couldn't connect to the sign-in provider at its issuer URL |
@@ -701,14 +726,18 @@ These are the values of `code` inside `errors`.
 | `SSO_USER_INFO_SIGNED_RESPONSE_UNSUPPORTED` | Your sign-in provider sent your profile in a signed format that Fluxer can't use |
 | `STRING_LENGTH_EXACT` | String must be exactly {length} characters |
 | `STRING_LENGTH_INVALID` | String length must be between {min} and {max} characters |
+| `SUPPORT_RESOURCES_HELPLINE_INVALID` | Choose helplines from the list for this topic and country |
+| `SUPPORT_RESOURCES_NOT_SENT` | Send the reported account a support message with Offer support first. Support offered only works for a day after one is sent |
+| `SUPPORT_RESOURCES_REASON_INVALID` | The message can only say someone was worried when it closes a report or starts from a reported message |
+| `SUPPORT_RESOURCES_REPORT_INVALID` | Only open reports about this account or its messages can be closed with a support message |
 | `SYSTEM_CHANNEL_MUST_BE_IN_GUILD` | System channel must be in this community |
 | `SYSTEM_CHANNEL_MUST_BE_TEXT` | System channel must be a text channel |
 | `TAG_ALREADY_TAKEN` | This tag is already taken |
-| `TAG_STYLE_REQUIRES_EMAIL_SIGN_IN` | Tags are only available when people sign in with email |
 | `THIS_VANITY_URL_IS_ALREADY_TAKEN` | This vanity URL is already taken |
 | `TICKET_ALREADY_COMPLETED` | This ticket has already been completed |
 | `TIMEOUT_CANNOT_EXCEED_365_DAYS` | Timeout can't be longer than {maxDays} days from now |
 | `TOO_LARGE` | Synced preferences exceed {max_bytes} bytes |
+| `TOO_MANY_ALLOWED_DOMAINS` | This list can have up to {max} domains |
 | `TOO_MANY_EMBEDS` | Too many embeds |
 | `TOO_MANY_FILES` | Too many files |
 | `TOO_MANY_POLL_ANSWERS` | A poll can have up to {max} answers |

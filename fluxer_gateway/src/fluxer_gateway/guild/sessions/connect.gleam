@@ -17,6 +17,7 @@ import fluxer_gateway/guild/presence/rows
 import fluxer_gateway/guild/sessions as table
 import fluxer_gateway/guild/sessions/entry.{type Entry}
 import fluxer_gateway/guild/sessions/guild_create
+import fluxer_gateway/guild/sessions/member_lookup
 import fluxer_gateway/guild/sessions/passive_sync
 import fluxer_gateway/guild/sessions/presence as session_presence
 import fluxer_gateway/guild/state.{type GuildState} as guild_state
@@ -92,7 +93,7 @@ fn rejoin(
 ) -> GuildState {
   case guild_state.member(state, request.session.user) {
     None -> {
-      process.send(reply, NotMember(request.attempt))
+      not_member(state, request, reply)
       remove(state, found)
     }
     Some(_) -> {
@@ -186,10 +187,21 @@ fn admit(
       state
     }
     False, None -> {
-      process.send(reply, NotMember(request.attempt))
+      not_member(state, request, reply)
       state
     }
     False, Some(_) -> register(state, request, reply, pid)
+  }
+}
+
+fn not_member(
+  state: GuildState,
+  request: JoinRequest,
+  reply: Subject(JoinReply),
+) -> Nil {
+  case member_lookup.start(state, request, reply) {
+    True -> Nil
+    False -> process.send(reply, NotMember(request.attempt))
   }
 }
 
@@ -393,9 +405,12 @@ pub fn promote_user(state: GuildState, user: Int) -> GuildState {
 
 pub fn promoted_flags(found: visitor_table.Visitor) -> IdentifyFlags {
   session.IdentifyFlags(
-    ..session.no_flags(),
-    guild_visits: True,
+    debounce_message_reactions: found.flags.debounce_message_reactions,
     channel_threads: found.thread_viewer,
+    guild_visits: True,
+    stage_channels: session.stage_channels(found.flags),
+    favorites: session.favorites_capable(found.flags),
+    stage_voice_states: session.stage_voice_states(found.flags),
   )
 }
 
@@ -413,8 +428,8 @@ fn promote(state: GuildState, found: visitor_table.Visitor) -> GuildState {
     Some(_), False -> {
       let flags = promoted_flags(found)
       let mode = case found.focus {
-        Some(_) -> entry.Active
-        None -> entry.Passive
+        [] -> entry.Passive
+        _ -> entry.Active
       }
       let state =
         add_session(

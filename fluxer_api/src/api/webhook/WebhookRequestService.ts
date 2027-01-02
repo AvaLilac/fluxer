@@ -16,6 +16,8 @@ import type {LiveKitWebhookService} from '@app/api/infrastructure/LiveKitWebhook
 import type {UserCacheService} from '@app/api/infrastructure/UserCacheService';
 import type {RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {Message} from '@app/api/models/Message';
+import type {FluxerVoiceEventService} from '@app/api/voice/FluxerVoiceEventService';
+import type {SendGridWebhookService} from '@app/api/webhook/SendGridWebhookService';
 import type {SweegoWebhookService} from '@app/api/webhook/SweegoWebhookService';
 import {transformSlackWebhookRequest} from '@app/api/webhook/transformers/SlackTransformer';
 import {
@@ -141,7 +143,7 @@ interface WebhookExecuteSlackParams {
 	requestCache: RequestCache;
 }
 
-interface LiveKitWebhookParams {
+interface VoiceWebhookParams {
 	body: string;
 	authHeader?: string;
 }
@@ -153,13 +155,21 @@ interface SweegoWebhookParams {
 	signature?: string;
 }
 
+interface SendGridWebhookParams {
+	body: string;
+	timestamp?: string;
+	signature?: string;
+}
+
 export class WebhookRequestService {
 	constructor(
 		private readonly webhookService: WebhookService,
 		private readonly channelRepository: ChannelRepository,
 		private readonly userCacheService: UserCacheService,
 		private readonly liveKitWebhookService: LiveKitWebhookService | null,
+		private readonly fluxerVoiceEventService: FluxerVoiceEventService | null,
 		private readonly sweegoWebhookService: SweegoWebhookService,
+		private readonly sendgridWebhookService: SendGridWebhookService,
 		private readonly gatewayService: IGatewayService,
 	) {}
 
@@ -326,7 +336,7 @@ export class WebhookRequestService {
 		});
 	}
 
-	async handleLiveKitWebhook(params: LiveKitWebhookParams): Promise<Response> {
+	async handleLiveKitWebhook(params: VoiceWebhookParams): Promise<Response> {
 		if (!Config.voice.enabled) {
 			return new Response('Voice not enabled', {status: 404});
 		}
@@ -334,6 +344,20 @@ export class WebhookRequestService {
 			return new Response('LiveKit webhook service not available', {status: 503});
 		}
 		const response = await this.liveKitWebhookService.handleWebhookRequest({
+			body: params.body,
+			authHeader: params.authHeader,
+		});
+		return new Response(response.body, {status: response.status});
+	}
+
+	async handleFluxerVoiceWebhook(params: VoiceWebhookParams): Promise<Response> {
+		if (!Config.voice.enabled) {
+			return new Response('Voice not enabled', {status: 404});
+		}
+		if (!this.fluxerVoiceEventService) {
+			return new Response('fluxer_voice event service not available', {status: 503});
+		}
+		const response = await this.fluxerVoiceEventService.handleWebhookRequest({
 			body: params.body,
 			authHeader: params.authHeader,
 		});
@@ -350,6 +374,19 @@ export class WebhookRequestService {
 			timestamp: params.timestamp,
 			signature: params.signature,
 			secret: Config.email.webhookSecret,
+		});
+		return new Response(response.body, {status: response.status});
+	}
+
+	async handleSendGridWebhook(params: SendGridWebhookParams): Promise<Response> {
+		if (!Config.email.enabled) {
+			return new Response('Email not enabled', {status: 404});
+		}
+		const response = await this.sendgridWebhookService.handleWebhook({
+			body: params.body,
+			timestamp: params.timestamp,
+			signature: params.signature,
+			publicKey: Config.email.sendgridWebhookPublicKey,
 		});
 		return new Response(response.body, {status: response.status});
 	}

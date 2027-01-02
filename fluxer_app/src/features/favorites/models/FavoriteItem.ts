@@ -2,33 +2,24 @@
 
 import {stripOwnAttachmentSignature} from '@app/features/channel/components/pickers/gif/FavoriteGifTypes';
 import {filenameFromUrl} from '@app/features/favorites/utils/FavoriteAutofill';
+import {type FavoriteKeySource, favoriteDedupeKeys} from '@fluxer/schema/src/domains/favorites/FavoriteDedupeKeys';
 import type {FavoriteItemResponse, FavoriteKind} from '@fluxer/schema/src/domains/favorites/FavoritesSchemas';
 
 export type FavoriteItemWire = FavoriteItemResponse;
 
 const SLUG_ID_SUFFIX = /-[A-Za-z0-9]{5,}$/;
 
-function providerKey(provider: string, slug: string): string {
-	return `p:${provider.toLowerCase()}:${slug}`;
+interface FavoriteEmbedKey {
+	channelId: string | null;
+	messageId: string | null;
+	index: number | null;
 }
 
-function urlKey(url: string): string {
-	return `u:${stripOwnAttachmentSignature(url.trim())}`;
-}
-
-export function favoriteKeys({
-	provider,
-	slug,
-	urls,
-}: {
-	provider?: string | null;
-	slug?: string | null;
-	urls: ReadonlyArray<string | null | undefined>;
-}): Array<string> {
-	const keys: Array<string> = [];
-	if (provider && slug) keys.push(providerKey(provider, slug));
-	for (const url of urls) {
-		if (url) keys.push(urlKey(url));
+export function favoriteKeys(source: FavoriteKeySource & {embed?: FavoriteEmbedKey | null}): Array<string> {
+	const keys = favoriteDedupeKeys(source, stripOwnAttachmentSignature);
+	const {embed} = source;
+	if (embed?.channelId && embed.messageId && embed.index != null) {
+		keys.unshift(`e:${embed.channelId}:${embed.messageId}:${embed.index}`);
 	}
 	return keys;
 }
@@ -55,9 +46,10 @@ export class FavoriteItem {
 	readonly isGifv: boolean;
 	readonly media: FavoriteItemWire['media'];
 	readonly source: FavoriteItemWire['source'];
-	readonly sendAs: FavoriteItemWire['send_as'];
 	readonly status: FavoriteItemWire['status'];
 	readonly stored: boolean;
+	readonly keptUntil: number | null;
+	readonly copyExpired: boolean;
 	readonly contentHash: string | null;
 	readonly size: number | null;
 	readonly favoritedAt: number;
@@ -88,9 +80,10 @@ export class FavoriteItem {
 		this.isGifv = wire.is_gifv;
 		this.media = wire.media;
 		this.source = wire.source;
-		this.sendAs = wire.send_as;
 		this.status = wire.status;
 		this.stored = wire.stored;
+		this.keptUntil = wire.kept_until ? Date.parse(wire.kept_until) : null;
+		this.copyExpired = wire.copy_expired && wire.status === 'unavailable';
 		this.contentHash = wire.content_hash;
 		this.size = wire.size;
 		this.favoritedAt = Date.parse(wire.favorited_at);
@@ -100,7 +93,17 @@ export class FavoriteItem {
 		this.haystack = [wire.name, ...wire.tags, wire.alt_text ?? '', this.filename, slugWords(wire.source.slug)]
 			.join('\n')
 			.toLocaleLowerCase();
-		this.keys = favoriteKeys({provider: wire.source.provider, slug: wire.source.slug, urls: [wire.source.url]});
+		this.keys = favoriteKeys({
+			provider: wire.source.provider,
+			slug: wire.source.slug,
+			attachmentIds: [wire.source.attachment_id],
+			urls: [wire.source.url],
+			contentHash: wire.content_hash,
+			embed:
+				wire.source.type === 'embed'
+					? {channelId: wire.source.channel_id, messageId: wire.source.message_id, index: wire.source.embed_index}
+					: null,
+		});
 	}
 
 	get rankAt(): number {

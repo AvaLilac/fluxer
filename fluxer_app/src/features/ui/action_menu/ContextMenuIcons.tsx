@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {ChannelIcon} from '@app/features/channel/components/ChannelIcon';
-import FavoritesRollout from '@app/features/favorites/state/FavoritesRollout';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
+import {HeadphonesSlashIcon} from '@app/features/ui/components/icons/HeadphonesSlashIcon';
 import {
 	ArrowBendUpLeftIcon,
 	ArrowBendUpRightIcon,
@@ -20,6 +20,7 @@ import {
 	BellSlashIcon,
 	BookmarkSimpleIcon,
 	BootIcon,
+	BrowsersIcon,
 	BugBeetleIcon,
 	BugIcon,
 	CameraIcon,
@@ -47,6 +48,7 @@ import {
 	GavelIcon,
 	GearIcon,
 	GridFourIcon,
+	HeadphonesIcon,
 	type IconWeight,
 	LinkBreakIcon,
 	LinkIcon,
@@ -157,19 +159,15 @@ export const RemoveAllReactionsIcon: React.FC<IconProps> = observer(({size = 16}
 		data-flx="ui.action-menu.context-menu-icons.remove-all-reactions-icon.x-icon"
 	/>
 ));
-export const BookmarkIcon: React.FC<IconProps & {filled?: boolean}> = observer(({size = 16, filled = false}) => (
+export const BookmarkIcon: React.FC<IconProps & {saved: boolean}> = observer(({size = 16, saved}) => (
 	<BookmarkSimpleIcon
 		size={remFromPx(size)}
-		weight={filled || FavoritesRollout.enabled ? 'fill' : 'regular'}
+		weight={saved ? 'fill' : 'bold'}
 		data-flx="ui.action-menu.context-menu-icons.bookmark-icon.bookmark-simple-icon"
 	/>
 ));
-export const FavoriteIcon: React.FC<IconProps & {filled?: boolean}> = observer(({size = 16, filled = false}) => (
-	<StarIcon
-		size={remFromPx(size)}
-		weight={filled || FavoritesRollout.enabled ? 'fill' : 'regular'}
-		data-flx="ui.action-menu.context-menu-icons.favorite-icon.star-icon"
-	/>
+export const FavoriteIcon: React.FC<IconProps> = observer(({size = 16}) => (
+	<StarIcon size={remFromPx(size)} weight="fill" data-flx="ui.action-menu.context-menu-icons.favorite-icon.star-icon" />
 ));
 export const CopyTextIcon: React.FC<IconProps> = observer(({size = 16}) => (
 	<ClipboardTextIcon
@@ -199,10 +197,17 @@ export const CopyIcon: React.FC<IconProps> = observer(({size = 16}) => (
 		data-flx="ui.action-menu.context-menu-icons.copy-icon.copy-simple-icon"
 	/>
 ));
+export const OpenInNewTabIcon: React.FC<IconProps> = observer(({size = 16}) => (
+	<BrowsersIcon
+		size={remFromPx(size)}
+		weight="fill"
+		data-flx="ui.action-menu.context-menu-icons.open-in-new-tab-icon.browsers-icon"
+	/>
+));
 export const OpenLinkIcon: React.FC<IconProps> = observer(({size = 16}) => (
 	<ArrowSquareOutIcon
 		size={remFromPx(size)}
-		weight="regular"
+		weight="bold"
 		data-flx="ui.action-menu.context-menu-icons.open-link-icon.arrow-square-out-icon"
 	/>
 ));
@@ -496,13 +501,6 @@ export const RevokeBanIcon: React.FC<IconProps> = observer(({size = 16}) => (
 		data-flx="ui.action-menu.context-menu-icons.revoke-ban-icon.prohibit-icon"
 	/>
 ));
-export const RemoveFromFavoritesIcon: React.FC<IconProps> = observer(({size = 16}) => (
-	<StarIcon
-		size={remFromPx(size)}
-		weight="fill"
-		data-flx="ui.action-menu.context-menu-icons.remove-from-favorites-icon.star-icon"
-	/>
-));
 export const OpenInCommunityIcon: React.FC<IconProps> = observer(({size = 16}) => (
 	<ArrowSquareOutIcon
 		size={remFromPx(size)}
@@ -661,7 +659,7 @@ export const DisconnectCallIcon: React.FC<IconProps> = observer(({size = 16, cla
 	/>
 ));
 export const DeafenIcon: React.FC<IconProps> = observer(({size = 16, className}) => (
-	<SpeakerSlashIcon
+	<HeadphonesSlashIcon
 		size={remFromPx(size)}
 		weight="fill"
 		className={className}
@@ -669,7 +667,7 @@ export const DeafenIcon: React.FC<IconProps> = observer(({size = 16, className})
 	/>
 ));
 export const UndeafenIcon: React.FC<IconProps> = observer(({size = 16, className}) => (
-	<SpeakerHighIcon
+	<HeadphonesIcon
 		size={remFromPx(size)}
 		weight="fill"
 		className={className}
@@ -863,7 +861,7 @@ export const SelfMuteIcon: React.FC<IconProps> = observer(({size = 16}) => (
 	/>
 ));
 export const SelfDeafenIcon: React.FC<IconProps> = observer(({size = 16}) => (
-	<SpeakerSlashIcon
+	<HeadphonesSlashIcon
 		size={remFromPx(size)}
 		weight="fill"
 		data-flx="ui.action-menu.context-menu-icons.self-deafen-icon.speaker-slash-icon"
@@ -911,7 +909,7 @@ export const GuildMuteIcon: React.FC<IconProps> = observer(({size = 16, classNam
 	/>
 ));
 export const GuildDeafenIcon: React.FC<IconProps> = observer(({size = 16, className}) => (
-	<SpeakerSlashIcon
+	<HeadphonesSlashIcon
 		size={remFromPx(size)}
 		weight="fill"
 		className={className}

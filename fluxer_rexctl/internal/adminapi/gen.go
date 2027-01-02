@@ -145,6 +145,7 @@ const (
 	BulkDeleteUserMessages        AdminAclType = "bulk:delete:user_messages"
 	BulkDeleteUsers               AdminAclType = "bulk:delete:users"
 	BulkUpdateGuildFeatures       AdminAclType = "bulk:update:guild_features"
+	BulkUpdateUserBadges          AdminAclType = "bulk:update:user_badges"
 	BulkUpdateUserFlags           AdminAclType = "bulk:update:user_flags"
 	DiscoveryRemove               AdminAclType = "discovery:remove"
 	DiscoveryReview               AdminAclType = "discovery:review"
@@ -184,6 +185,7 @@ const (
 	ReportResolve                 AdminAclType = "report:resolve"
 	ReportView                    AdminAclType = "report:view"
 	ReportViewReporterPii         AdminAclType = "report:view:reporter_pii"
+	SupportResourcesSend          AdminAclType = "support_resources:send"
 	SystemDmSend                  AdminAclType = "system_dm:send"
 	UserCancelBulkMessageDeletion AdminAclType = "user:cancel:bulk_message_deletion"
 	UserCreatePasswordResetLink   AdminAclType = "user:create:password_reset_link"
@@ -200,6 +202,7 @@ const (
 	UserUpdateBotStatus           AdminAclType = "user:update:bot_status"
 	UserUpdateDob                 AdminAclType = "user:update:dob"
 	UserUpdateEmail               AdminAclType = "user:update:email"
+	UserUpdateEmailBounce         AdminAclType = "user:update:email_bounce"
 	UserUpdateFlags               AdminAclType = "user:update:flags"
 	UserUpdateMfa                 AdminAclType = "user:update:mfa"
 	UserUpdateProfile             AdminAclType = "user:update:profile"
@@ -212,6 +215,29 @@ const (
 	VoiceJoinTokenCreate          AdminAclType = "voice:join_token:create"
 	VoiceJoinTokenList            AdminAclType = "voice:join_token:list"
 	VoiceJoinTokenRevoke          AdminAclType = "voice:join_token:revoke"
+	VoiceOpsAutobalanceUpdate     AdminAclType = "voice:ops_autobalance:update"
+	VoiceOpsCanaryUpdate          AdminAclType = "voice:ops_canary:update"
+	VoiceOpsDrainRun              AdminAclType = "voice:ops_drain:run"
+	VoiceOpsJobControl            AdminAclType = "voice:ops_job:control"
+	VoiceOpsJobList               AdminAclType = "voice:ops_job:list"
+	VoiceOpsMoveRun               AdminAclType = "voice:ops_move:run"
+	VoiceOpsNodeList              AdminAclType = "voice:ops_node:list"
+	VoiceOpsNodeUpdate            AdminAclType = "voice:ops_node:update"
+	VoiceOpsPinList               AdminAclType = "voice:ops_pin:list"
+	VoiceOpsPinUpdate             AdminAclType = "voice:ops_pin:update"
+	VoiceQosCommunityBypass       AdminAclType = "voice:qos_community:bypass"
+	VoiceQosDmList                AdminAclType = "voice:qos_dm:list"
+	VoiceQosLiveAct               AdminAclType = "voice:qos_live:act"
+	VoiceQosLiveList              AdminAclType = "voice:qos_live:list"
+	VoiceQosNodeList              AdminAclType = "voice:qos_node:list"
+	VoiceQosNodeUpdate            AdminAclType = "voice:qos_node:update"
+	VoiceQosPriorityGrant         AdminAclType = "voice:qos_priority:grant"
+	VoiceQosProfileList           AdminAclType = "voice:qos_profile:list"
+	VoiceQosProfileUpdate         AdminAclType = "voice:qos_profile:update"
+	VoiceQosRuleCreate            AdminAclType = "voice:qos_rule:create"
+	VoiceQosRuleDelete            AdminAclType = "voice:qos_rule:delete"
+	VoiceQosRuleList              AdminAclType = "voice:qos_rule:list"
+	VoiceQosRuleUpdate            AdminAclType = "voice:qos_rule:update"
 	VoiceRegionCreate             AdminAclType = "voice:region:create"
 	VoiceRegionDelete             AdminAclType = "voice:region:delete"
 	VoiceRegionList               AdminAclType = "voice:region:list"
@@ -313,6 +339,8 @@ func (e AdminAclType) Valid() bool {
 		return true
 	case BulkUpdateGuildFeatures:
 		return true
+	case BulkUpdateUserBadges:
+		return true
 	case BulkUpdateUserFlags:
 		return true
 	case DiscoveryRemove:
@@ -391,6 +419,8 @@ func (e AdminAclType) Valid() bool {
 		return true
 	case ReportViewReporterPii:
 		return true
+	case SupportResourcesSend:
+		return true
 	case SystemDmSend:
 		return true
 	case UserCancelBulkMessageDeletion:
@@ -423,6 +453,8 @@ func (e AdminAclType) Valid() bool {
 		return true
 	case UserUpdateEmail:
 		return true
+	case UserUpdateEmailBounce:
+		return true
 	case UserUpdateFlags:
 		return true
 	case UserUpdateMfa:
@@ -447,6 +479,52 @@ func (e AdminAclType) Valid() bool {
 		return true
 	case VoiceJoinTokenRevoke:
 		return true
+	case VoiceOpsAutobalanceUpdate:
+		return true
+	case VoiceOpsCanaryUpdate:
+		return true
+	case VoiceOpsDrainRun:
+		return true
+	case VoiceOpsJobControl:
+		return true
+	case VoiceOpsJobList:
+		return true
+	case VoiceOpsMoveRun:
+		return true
+	case VoiceOpsNodeList:
+		return true
+	case VoiceOpsNodeUpdate:
+		return true
+	case VoiceOpsPinList:
+		return true
+	case VoiceOpsPinUpdate:
+		return true
+	case VoiceQosCommunityBypass:
+		return true
+	case VoiceQosDmList:
+		return true
+	case VoiceQosLiveAct:
+		return true
+	case VoiceQosLiveList:
+		return true
+	case VoiceQosNodeList:
+		return true
+	case VoiceQosNodeUpdate:
+		return true
+	case VoiceQosPriorityGrant:
+		return true
+	case VoiceQosProfileList:
+		return true
+	case VoiceQosProfileUpdate:
+		return true
+	case VoiceQosRuleCreate:
+		return true
+	case VoiceQosRuleDelete:
+		return true
+	case VoiceQosRuleList:
+		return true
+	case VoiceQosRuleUpdate:
+		return true
 	case VoiceRegionCreate:
 		return true
 	case VoiceRegionDelete:
@@ -462,6 +540,24 @@ func (e AdminAclType) Valid() bool {
 	case VoiceServerList:
 		return true
 	case VoiceServerUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AdminSearchOrderType.
+const (
+	Asc  AdminSearchOrderType = "asc"
+	Desc AdminSearchOrderType = "desc"
+)
+
+// Valid indicates whether the value is a known member of the AdminSearchOrderType enum.
+func (e AdminSearchOrderType) Valid() bool {
+	switch e {
+	case Asc:
+		return true
+	case Desc:
 		return true
 	default:
 		return false
@@ -579,6 +675,42 @@ func (e ConnectionProviderUpdateKind) Valid() bool {
 	case ConnectionProviderUpdateKindOAUTH2:
 		return true
 	case ConnectionProviderUpdateKindOIDC:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateVoiceJoinTokenRequestBackend.
+const (
+	CreateVoiceJoinTokenRequestBackendFluxerVoice CreateVoiceJoinTokenRequestBackend = "fluxer_voice"
+	CreateVoiceJoinTokenRequestBackendLivekit     CreateVoiceJoinTokenRequestBackend = "livekit"
+)
+
+// Valid indicates whether the value is a known member of the CreateVoiceJoinTokenRequestBackend enum.
+func (e CreateVoiceJoinTokenRequestBackend) Valid() bool {
+	switch e {
+	case CreateVoiceJoinTokenRequestBackendFluxerVoice:
+		return true
+	case CreateVoiceJoinTokenRequestBackendLivekit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateVoiceServerRequestBodyBackend.
+const (
+	CreateVoiceServerRequestBodyBackendFluxerVoice CreateVoiceServerRequestBodyBackend = "fluxer_voice"
+	CreateVoiceServerRequestBodyBackendLivekit     CreateVoiceServerRequestBodyBackend = "livekit"
+)
+
+// Valid indicates whether the value is a known member of the CreateVoiceServerRequestBodyBackend enum.
+func (e CreateVoiceServerRequestBodyBackend) Valid() bool {
+	switch e {
+	case CreateVoiceServerRequestBodyBackendFluxerVoice:
+		return true
+	case CreateVoiceServerRequestBodyBackendLivekit:
 		return true
 	default:
 		return false
@@ -960,48 +1092,21 @@ func (e EnforcementReasonCodeType) Valid() bool {
 	}
 }
 
-// Defines values for FavoritesConfigResponsePhase.
+// Defines values for FluxerVoiceNativePlatformSchema.
 const (
-	FavoritesConfigResponsePhaseFinal   FavoritesConfigResponsePhase = "final"
-	FavoritesConfigResponsePhaseLegacy  FavoritesConfigResponsePhase = "legacy"
-	FavoritesConfigResponsePhasePrimary FavoritesConfigResponsePhase = "primary"
-	FavoritesConfigResponsePhaseShadow  FavoritesConfigResponsePhase = "shadow"
+	Linux   FluxerVoiceNativePlatformSchema = "linux"
+	Macos   FluxerVoiceNativePlatformSchema = "macos"
+	Windows FluxerVoiceNativePlatformSchema = "windows"
 )
 
-// Valid indicates whether the value is a known member of the FavoritesConfigResponsePhase enum.
-func (e FavoritesConfigResponsePhase) Valid() bool {
+// Valid indicates whether the value is a known member of the FluxerVoiceNativePlatformSchema enum.
+func (e FluxerVoiceNativePlatformSchema) Valid() bool {
 	switch e {
-	case FavoritesConfigResponsePhaseFinal:
+	case Linux:
 		return true
-	case FavoritesConfigResponsePhaseLegacy:
+	case Macos:
 		return true
-	case FavoritesConfigResponsePhasePrimary:
-		return true
-	case FavoritesConfigResponsePhaseShadow:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for FavoritesConfigUpdateRequestPhase.
-const (
-	FavoritesConfigUpdateRequestPhaseFinal   FavoritesConfigUpdateRequestPhase = "final"
-	FavoritesConfigUpdateRequestPhaseLegacy  FavoritesConfigUpdateRequestPhase = "legacy"
-	FavoritesConfigUpdateRequestPhasePrimary FavoritesConfigUpdateRequestPhase = "primary"
-	FavoritesConfigUpdateRequestPhaseShadow  FavoritesConfigUpdateRequestPhase = "shadow"
-)
-
-// Valid indicates whether the value is a known member of the FavoritesConfigUpdateRequestPhase enum.
-func (e FavoritesConfigUpdateRequestPhase) Valid() bool {
-	switch e {
-	case FavoritesConfigUpdateRequestPhaseFinal:
-		return true
-	case FavoritesConfigUpdateRequestPhaseLegacy:
-		return true
-	case FavoritesConfigUpdateRequestPhasePrimary:
-		return true
-	case FavoritesConfigUpdateRequestPhaseShadow:
+	case Windows:
 		return true
 	default:
 		return false
@@ -1224,6 +1329,27 @@ func (e InstanceConfigResponsePolicyPremiumMode) Valid() bool {
 	}
 }
 
+// Defines values for InstanceConfigResponseSsoSessionLifetimeMode.
+const (
+	InstanceConfigResponseSsoSessionLifetimeModeFixed      InstanceConfigResponseSsoSessionLifetimeMode = "fixed"
+	InstanceConfigResponseSsoSessionLifetimeModeInactivity InstanceConfigResponseSsoSessionLifetimeMode = "inactivity"
+	InstanceConfigResponseSsoSessionLifetimeModeNever      InstanceConfigResponseSsoSessionLifetimeMode = "never"
+)
+
+// Valid indicates whether the value is a known member of the InstanceConfigResponseSsoSessionLifetimeMode enum.
+func (e InstanceConfigResponseSsoSessionLifetimeMode) Valid() bool {
+	switch e {
+	case InstanceConfigResponseSsoSessionLifetimeModeFixed:
+		return true
+	case InstanceConfigResponseSsoSessionLifetimeModeInactivity:
+		return true
+	case InstanceConfigResponseSsoSessionLifetimeModeNever:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for InstanceConfigUpdateRequestIntegrationsEmailProvider.
 const (
 	InstanceConfigUpdateRequestIntegrationsEmailProviderNone InstanceConfigUpdateRequestIntegrationsEmailProvider = "none"
@@ -1293,6 +1419,27 @@ func (e InstanceConfigUpdateRequestPolicyPremiumMode) Valid() bool {
 	case InstanceConfigUpdateRequestPolicyPremiumModeEveryone:
 		return true
 	case InstanceConfigUpdateRequestPolicyPremiumModeMirror:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceConfigUpdateRequestSsoSessionLifetimeMode.
+const (
+	InstanceConfigUpdateRequestSsoSessionLifetimeModeFixed      InstanceConfigUpdateRequestSsoSessionLifetimeMode = "fixed"
+	InstanceConfigUpdateRequestSsoSessionLifetimeModeInactivity InstanceConfigUpdateRequestSsoSessionLifetimeMode = "inactivity"
+	InstanceConfigUpdateRequestSsoSessionLifetimeModeNever      InstanceConfigUpdateRequestSsoSessionLifetimeMode = "never"
+)
+
+// Valid indicates whether the value is a known member of the InstanceConfigUpdateRequestSsoSessionLifetimeMode enum.
+func (e InstanceConfigUpdateRequestSsoSessionLifetimeMode) Valid() bool {
+	switch e {
+	case InstanceConfigUpdateRequestSsoSessionLifetimeModeFixed:
+		return true
+	case InstanceConfigUpdateRequestSsoSessionLifetimeModeInactivity:
+		return true
+	case InstanceConfigUpdateRequestSsoSessionLifetimeModeNever:
 		return true
 	default:
 		return false
@@ -1473,6 +1620,30 @@ func (e PendingRegistrationActionRequestStatus) Valid() bool {
 	}
 }
 
+// Defines values for PublicStatsGranularitySchema.
+const (
+	Day    PublicStatsGranularitySchema = "day"
+	Hour   PublicStatsGranularitySchema = "hour"
+	Minute PublicStatsGranularitySchema = "minute"
+	Month  PublicStatsGranularitySchema = "month"
+)
+
+// Valid indicates whether the value is a known member of the PublicStatsGranularitySchema enum.
+func (e PublicStatsGranularitySchema) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Hour:
+		return true
+	case Minute:
+		return true
+	case Month:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SkippedNetworkBlockReason.
 const (
 	AlreadyBlocked SkippedNetworkBlockReason = "already_blocked"
@@ -1506,6 +1677,42 @@ func (e TagStyleSchema) Valid() bool {
 	case TagStyleSchemaNONE:
 		return true
 	case TagStyleSchemaRANDOM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateVoiceServerRequestBodyBackend.
+const (
+	UpdateVoiceServerRequestBodyBackendFluxerVoice UpdateVoiceServerRequestBodyBackend = "fluxer_voice"
+	UpdateVoiceServerRequestBodyBackendLivekit     UpdateVoiceServerRequestBodyBackend = "livekit"
+)
+
+// Valid indicates whether the value is a known member of the UpdateVoiceServerRequestBodyBackend enum.
+func (e UpdateVoiceServerRequestBodyBackend) Valid() bool {
+	switch e {
+	case UpdateVoiceServerRequestBodyBackendFluxerVoice:
+		return true
+	case UpdateVoiceServerRequestBodyBackendLivekit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserAdminResponseSchemaEmailBounceProvider.
+const (
+	Sendgrid UserAdminResponseSchemaEmailBounceProvider = "sendgrid"
+	Sweego   UserAdminResponseSchemaEmailBounceProvider = "sweego"
+)
+
+// Valid indicates whether the value is a known member of the UserAdminResponseSchemaEmailBounceProvider enum.
+func (e UserAdminResponseSchemaEmailBounceProvider) Valid() bool {
+	switch e {
+	case Sendgrid:
+		return true
+	case Sweego:
 		return true
 	default:
 		return false
@@ -1551,6 +1758,24 @@ func (e VoiceJoinTokenStatus) Valid() bool {
 	case Revoked:
 		return true
 	case Used:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VoiceServerAdminResponseBackend.
+const (
+	VoiceServerAdminResponseBackendFluxerVoice VoiceServerAdminResponseBackend = "fluxer_voice"
+	VoiceServerAdminResponseBackendLivekit     VoiceServerAdminResponseBackend = "livekit"
+)
+
+// Valid indicates whether the value is a known member of the VoiceServerAdminResponseBackend enum.
+func (e VoiceServerAdminResponseBackend) Valid() bool {
+	switch e {
+	case VoiceServerAdminResponseBackendFluxerVoice:
+		return true
+	case VoiceServerAdminResponseBackendLivekit:
 		return true
 	default:
 		return false
@@ -1729,6 +1954,9 @@ type AdminProfileBadgeResponse struct {
 	// Suppressed True when the public profile does not show this badge, because of a privacy setting or account state
 	Suppressed bool `json:"suppressed"`
 }
+
+// AdminSearchOrderType Direction of the creation time order
+type AdminSearchOrderType string
 
 // AdminSignInLinkResponse defines model for AdminSignInLinkResponse.
 type AdminSignInLinkResponse struct {
@@ -2018,6 +2246,9 @@ type CreateVoiceJoinTokenRequest struct {
 	AllowedGuildIds *[]SnowflakeType `json:"allowed_guild_ids,omitempty"`
 	AllowedUserIds  *[]SnowflakeType `json:"allowed_user_ids,omitempty"`
 
+	// Backend Voice server software the new server must run, or null to accept either
+	Backend *CreateVoiceJoinTokenRequestBackend `json:"backend,omitempty"`
+
 	// ExpiresInSeconds Seconds until the token stops working, from 60 to 86400
 	ExpiresInSeconds *int `json:"expires_in_seconds,omitempty"`
 
@@ -2047,6 +2278,9 @@ type CreateVoiceJoinTokenRequest struct {
 	SoftConnectionLimit *int    `json:"soft_connection_limit,omitempty"`
 	VipOnly             *bool   `json:"vip_only,omitempty"`
 }
+
+// CreateVoiceJoinTokenRequestBackend Voice server software the new server must run, or null to accept either
+type CreateVoiceJoinTokenRequestBackend string
 
 // CreateVoiceJoinTokenResponse defines model for CreateVoiceJoinTokenResponse.
 type CreateVoiceJoinTokenResponse struct {
@@ -2119,6 +2353,9 @@ type CreateVoiceServerRequestBody struct {
 	// ApiSecret API secret for authenticating with the voice server
 	ApiSecret string `json:"api_secret"`
 
+	// Backend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+	Backend *CreateVoiceServerRequestBodyBackend `json:"backend,omitempty"`
+
 	// Draining Whether placement sends new calls elsewhere while calls on this server finish
 	Draining *bool `json:"draining,omitempty"`
 
@@ -2134,6 +2371,9 @@ type CreateVoiceServerRequestBody struct {
 
 	// Longitude Optional geographic longitude override for this server
 	Longitude *float32 `json:"longitude,omitempty"`
+
+	// MediaOrigin https origin of the media port of a fluxer_voice server, such as https://voice.example.com:7900
+	MediaOrigin *string `json:"media_origin,omitempty"`
 
 	// Notes Free-form admin notes about this server
 	Notes      *string              `json:"notes,omitempty"`
@@ -2152,6 +2392,9 @@ type CreateVoiceServerRequestBody struct {
 	// VipOnly Whether this server is restricted to VIP users
 	VipOnly *bool `json:"vip_only,omitempty"`
 }
+
+// CreateVoiceServerRequestBodyBackend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+type CreateVoiceServerRequestBodyBackend string
 
 // CreateVoiceServerResponse defines model for CreateVoiceServerResponse.
 type CreateVoiceServerResponse struct {
@@ -2422,101 +2665,175 @@ type ExperimentDeliveryConfigUpdateRequest struct {
 // ExperimentRolloutCountryCodesSchema defines model for ExperimentRolloutCountryCodesSchema.
 type ExperimentRolloutCountryCodesSchema = []string
 
-// FavoritesConfigResponse defines model for FavoritesConfigResponse.
-type FavoritesConfigResponse struct {
-	// BackfillEpoch Raised each time the phase leaves legacy. Every collection is then brought in again from Saved Media
-	BackfillEpoch int `json:"backfill_epoch"`
+// FluxerVoiceConfigResponse defines model for FluxerVoiceConfigResponse.
+type FluxerVoiceConfigResponse struct {
+	ConfigVersion int `json:"config_version"`
+	DesktopNative struct {
+		// Enabled Whether the desktop app can use its native voice engine on the Fluxer voice server
+		Enabled bool `json:"enabled"`
 
-	// BackfillUsersPerSecond Rate of the background backfill sweep
-	BackfillUsersPerSecond int `json:"backfill_users_per_second"`
+		// ForcedUserIds Users whose desktop app always uses the native voice engine on a listed platform
+		ForcedUserIds []string `json:"forced_user_ids"`
 
-	// Enabled Whether anyone can use Favorites. While false, every client shows Saved Media and favourite GIFs and the Favorites routes refuse
+		// Platforms The desktop platforms that can use the native voice engine
+		Platforms []FluxerVoiceNativePlatformSchema `json:"platforms"`
+
+		// UserBasisPoints The share of other users, in basis points from 0 to 10000, whose desktop app uses the native voice engine
+		UserBasisPoints int `json:"user_basis_points"`
+
+		// UserSalt The salt that places each user in or out of the native voice engine share, where a new salt picks a new set of users
+		UserSalt string `json:"user_salt"`
+	} `json:"desktop_native"`
+
+	// DirectAttemptsMax How many failed direct path attempts, from 1 to 5, one call may make before it stays on the voice server
+	DirectAttemptsMax int `json:"direct_attempts_max"`
+
+	// DirectEnabled Kill switch for direct media on the Fluxer voice server. When on, a call with exactly two people on the desktop app who both agreed to peer-to-peer sends its media directly between them, still end-to-end encrypted, and moves back to the voice server without anyone doing anything when a third person joins, the direct path fails or the server moves the call. A call with someone on the web stays on the voice server and shows that it does. Turning it off moves every direct call back to the voice server at once and disconnects members of channels pinned to peer-to-peer. Needs scope_p2p, and the peer-to-peer experiment assignment still applies
+	DirectEnabled bool `json:"direct_enabled"`
+
+	// DirectMesh Whether voice channels pinned to peer-to-peer in guilds on the Fluxer voice server connect every member directly to every other member, up to the peer-to-peer participant cap, with only signalling and encryption keys going through the voice server. People on the web are refused with a request to join from the desktop app. Needs direct_enabled, and the peer-to-peer experiment assignment still applies
+	DirectMesh bool `json:"direct_mesh"`
+
+	// DirectProbeMs How long, in milliseconds from 3000 to 20000, a direct path may take to connect before the call stays on the voice server
+	DirectProbeMs int `json:"direct_probe_ms"`
+
+	// DirectRelayOnly Whether every direct path uses only the relay (TURN) server, so neither person learns the IP address of the other. People can also turn this on for themselves in their privacy settings
+	DirectRelayOnly bool `json:"direct_relay_only"`
+
+	// Enabled Whether new calls can start on the Fluxer voice server, where a call already on it stays there until everyone has left
 	Enabled bool `json:"enabled"`
 
-	// ExcludedUserIds People who can never use Favorites, checked before the included lists
+	// ExcludedGuildIds Guilds that never start on the Fluxer voice server through forced_guild_ids, even when listed there
+	ExcludedGuildIds []string `json:"excluded_guild_ids"`
+
+	// ExcludedUserIds Users who never count as forced users, even when listed in forced_user_ids
 	ExcludedUserIds []string `json:"excluded_user_ids"`
 
-	// IncludedGuildIds Communities whose members can always use Favorites in primary or final
-	IncludedGuildIds []string `json:"included_guild_ids"`
+	// ForcedGuildIds Guilds whose voice channels start on the Fluxer voice server while scope_guild_voice is on
+	ForcedGuildIds []string `json:"forced_guild_ids"`
 
-	// IncludedUserIds People who can always use Favorites in primary or final
-	IncludedUserIds []string `json:"included_user_ids"`
+	// ForcedUserBasisPoints The share of other users, in basis points from 0 to 10000, who count as forced users
+	ForcedUserBasisPoints int `json:"forced_user_basis_points"`
 
-	// InlineBackfillLimit Users with at most this many saved items are brought into Favorites during the request
-	InlineBackfillLimit int `json:"inline_backfill_limit"`
+	// ForcedUserIds Users who always count as forced users
+	ForcedUserIds []string `json:"forced_user_ids"`
 
-	// LegacyViewLimit Newest Saved Media items shown to clients that only know Saved Media
-	LegacyViewLimit int `json:"legacy_view_limit"`
+	// RoomConnectionsMax The most connections in one room on the Fluxer voice server, or null for no limit beyond what its voice servers report
+	RoomConnectionsMax *int `json:"room_connections_max,omitempty"`
 
-	// Phase legacy: Saved Media and favourite GIFs as before. shadow: legacy is the truth and every change is copied into Favorites. primary: Favorites is the truth and backed up Saved Media is written back. final: Favorites only
-	Phase FavoritesConfigResponsePhase `json:"phase"`
+	// RoomUsersMax The most users in one room on the Fluxer voice server, or null for no limit beyond what its voice servers report
+	RoomUsersMax *int `json:"room_users_max,omitempty"`
 
-	// PrimaryReached Whether the phase has been primary or final. The phase can then no longer go back to legacy
-	PrimaryReached bool `json:"primary_reached"`
+	// ScopeDm Whether a direct message call starts on the Fluxer voice server when both people are forced users and the caller has a capable app
+	ScopeDm bool `json:"scope_dm"`
 
-	// RamHysteresis How far below ram_limit a collection returns to local mode
-	RamHysteresis int `json:"ram_hysteresis"`
+	// ScopeGroupDm Whether a group direct message call starts on the Fluxer voice server when every member is a forced user and the caller has a capable app
+	ScopeGroupDm bool `json:"scope_group_dm"`
 
-	// RamLimit Items a client keeps in memory before server mode
-	RamLimit int `json:"ram_limit"`
+	// ScopeGuildVoice Whether voice channels in the guilds of forced_guild_ids start on the Fluxer voice server
+	ScopeGuildVoice bool `json:"scope_guild_voice"`
 
-	// SearchScanLimit Items scanned when search is off or unavailable
-	SearchScanLimit int `json:"search_scan_limit"`
+	// ScopeGuildVoiceByUser Whether a guild voice channel starts on the Fluxer voice server when a forced user with a capable app is the first to join
+	ScopeGuildVoiceByUser bool `json:"scope_guild_voice_by_user"`
 
-	// UserBasisPoints Share of people who can use Favorites in primary or final, in basis points where 10000 is everyone
-	UserBasisPoints int `json:"user_basis_points"`
+	// ScopeP2p Whether a call that asks for peer-to-peer follows the other scopes and can start on the Fluxer voice server, end-to-end encrypted, where off keeps it on the older peer-to-peer path. With direct_enabled, two people on the desktop app who agreed to peer-to-peer then send their media directly to each other. A call with someone on the web always stays on the voice server, because browsers cannot open a direct path. The peer-to-peer experiment assignment still applies
+	ScopeP2p bool `json:"scope_p2p"`
 
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
+	// SoundboardEnabled Whether the guild soundboard and join sounds are on inside the Fluxer voice server rollout: for guilds with the FLUXER_VOICE feature or in forced_guild_ids while scope_guild_voice is on, for forced users while a user scope is on, and for calls on the Fluxer voice server. Needs enabled. Everywhere else soundboards are hidden and refused, stored sounds are kept, and the old entrance sounds stay
+	SoundboardEnabled bool `json:"soundboard_enabled"`
+
+	// StageLinkShare The share of a voice server egress budget, from 0.01 to 1, that its links to child servers of a stage may use, where a lower share spreads a large stage audience over more servers
+	StageLinkShare float32 `json:"stage_link_share"`
+
+	// UserSalt The salt that places each user in or out of the forced user share, where a new salt picks a new set of users
 	UserSalt string `json:"user_salt"`
 }
 
-// FavoritesConfigResponsePhase legacy: Saved Media and favourite GIFs as before. shadow: legacy is the truth and every change is copied into Favorites. primary: Favorites is the truth and backed up Saved Media is written back. final: Favorites only
-type FavoritesConfigResponsePhase string
+// FluxerVoiceConfigUpdateRequest defines model for FluxerVoiceConfigUpdateRequest.
+type FluxerVoiceConfigUpdateRequest struct {
+	DesktopNative *struct {
+		// Enabled Whether the desktop app can use its native voice engine on the Fluxer voice server
+		Enabled *bool `json:"enabled,omitempty"`
 
-// FavoritesConfigUpdateRequest defines model for FavoritesConfigUpdateRequest.
-type FavoritesConfigUpdateRequest struct {
-	// BackfillUsersPerSecond Rate of the background backfill sweep
-	BackfillUsersPerSecond *int `json:"backfill_users_per_second,omitempty"`
+		// ForcedUserIds Users whose desktop app always uses the native voice engine on a listed platform
+		ForcedUserIds *[]string `json:"forced_user_ids,omitempty"`
 
-	// Enabled Whether anyone can use Favorites. While false, every client shows Saved Media and favourite GIFs and the Favorites routes refuse
+		// Platforms The desktop platforms that can use the native voice engine
+		Platforms *[]FluxerVoiceNativePlatformSchema `json:"platforms,omitempty"`
+
+		// UserBasisPoints The share of other users, in basis points from 0 to 10000, whose desktop app uses the native voice engine
+		UserBasisPoints *int `json:"user_basis_points,omitempty"`
+
+		// UserSalt The salt that places each user in or out of the native voice engine share, where a new salt picks a new set of users
+		UserSalt *string `json:"user_salt,omitempty"`
+	} `json:"desktop_native,omitempty"`
+
+	// DirectAttemptsMax How many failed direct path attempts, from 1 to 5, one call may make before it stays on the voice server
+	DirectAttemptsMax *int `json:"direct_attempts_max,omitempty"`
+
+	// DirectEnabled Kill switch for direct media on the Fluxer voice server. When on, a call with exactly two people on the desktop app who both agreed to peer-to-peer sends its media directly between them, still end-to-end encrypted, and moves back to the voice server without anyone doing anything when a third person joins, the direct path fails or the server moves the call. A call with someone on the web stays on the voice server and shows that it does. Turning it off moves every direct call back to the voice server at once and disconnects members of channels pinned to peer-to-peer. Needs scope_p2p, and the peer-to-peer experiment assignment still applies
+	DirectEnabled *bool `json:"direct_enabled,omitempty"`
+
+	// DirectMesh Whether voice channels pinned to peer-to-peer in guilds on the Fluxer voice server connect every member directly to every other member, up to the peer-to-peer participant cap, with only signalling and encryption keys going through the voice server. People on the web are refused with a request to join from the desktop app. Needs direct_enabled, and the peer-to-peer experiment assignment still applies
+	DirectMesh *bool `json:"direct_mesh,omitempty"`
+
+	// DirectProbeMs How long, in milliseconds from 3000 to 20000, a direct path may take to connect before the call stays on the voice server
+	DirectProbeMs *int `json:"direct_probe_ms,omitempty"`
+
+	// DirectRelayOnly Whether every direct path uses only the relay (TURN) server, so neither person learns the IP address of the other. People can also turn this on for themselves in their privacy settings
+	DirectRelayOnly *bool `json:"direct_relay_only,omitempty"`
+
+	// Enabled Whether new calls can start on the Fluxer voice server, where a call already on it stays there until everyone has left
 	Enabled *bool `json:"enabled,omitempty"`
 
-	// ExcludedUserIds People who can never use Favorites, checked before the included lists
+	// ExcludedGuildIds Guilds that never start on the Fluxer voice server through forced_guild_ids, even when listed there
+	ExcludedGuildIds *[]string `json:"excluded_guild_ids,omitempty"`
+
+	// ExcludedUserIds Users who never count as forced users, even when listed in forced_user_ids
 	ExcludedUserIds *[]string `json:"excluded_user_ids,omitempty"`
 
-	// IncludedGuildIds Communities whose members can always use Favorites in primary or final
-	IncludedGuildIds *[]string `json:"included_guild_ids,omitempty"`
+	// ForcedGuildIds Guilds whose voice channels start on the Fluxer voice server while scope_guild_voice is on
+	ForcedGuildIds *[]string `json:"forced_guild_ids,omitempty"`
 
-	// IncludedUserIds People who can always use Favorites in primary or final
-	IncludedUserIds *[]string `json:"included_user_ids,omitempty"`
+	// ForcedUserBasisPoints The share of other users, in basis points from 0 to 10000, who count as forced users
+	ForcedUserBasisPoints *int `json:"forced_user_basis_points,omitempty"`
 
-	// InlineBackfillLimit Users with at most this many saved items are brought into Favorites during the request
-	InlineBackfillLimit *int `json:"inline_backfill_limit,omitempty"`
+	// ForcedUserIds Users who always count as forced users
+	ForcedUserIds *[]string `json:"forced_user_ids,omitempty"`
 
-	// LegacyViewLimit Newest Saved Media items shown to clients that only know Saved Media
-	LegacyViewLimit *int `json:"legacy_view_limit,omitempty"`
+	// RoomConnectionsMax The most connections in one room on the Fluxer voice server, or null for no limit beyond what its voice servers report
+	RoomConnectionsMax *int `json:"room_connections_max,omitempty"`
 
-	// Phase legacy: Saved Media and favourite GIFs as before. shadow: legacy is the truth and every change is copied into Favorites. primary: Favorites is the truth and backed up Saved Media is written back. final: Favorites only
-	Phase *FavoritesConfigUpdateRequestPhase `json:"phase,omitempty"`
+	// RoomUsersMax The most users in one room on the Fluxer voice server, or null for no limit beyond what its voice servers report
+	RoomUsersMax *int `json:"room_users_max,omitempty"`
 
-	// RamHysteresis How far below ram_limit a collection returns to local mode
-	RamHysteresis *int `json:"ram_hysteresis,omitempty"`
+	// ScopeDm Whether a direct message call starts on the Fluxer voice server when both people are forced users and the caller has a capable app
+	ScopeDm *bool `json:"scope_dm,omitempty"`
 
-	// RamLimit Items a client keeps in memory before server mode
-	RamLimit *int `json:"ram_limit,omitempty"`
+	// ScopeGroupDm Whether a group direct message call starts on the Fluxer voice server when every member is a forced user and the caller has a capable app
+	ScopeGroupDm *bool `json:"scope_group_dm,omitempty"`
 
-	// SearchScanLimit Items scanned when search is off or unavailable
-	SearchScanLimit *int `json:"search_scan_limit,omitempty"`
+	// ScopeGuildVoice Whether voice channels in the guilds of forced_guild_ids start on the Fluxer voice server
+	ScopeGuildVoice *bool `json:"scope_guild_voice,omitempty"`
 
-	// UserBasisPoints Share of people who can use Favorites in primary or final, in basis points where 10000 is everyone
-	UserBasisPoints *int `json:"user_basis_points,omitempty"`
+	// ScopeGuildVoiceByUser Whether a guild voice channel starts on the Fluxer voice server when a forced user with a capable app is the first to join
+	ScopeGuildVoiceByUser *bool `json:"scope_guild_voice_by_user,omitempty"`
 
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
+	// ScopeP2p Whether a call that asks for peer-to-peer follows the other scopes and can start on the Fluxer voice server, end-to-end encrypted, where off keeps it on the older peer-to-peer path. With direct_enabled, two people on the desktop app who agreed to peer-to-peer then send their media directly to each other. A call with someone on the web always stays on the voice server, because browsers cannot open a direct path. The peer-to-peer experiment assignment still applies
+	ScopeP2p *bool `json:"scope_p2p,omitempty"`
+
+	// SoundboardEnabled Whether the guild soundboard and join sounds are on inside the Fluxer voice server rollout: for guilds with the FLUXER_VOICE feature or in forced_guild_ids while scope_guild_voice is on, for forced users while a user scope is on, and for calls on the Fluxer voice server. Needs enabled. Everywhere else soundboards are hidden and refused, stored sounds are kept, and the old entrance sounds stay
+	SoundboardEnabled *bool `json:"soundboard_enabled,omitempty"`
+
+	// StageLinkShare The share of a voice server egress budget, from 0.01 to 1, that its links to child servers of a stage may use, where a lower share spreads a large stage audience over more servers
+	StageLinkShare *float32 `json:"stage_link_share,omitempty"`
+
+	// UserSalt The salt that places each user in or out of the forced user share, where a new salt picks a new set of users
 	UserSalt *string `json:"user_salt,omitempty"`
 }
 
-// FavoritesConfigUpdateRequestPhase legacy: Saved Media and favourite GIFs as before. shadow: legacy is the truth and every change is copied into Favorites. primary: Favorites is the truth and backed up Saved Media is written back. final: Favorites only
-type FavoritesConfigUpdateRequestPhase string
+// FluxerVoiceNativePlatformSchema defines model for FluxerVoiceNativePlatformSchema.
+type FluxerVoiceNativePlatformSchema string
 
 // GatewayRolloutConfigResponse defines model for GatewayRolloutConfigResponse.
 type GatewayRolloutConfigResponse struct {
@@ -2737,6 +3054,18 @@ type InstanceConfigResponse struct {
 		// Mode Sign-in method in effect on this instance
 		Mode     AccountIdentityModeSchema `json:"mode"`
 		TagStyle TagStyleSchema            `json:"tag_style"`
+
+		// TagStyleMigration The tag style change that has not finished, or null when there is none
+		TagStyleMigration *struct {
+			// JobId The job that moves accounts to the new tag style, or null before it is queued
+			JobId *SnowflakeStringType `json:"job_id"`
+
+			// StartedAt When the change started
+			StartedAt string `json:"started_at"`
+
+			// To The tag style accounts are moving to
+			To TagStyleSchema `json:"to"`
+		} `json:"tag_style_migration"`
 	} `json:"account_identity"`
 	Accounts  AccountsConfigSchema `json:"accounts"`
 	AppPublic struct {
@@ -2794,7 +3123,7 @@ type InstanceConfigResponse struct {
 	DistributionPricing DistributionPricingConfigResponse `json:"distribution_pricing"`
 	DomainMigration     DomainMigrationConfigResponse     `json:"domain_migration"`
 	ExperimentDelivery  ExperimentDeliveryConfigResponse  `json:"experiment_delivery"`
-	Favorites           FavoritesConfigResponse           `json:"favorites"`
+	FluxerVoice         FluxerVoiceConfigResponse         `json:"fluxer_voice"`
 	GatewayRollout      GatewayRolloutConfigResponse      `json:"gateway_rollout"`
 	GuildVisits         GuildVisitsConfigResponse         `json:"guild_visits"`
 	Integrations        struct {
@@ -2910,15 +3239,16 @@ type InstanceConfigResponse struct {
 		SingleCommunityEnabled bool    `json:"single_community_enabled"`
 		SingleCommunityGuildId *string `json:"single_community_guild_id"`
 	} `json:"policy"`
-	Polls        PollsConfigResponse     `json:"polls"`
-	PushRelay    PushRelayConfigResponse `json:"push_relay"`
+	PublicStats  PublicStatsConfigResponse `json:"public_stats"`
+	PushRelay    PushRelayConfigResponse   `json:"push_relay"`
 	Registration struct {
 		AdminRegistrationUrlsEnabled bool `json:"admin_registration_urls_enabled"`
 
 		// AllowedEmailDomains Email domains that public sign-ups and email changes must use, where an empty list allows any domain
-		AllowedEmailDomains []string                       `json:"allowed_email_domains"`
-		Mode                InstanceRegistrationModeSchema `json:"mode"`
-		Urls                []struct {
+		AllowedEmailDomains    []string                       `json:"allowed_email_domains"`
+		Mode                   InstanceRegistrationModeSchema `json:"mode"`
+		PendingApprovalMessage *string                        `json:"pending_approval_message"`
+		Urls                   []struct {
 			ApprovalRequired bool                `json:"approval_required"`
 			CreatedAt        time.Time           `json:"created_at"`
 			CreatedByUserId  SnowflakeStringType `json:"created_by_user_id"`
@@ -2963,8 +3293,14 @@ type InstanceConfigResponse struct {
 		JwksUrl     *string `json:"jwks_url"`
 		RedirectUri *string `json:"redirect_uri"`
 		Scope       *string `json:"scope"`
-		TokenUrl    *string `json:"token_url"`
-		UserinfoUrl *string `json:"userinfo_url"`
+
+		// SessionLifetimeDays Days before a single sign-on session ends, counted as the lifetime mode says, and unused when it is never
+		SessionLifetimeDays int `json:"session_lifetime_days"`
+
+		// SessionLifetimeMode When single sign-on sessions end: after the set number of days without use, that many days after sign-in, or never
+		SessionLifetimeMode InstanceConfigResponseSsoSessionLifetimeMode `json:"session_lifetime_mode"`
+		TokenUrl            *string                                      `json:"token_url"`
+		UserinfoUrl         *string                                      `json:"userinfo_url"`
 
 		// UsernameFromProvider On username instances, each SSO sign-in sets the username from the provider and people can't change it in Fluxer
 		UsernameFromProvider bool `json:"username_from_provider"`
@@ -2990,6 +3326,9 @@ type InstanceConfigResponseIntegrationsEmailSmtpTlsMode string
 
 // InstanceConfigResponsePolicyPremiumMode defines model for InstanceConfigResponse.Policy.PremiumMode.
 type InstanceConfigResponsePolicyPremiumMode string
+
+// InstanceConfigResponseSsoSessionLifetimeMode When single sign-on sessions end: after the set number of days without use, that many days after sign-in, or never
+type InstanceConfigResponseSsoSessionLifetimeMode string
 
 // InstanceConfigUpdateRequest defines model for InstanceConfigUpdateRequest.
 type InstanceConfigUpdateRequest struct {
@@ -3073,7 +3412,7 @@ type InstanceConfigUpdateRequest struct {
 	DistributionPricing *DistributionPricingUpdateRequest      `json:"distribution_pricing,omitempty"`
 	DomainMigration     *DomainMigrationConfigUpdateRequest    `json:"domain_migration,omitempty"`
 	ExperimentDelivery  *ExperimentDeliveryConfigUpdateRequest `json:"experiment_delivery,omitempty"`
-	Favorites           *FavoritesConfigUpdateRequest          `json:"favorites,omitempty"`
+	FluxerVoice         *FluxerVoiceConfigUpdateRequest        `json:"fluxer_voice,omitempty"`
 	GatewayRollout      *GatewayRolloutConfigUpdateRequest     `json:"gateway_rollout,omitempty"`
 	GuildVisits         *GuildVisitsConfigUpdateRequest        `json:"guild_visits,omitempty"`
 	Integrations        *struct {
@@ -3241,8 +3580,8 @@ type InstanceConfigUpdateRequest struct {
 		// SingleCommunityName Name of the community created when this change turns on single_community_enabled, or the product name when left out
 		SingleCommunityName *string `json:"single_community_name,omitempty"`
 	} `json:"policy,omitempty"`
-	Polls        *PollsConfigUpdateRequest     `json:"polls,omitempty"`
-	PushRelay    *PushRelayConfigUpdateRequest `json:"push_relay,omitempty"`
+	PublicStats  *PublicStatsConfigUpdateRequest `json:"public_stats,omitempty"`
+	PushRelay    *PushRelayConfigUpdateRequest   `json:"push_relay,omitempty"`
 	Registration *struct {
 		// AdminRegistrationUrlsEnabled Whether registration links that admins made still create accounts
 		AdminRegistrationUrlsEnabled *bool     `json:"admin_registration_urls_enabled,omitempty"`
@@ -3250,6 +3589,9 @@ type InstanceConfigUpdateRequest struct {
 
 		// Mode How people sign up, open for anyone, approval where an admin approves each new account, or closed where only registration links create accounts
 		Mode *InstanceRegistrationModeSchema `json:"mode,omitempty"`
+
+		// PendingApprovalMessage Plain text on one line, up to 500 characters, that people see when their new account waits for an admin to approve it, or empty for the default text
+		PendingApprovalMessage *string `json:"pending_approval_message,omitempty"`
 	} `json:"registration,omitempty"`
 	SelfAssignableRoles *SelfAssignableRolesConfigUpdateRequest `json:"self_assignable_roles,omitempty"`
 	Sso                 *struct {
@@ -3304,6 +3646,12 @@ type InstanceConfigUpdateRequest struct {
 		// Scope Space-separated scopes that Fluxer asks the provider for, or empty for openid email profile
 		Scope *string `json:"scope,omitempty"`
 
+		// SessionLifetimeDays Days before a single sign-on session ends, counted as the lifetime mode says, and unused when it is never
+		SessionLifetimeDays *int `json:"session_lifetime_days,omitempty"`
+
+		// SessionLifetimeMode When single sign-on sessions end: after the set number of days without use, that many days after sign-in, or never
+		SessionLifetimeMode *InstanceConfigUpdateRequestSsoSessionLifetimeMode `json:"session_lifetime_mode,omitempty"`
+
 		// TokenUrl Provider endpoint that Fluxer gets tokens from, or empty to look it up from the issuer
 		TokenUrl *string `json:"token_url,omitempty"`
 
@@ -3328,6 +3676,9 @@ type InstanceConfigUpdateRequestPolicyDirectMessagesLocked bool
 
 // InstanceConfigUpdateRequestPolicyPremiumMode Whether every account has the paid tier (everyone) or only accounts with a subscription have it (mirror)
 type InstanceConfigUpdateRequestPolicyPremiumMode string
+
+// InstanceConfigUpdateRequestSsoSessionLifetimeMode When single sign-on sessions end: after the set number of days without use, that many days after sign-in, or never
+type InstanceConfigUpdateRequestSsoSessionLifetimeMode string
 
 // InstanceEmailSmtpTestRequest defines model for InstanceEmailSmtpTestRequest.
 type InstanceEmailSmtpTestRequest struct {
@@ -3565,53 +3916,47 @@ type PendingRegistrationResponse struct {
 	Username          string              `json:"username"`
 }
 
-// PollsConfigResponse defines model for PollsConfigResponse.
-type PollsConfigResponse struct {
-	// Enabled Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds
-	Enabled bool `json:"enabled"`
-
-	// ExcludedUserIds People who can never use polls, checked before the included lists
-	ExcludedUserIds []string `json:"excluded_user_ids"`
-
-	// IncludedGuildIds Communities whose members can always use polls
-	IncludedGuildIds []string `json:"included_guild_ids"`
-
-	// IncludedUserIds People who can always use polls
-	IncludedUserIds []string `json:"included_user_ids"`
-
-	// UserBasisPoints Share of people who can use polls, in basis points where 10000 is everyone
-	UserBasisPoints int `json:"user_basis_points"`
-
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
-	UserSalt string `json:"user_salt"`
-}
-
-// PollsConfigUpdateRequest defines model for PollsConfigUpdateRequest.
-type PollsConfigUpdateRequest struct {
-	// Enabled Whether polls can be created at all. While false, nobody can create polls, even in POLLS guilds
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// ExcludedUserIds People who can never use polls, checked before the included lists
-	ExcludedUserIds *[]string `json:"excluded_user_ids,omitempty"`
-
-	// IncludedGuildIds Communities whose members can always use polls
-	IncludedGuildIds *[]string `json:"included_guild_ids,omitempty"`
-
-	// IncludedUserIds People who can always use polls
-	IncludedUserIds *[]string `json:"included_user_ids,omitempty"`
-
-	// UserBasisPoints Share of people who can use polls, in basis points where 10000 is everyone
-	UserBasisPoints *int `json:"user_basis_points,omitempty"`
-
-	// UserSalt Text mixed into the rollout pick, where a new value picks a different set of people
-	UserSalt *string `json:"user_salt,omitempty"`
-}
-
 // PremiumCurrency defines model for PremiumCurrency.
 type PremiumCurrency = string
 
 // PremiumFlags User premium-related flags (32-bit)
 type PremiumFlags = int32
+
+// PublicStatsConfigResponse defines model for PublicStatsConfigResponse.
+type PublicStatsConfigResponse struct {
+	// Available Whether this instance can share statistics, which needs a self-hosted instance on the Postgres database
+	Available bool `json:"available"`
+
+	// Enabled Whether the instance shares its user count and history at /.well-known/fluxer-stats. The current user count is always shared while this is on
+	Enabled bool `json:"enabled"`
+
+	// Granularities Which series are shared, from minute, hour, day and month
+	Granularities []PublicStatsGranularitySchema `json:"granularities"`
+
+	// Signups Whether series rows include how many accounts were created in each bucket and the running total
+	Signups bool `json:"signups"`
+
+	// UserHistory Whether series rows include the user count at the end of each bucket and its change
+	UserHistory bool `json:"user_history"`
+}
+
+// PublicStatsConfigUpdateRequest defines model for PublicStatsConfigUpdateRequest.
+type PublicStatsConfigUpdateRequest struct {
+	// Enabled Whether the instance shares its user count and history at /.well-known/fluxer-stats. The current user count is always shared while this is on
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Granularities Which series are shared, from minute, hour, day and month
+	Granularities *[]PublicStatsGranularitySchema `json:"granularities,omitempty"`
+
+	// Signups Whether series rows include how many accounts were created in each bucket and the running total
+	Signups *bool `json:"signups,omitempty"`
+
+	// UserHistory Whether series rows include the user count at the end of each bucket and its change
+	UserHistory *bool `json:"user_history,omitempty"`
+}
+
+// PublicStatsGranularitySchema defines model for PublicStatsGranularitySchema.
+type PublicStatsGranularitySchema string
 
 // PushRelayConfigResponse defines model for PushRelayConfigResponse.
 type PushRelayConfigResponse struct {
@@ -3716,12 +4061,6 @@ type StageChannelsConfigResponse struct {
 	// CountsMs Interval between stage count updates in small guilds
 	CountsMs int `json:"counts_ms"`
 
-	// Enabled Whether stage channels can be created, started and joined on this instance
-	Enabled bool `json:"enabled"`
-
-	// Everyone Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone
-	Everyone bool `json:"everyone"`
-
 	// GuildAudienceMax Most listeners across all stages of one guild
 	GuildAudienceMax int `json:"guild_audience_max"`
 
@@ -3758,9 +4097,6 @@ type StageChannelsConfigResponse struct {
 	// ShardSize Listeners per shard room
 	ShardSize int `json:"shard_size"`
 
-	// ShardsEnabled Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay
-	ShardsEnabled bool `json:"shards_enabled"`
-
 	// TokenBatchMs Longest wait before a listener token batch is sent
 	TokenBatchMs int `json:"token_batch_ms"`
 
@@ -3787,12 +4123,6 @@ type StageChannelsConfigUpdateRequest struct {
 
 	// CountsMs Interval between stage count updates in small guilds
 	CountsMs *int `json:"counts_ms,omitempty"`
-
-	// Enabled Whether stage channels can be created, started and joined on this instance
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Everyone Whether every guild without STAGE_CHANNELS_DISABLED has stage channels, used once stages are on for everyone
-	Everyone *bool `json:"everyone,omitempty"`
 
 	// GuildAudienceMax Most listeners across all stages of one guild
 	GuildAudienceMax *int `json:"guild_audience_max,omitempty"`
@@ -3829,9 +4159,6 @@ type StageChannelsConfigUpdateRequest struct {
 
 	// ShardSize Listeners per shard room
 	ShardSize *int `json:"shard_size,omitempty"`
-
-	// ShardsEnabled Whether stage listeners above the origin room capacity are placed in shard rooms behind the relay
-	ShardsEnabled *bool `json:"shards_enabled,omitempty"`
 
 	// TokenBatchMs Longest wait before a listener token batch is sent
 	TokenBatchMs *int `json:"token_batch_ms,omitempty"`
@@ -3896,6 +4223,9 @@ type UpdateVoiceServerRequestBody struct {
 	// ApiSecret API secret for authenticating with the voice server
 	ApiSecret *string `json:"api_secret,omitempty"`
 
+	// Backend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+	Backend *UpdateVoiceServerRequestBodyBackend `json:"backend,omitempty"`
+
 	// Draining Whether placement sends new calls elsewhere while calls on this server finish
 	Draining *bool `json:"draining,omitempty"`
 
@@ -3912,6 +4242,9 @@ type UpdateVoiceServerRequestBody struct {
 	// Longitude Optional geographic longitude override for this server
 	Longitude *float32 `json:"longitude,omitempty"`
 
+	// MediaOrigin https origin of the media port of a fluxer_voice server, such as https://voice.example.com:7900
+	MediaOrigin *string `json:"media_origin,omitempty"`
+
 	// Notes Free-form admin notes about this server, or null to clear them
 	Notes      *string              `json:"notes,omitempty"`
 	PublicIpv4 *VoicePublicIpv4Type `json:"public_ipv4,omitempty"`
@@ -3926,6 +4259,9 @@ type UpdateVoiceServerRequestBody struct {
 	// VipOnly Whether this server is restricted to VIP users
 	VipOnly *bool `json:"vip_only,omitempty"`
 }
+
+// UpdateVoiceServerRequestBodyBackend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+type UpdateVoiceServerRequestBodyBackend string
 
 // UpdateVoiceServerResponse defines model for UpdateVoiceServerResponse.
 type UpdateVoiceServerResponse struct {
@@ -3946,8 +4282,11 @@ type UserAdminResponseSchema struct {
 	Bot                bool                      `json:"bot"`
 
 	// Claimed Whether the account can be signed in to from another device
-	Claimed     bool    `json:"claimed"`
-	DateOfBirth *string `json:"date_of_birth"`
+	Claimed bool `json:"claimed"`
+
+	// ContentHiddenSince Messages the user sent from this time on are hidden from everyone else, null when none are hidden
+	ContentHiddenSince *string `json:"content_hidden_since"`
+	DateOfBirth        *string `json:"date_of_birth"`
 
 	// DateOfBirthRequired Whether the account still has to enter its date of birth, which clients ask for before anything else
 	DateOfBirthRequired bool `json:"date_of_birth_required"`
@@ -3966,8 +4305,26 @@ type UserAdminResponseSchema struct {
 	DeletionScheduledBy *SnowflakeStringType `json:"deletion_scheduled_by"`
 	Discriminator       Int32Type            `json:"discriminator"`
 	Email               *string              `json:"email"`
-	EmailBounced        bool                 `json:"email_bounced"`
-	EmailVerified       bool                 `json:"email_verified"`
+
+	// EmailBounce The last recorded bounce of the email address, null when none is recorded or without the email view permission
+	EmailBounce *struct {
+		// BouncedAt ISO 8601 timestamp of the bounce, null for bounces recorded before the time was kept
+		BouncedAt *string `json:"bounced_at"`
+
+		// DeliveredAfterBounceAt ISO 8601 timestamp of a delivery to the address after the bounce, which cleared the bounce
+		DeliveredAfterBounceAt *string `json:"delivered_after_bounce_at"`
+
+		// Details The rejection text from the provider, shortened and without email addresses
+		Details *string `json:"details"`
+
+		// Provider The mail provider that reported the bounce
+		Provider *UserAdminResponseSchemaEmailBounceProvider `json:"provider"`
+
+		// Reason How the bounce was classified: no_such_user, disabled_account, bad_domain or suppressed
+		Reason *string `json:"reason"`
+	} `json:"email_bounce"`
+	EmailBounced  bool `json:"email_bounced"`
+	EmailVerified bool `json:"email_verified"`
 
 	// EnforcementDecisionId The enforcement decision behind the current suspension or closure, null when none owns it
 	EnforcementDecisionId *SnowflakeStringType `json:"enforcement_decision_id"`
@@ -4000,6 +4357,9 @@ type UserAdminResponseSchema struct {
 	Traits          []string                    `json:"traits"`
 	Username        string                      `json:"username"`
 }
+
+// UserAdminResponseSchemaEmailBounceProvider The mail provider that reported the bounce
+type UserAdminResponseSchemaEmailBounceProvider string
 
 // UserFlags User account flags (64-bit)
 type UserFlags = string
@@ -4185,6 +4545,9 @@ type VoiceServerAdminResponse struct {
 	// AllowedUserIds User IDs explicitly allowed to use this server
 	AllowedUserIds []SnowflakeStringType `json:"allowed_user_ids"`
 
+	// Backend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+	Backend VoiceServerAdminResponseBackend `json:"backend"`
+
 	// CreatedAt ISO 8601 timestamp when the server was created
 	CreatedAt *string `json:"created_at"`
 
@@ -4211,6 +4574,9 @@ type VoiceServerAdminResponse struct {
 
 	// Longitude Optional geographic longitude override for this server
 	Longitude *float32 `json:"longitude"`
+
+	// MediaOrigin https origin of the media port of a fluxer_voice server, or null for a LiveKit server
+	MediaOrigin *string `json:"media_origin"`
 
 	// Notes Free-form admin notes about this server, or null when there are none
 	Notes *string `json:"notes"`
@@ -4239,6 +4605,9 @@ type VoiceServerAdminResponse struct {
 	// VipOnly Whether this server is restricted to VIP users
 	VipOnly bool `json:"vip_only"`
 }
+
+// VoiceServerAdminResponseBackend Voice server software: livekit for LiveKit, fluxer_voice for the Fluxer voice server
+type VoiceServerAdminResponseBackend string
 
 // VoiceServerHealthResponse defines model for VoiceServerHealthResponse.
 type VoiceServerHealthResponse struct {
@@ -4297,6 +4666,9 @@ type ListAdminUsersParams struct {
 
 	// Offset Number of users to skip before returning results
 	Offset *string `form:"offset,omitempty" json:"offset,omitempty"`
+
+	// SortOrder Order users by creation time, asc for oldest first or desc for newest first. Defaults to asc. Applies when listing without q, with q set to *, or with acl. Ignored with any other q, where results stay ranked by relevance, and with email or last_active_ip
+	SortOrder *AdminSearchOrderType `form:"sort_order,omitempty" json:"sort_order,omitempty"`
 }
 
 // ListAdminUsersParamsUserId1 defines parameters for ListAdminUsers.

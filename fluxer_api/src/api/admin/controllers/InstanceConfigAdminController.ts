@@ -14,7 +14,7 @@ import {createGuildID, createInviteCode, createUserID} from '@app/api/BrandedTyp
 import {loadSigningKey} from '@app/api/bluesky/BlueskyOAuthService';
 import {Config} from '@app/api/Config';
 import {connectionCallbackUrl, type StoredConnectionProvider} from '@app/api/connection/ConnectionProviders';
-import {enqueueFavoritesBackfillSweep} from '@app/api/favorites/FavoritesJobs';
+import {queueSoundboardResend, queueSoundboardSlotsSweep} from '@app/api/guild/SoundboardSlotsSweep';
 import {enqueueEndUnassignedGuildVisits} from '@app/api/guild/visits/GuildVisitLifecycle';
 import {
 	mergeConnectionProviderSecrets,
@@ -40,10 +40,18 @@ import {
 	normalizeSsoButtonLabel,
 	normalizeTrustedDomains,
 } from '@app/api/instance/SsoConfigValidation';
-import {requireAdminACL} from '@app/api/middleware/AdminMiddleware';
+import {startTagStyleChange} from '@app/api/instance/TagStyleChange';
+import {Logger} from '@app/api/Logger';
+import {requireAdminACL, requireGrantedAdminACLs} from '@app/api/middleware/AdminMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
-import {getKVClient, getWorkerService} from '@app/api/middleware/ServiceRegistry';
+import {
+	getFluxerVoiceQosResources,
+	getGatewayService,
+	getKVClient,
+	getVoiceAvailabilityService,
+	getWorkerService,
+} from '@app/api/middleware/ServiceRegistry';
 import {
 	getAssetDeletionQueue,
 	getGuildRepository,
@@ -52,14 +60,15 @@ import {
 	getNatsConfigPublisher,
 } from '@app/api/middleware/ServiceSingletons';
 import type {User} from '@app/api/models/User';
+import {publicStatsAvailable} from '@app/api/public_stats/PublicStatsStore';
 import {RateLimitConfigs} from '@app/api/RateLimitConfig';
-import {enqueueSavedMessagesBackfillSweep} from '@app/api/saved_messages/SavedMessageJobs';
-import {queueStageRequestToSpeakBackfill} from '@app/api/stage/StagePermissionBackfill';
 import {mergeDistributionRules} from '@app/api/stripe/DistributionPricing';
 import type {HonoApp, HonoEnv} from '@app/api/types/HonoEnv';
 import {scheduleSystemDeletion} from '@app/api/user/AccountCleanup';
 import {noticeEmailAddress} from '@app/api/user/services/SystemDmMessage';
+import {isUnderLegalHold} from '@app/api/user/UserHelpers';
 import {Validator} from '@app/api/Validator';
+import {resyncDirectSwitch} from '@app/api/voice/FluxerVoiceDirectSwitch';
 import {startSingleCommunityJoin} from '@app/api/worker/tasks/JoinSingleCommunityMembers';
 import {
 	EmailDeliveryModes,
@@ -90,6 +99,8 @@ import {
 	PendingRegistrationActionRequest,
 	PendingRegistrationListResponse,
 	RegistrationUrlIdParam,
+	TagStyleChangeRequest,
+	TagStyleChangeResponse,
 	UpdateRegistrationUrlRequest,
 } from '@fluxer/schema/src/domains/admin/AdminSchemas';
 import {
@@ -98,6 +109,14 @@ import {
 	isCaptchaActive,
 } from '@fluxer/schema/src/domains/admin/CaptchaSchemas';
 import {DomainMigrationConfigSchema} from '@fluxer/schema/src/domains/admin/DomainMigrationSchemas';
+import {
+	FluxerVoiceConfigSchema,
+	isDirectMeshOn,
+	isDirectOn,
+	isSoundboardOn,
+	meshGuildIds,
+	soundboardGuildIds,
+} from '@fluxer/schema/src/domains/admin/FluxerVoiceSchemas';
 import {GatewayRolloutConfigSchema} from '@fluxer/schema/src/domains/admin/GatewayRolloutSchemas';
 import type {PushRelayConfig, PushRelayConfigUpdateRequest} from '@fluxer/schema/src/domains/admin/PushRelaySchemas';
 import {VoiceP2pConfigSchema} from '@fluxer/schema/src/domains/admin/VoiceP2pSchemas';
@@ -237,6 +256,7 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		pushRelay,
 		domainMigration,
 		voiceP2p,
+		fluxerVoice,
 		captcha,
 		experimentDelivery,
 		registrationConfig,
@@ -245,15 +265,15 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		accountsConfig,
 		guildVisitsConfig,
 		selfAssignableRolesConfig,
-		pollsConfig,
 		stageChannelsConfig,
-		favoritesConfig,
+		publicStatsConfig,
 	] = await Promise.all([
 		instanceConfigRepository.getSsoConfig(),
 		instanceConfigRepository.getGatewayRolloutConfig(),
 		instanceConfigRepository.getPushRelayConfig(),
 		instanceConfigRepository.getDomainMigrationConfig(),
 		instanceConfigRepository.getVoiceP2pConfig(),
+		instanceConfigRepository.getFluxerVoiceConfig(),
 		instanceConfigRepository.getCaptchaConfig(),
 		instanceConfigRepository.getExperimentDeliveryConfig(),
 		instanceConfigRepository.getRegistrationConfig(),
@@ -262,9 +282,8 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		instanceConfigRepository.getAccountsConfig(),
 		instanceConfigRepository.getGuildVisitsConfig(),
 		instanceConfigRepository.getSelfAssignableRolesConfig(),
-		instanceConfigRepository.getPollsConfig(),
 		instanceConfigRepository.getStageChannelsConfig(),
-		instanceConfigRepository.getFavoritesConfig(),
+		instanceConfigRepository.getPublicStatsConfig(),
 	]);
 	const [
 		appPublic,
@@ -275,6 +294,7 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		billing,
 		accountIdentity,
 		accountIdentityLockReason,
+		tagStyleState,
 		instantAccountAvailability,
 		notice,
 		distributionPricing,
@@ -288,6 +308,7 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 		instanceConfigRepository.getInstanceBillingAdminConfig(),
 		instanceConfigRepository.getAccountIdentity(),
 		instanceConfigRepository.getAccountIdentityLockReason(),
+		instanceConfigRepository.getTagStyleState(),
 		instanceConfigRepository.getInstantAccountAvailability(),
 		instanceConfigRepository.getInstanceNotice(),
 		instanceConfigRepository.getDistributionPricingConfig(),
@@ -313,19 +334,21 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 			redirect_uri: deriveSsoRedirectUri(Config.endpoints.webApp),
 			groups_claim: ssoConfig.groupsClaim,
 			group_role_mappings: ssoConfig.groupRoleMappings.map(({group, roleId}) => ({group, role_id: roleId})),
+			session_lifetime_mode: ssoConfig.sessionLifetimeMode,
+			session_lifetime_days: ssoConfig.sessionLifetimeDays,
 		},
 		gateway_rollout: gatewayRollout,
 		push_relay: pushRelay,
 		domain_migration: domainMigration,
 		voice_p2p: voiceP2p,
+		fluxer_voice: fluxerVoice,
 		captcha: {...captcha, enabled: isCaptchaActive(captcha)},
 		auth: {...authConfig, instant_account_availability: instantAccountAvailability},
 		accounts: accountsConfig,
 		guild_visits: guildVisitsConfig,
 		self_assignable_roles: selfAssignableRolesConfig,
-		polls: pollsConfig,
 		stage_channels: stageChannelsConfig,
-		favorites: favoritesConfig,
+		public_stats: {...publicStatsConfig, available: publicStatsAvailable()},
 		experiment_delivery: experimentDelivery,
 		registration: {
 			...registrationConfig,
@@ -337,6 +360,11 @@ async function buildInstanceConfigResponse(warnings: Array<string> = []): Promis
 			locked: accountIdentityLockReason !== null,
 			tag_style: accountIdentity.tagStyle,
 			lock_reason: accountIdentityLockReason,
+			tag_style_migration: tagStyleState.migration && {
+				job_id: tagStyleState.migration.job_id,
+				to: tagStyleState.migration.to,
+				started_at: tagStyleState.migration.started_at,
+			},
 		},
 		app_public: appPublic,
 		policy: {
@@ -433,6 +461,15 @@ function assertSelfHostedBillingSections(data: InstanceConfigUpdateRequest): voi
 				'This setting is only available on self-hosted instances',
 			);
 		}
+	}
+}
+
+function assertPublicStatsAvailable(data: InstanceConfigUpdateRequest): void {
+	if (data.public_stats && !publicStatsAvailable()) {
+		throw InputValidationError.create(
+			'public_stats',
+			'Public statistics are only available on self-hosted instances that use the Postgres database',
+		);
 	}
 }
 
@@ -680,14 +717,40 @@ function createInstanceConfigSectionApplier<T extends object>(
 	};
 }
 
+async function publishGatewayRolloutConfig(instanceConfigRepository: InstanceConfigRepository): Promise<void> {
+	await getNatsConfigPublisher().publish(
+		'config.gateway.rollout',
+		'gateway_rollout_config',
+		await instanceConfigRepository.getGatewayRolloutWire(),
+	);
+}
+
+async function pushDirectSwitch(enabled: boolean): Promise<void> {
+	resyncDirectSwitch();
+	const resources = getFluxerVoiceQosResources();
+	const availability = getVoiceAvailabilityService();
+	if (resources === null || availability === null) return;
+	const nodes = availability.listUpFluxerVoiceServers().map(({regionId, serverId}) => ({regionId, serverId}));
+	const reached = await resources.tokens.setDirectOnNodes(nodes, enabled).catch((error: unknown) => {
+		Logger.warn({error}, 'Failed to push the fluxer_voice direct switch to voice servers');
+		return 0;
+	});
+	if (reached < nodes.length) {
+		Logger.warn(
+			{enabled, reached, nodes: nodes.length},
+			'Some voice servers did not take the fluxer_voice direct switch',
+		);
+	}
+}
+
 const INSTANCE_CONFIG_SECTION_APPLIERS = {
 	gateway_rollout: createInstanceConfigSectionApplier(
 		({data}) => data.gateway_rollout,
 		async (patch, {instanceConfigRepository}) => {
-			const landed = await instanceConfigRepository.updateGatewayRolloutConfig((current) =>
+			await instanceConfigRepository.updateGatewayRolloutConfig((current) =>
 				GatewayRolloutConfigSchema.parse({...current, ...patch}),
 			);
-			await getNatsConfigPublisher().publish('config.gateway.rollout', 'gateway_rollout_config', landed);
+			await publishGatewayRolloutConfig(instanceConfigRepository);
 		},
 	),
 	push_relay: createInstanceConfigSectionApplier(
@@ -731,6 +794,70 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 			});
 		},
 	),
+	fluxer_voice: createInstanceConfigSectionApplier(
+		({data}) => nonEmptyPatch(data.fluxer_voice),
+		async ({desktop_native, ...patch}, {instanceConfigRepository}) => {
+			let wasEnabled = false;
+			let soundboardWasEnabled = false;
+			let soundboardWasOn = false;
+			let directWasOn = false;
+			let meshWasOn = false;
+			let soundboardGuildsBefore: Array<string> = [];
+			let meshGuildsBefore: Array<string> = [];
+			const landed = await instanceConfigRepository.updateFluxerVoiceConfig((current) => {
+				wasEnabled = current.enabled;
+				soundboardWasEnabled = current.soundboard_enabled;
+				soundboardWasOn = isSoundboardOn(current);
+				directWasOn = isDirectOn(current);
+				meshWasOn = isDirectMeshOn(current);
+				soundboardGuildsBefore = soundboardGuildIds(current);
+				meshGuildsBefore = meshGuildIds(current);
+				const merged = {
+					...current,
+					...patch,
+					desktop_native: {...current.desktop_native, ...omitUndefinedFields(desktop_native ?? {})},
+				};
+				const next = FluxerVoiceConfigSchema.parse(
+					Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)),
+				);
+				return isDeepStrictEqual(next, current) ? current : {...next, config_version: current.config_version + 1};
+			});
+			const soundboardGuildsAfter = soundboardGuildIds(landed);
+			const soundboardGuildsChanged = !isDeepStrictEqual(soundboardGuildsAfter, soundboardGuildsBefore);
+			const meshGuildsChanged = !isDeepStrictEqual(meshGuildIds(landed), meshGuildsBefore);
+			const soundboardTurned = landed.soundboard_enabled !== soundboardWasEnabled;
+			const directTurned = isDirectOn(landed) !== directWasOn;
+			const meshTurned = isDirectMeshOn(landed) !== meshWasOn;
+			if (
+				landed.enabled === wasEnabled &&
+				!soundboardTurned &&
+				!soundboardGuildsChanged &&
+				!meshGuildsChanged &&
+				!directTurned &&
+				!meshTurned
+			) {
+				return;
+			}
+			await publishGatewayRolloutConfig(instanceConfigRepository).catch((error: unknown) => {
+				Logger.warn({error}, 'Failed to publish the gateway rollout config after a fluxer_voice switch change');
+			});
+			if (directTurned) await pushDirectSwitch(isDirectOn(landed));
+			const soundboardGuildsFlipped = [...soundboardGuildsBefore, ...soundboardGuildsAfter].filter(
+				(guildId) => soundboardGuildsBefore.includes(guildId) !== soundboardGuildsAfter.includes(guildId),
+			);
+			if (soundboardGuildsFlipped.length > 0) {
+				await getGatewayService()
+					.reloadAllGuilds(soundboardGuildsFlipped.map((guildId) => createGuildID(BigInt(guildId))))
+					.catch((error: unknown) => {
+						Logger.warn({error}, 'Failed to reload guilds after a fluxer_voice soundboard guild change');
+					});
+			}
+			const soundboardGuildsAdded = soundboardGuildsAfter.some((guildId) => !soundboardGuildsBefore.includes(guildId));
+			if (isSoundboardOn(landed) && (!soundboardWasOn || soundboardGuildsAdded)) {
+				await queueSoundboardResend(getWorkerService());
+			}
+		},
+	),
 	captcha: createInstanceConfigSectionApplier(
 		({data}) => nonEmptyPatch(data.captcha),
 		async (patch, {instanceConfigRepository}) => {
@@ -762,46 +889,17 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 			await instanceConfigRepository.updateSelfAssignableRolesConfig(selfAssignableRoles);
 		},
 	),
-	polls: createInstanceConfigSectionApplier(
-		({data}) => data.polls,
-		async (polls, {instanceConfigRepository}) => {
-			await instanceConfigRepository.updatePollsConfig(polls);
-		},
-	),
 	stage_channels: createInstanceConfigSectionApplier(
 		({data}) => nonEmptyPatch(data.stage_channels),
 		async (patch, {instanceConfigRepository}) => {
 			const landed = await instanceConfigRepository.updateStageChannelsConfig(patch);
 			await getNatsConfigPublisher().publish('config.stage.channels', 'stage_channels_config', landed);
-			if (landed.enabled && landed.everyone) {
-				await queueStageRequestToSpeakBackfill(getKVClient(), getWorkerService());
-			}
 		},
 	),
-	favorites: createInstanceConfigSectionApplier(
-		({data}) => nonEmptyPatch(data.favorites),
+	public_stats: createInstanceConfigSectionApplier(
+		({data}) => nonEmptyPatch(data.public_stats),
 		async (patch, {instanceConfigRepository}) => {
-			const before = await instanceConfigRepository.getFavoritesConfig();
-			const phase = patch.phase ?? before.phase;
-			if (phase === 'legacy' && before.primary_reached) {
-				throw InputValidationError.create(
-					'favorites.phase',
-					'Favorites has been primary and can only go back to shadow',
-				);
-			}
-			const leavesLegacy = before.phase === 'legacy' && phase !== 'legacy';
-			if (leavesLegacy && phase !== 'shadow') {
-				throw InputValidationError.create('favorites.phase', 'Favorites has to be in shadow before primary or final');
-			}
-			await instanceConfigRepository.updateFavoritesConfig({
-				...patch,
-				...(leavesLegacy && {backfill_epoch: before.backfill_epoch + 1}),
-				...((phase === 'primary' || phase === 'final') && {primary_reached: true}),
-			});
-			if (leavesLegacy) {
-				await enqueueFavoritesBackfillSweep();
-				await enqueueSavedMessagesBackfillSweep();
-			}
+			await instanceConfigRepository.updatePublicStatsConfig(patch);
 		},
 	),
 	experiment_delivery: createInstanceConfigSectionApplier(
@@ -860,6 +958,8 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 				usernameFromProvider: readOptionalField(sso, 'username_from_provider'),
 				groupsClaim: readOptionalField(sso, 'groups_claim'),
 				groupRoleMappings: await validateSsoGroupRoleMappings(readOptionalField(sso, 'group_role_mappings')),
+				sessionLifetimeMode: readOptionalField(sso, 'session_lifetime_mode'),
+				sessionLifetimeDays: readOptionalField(sso, 'session_lifetime_days'),
 			});
 			if (moveIdentities) {
 				await migrateSsoIdentities(ctx, ssoProviderIdOf(current), ssoProviderIdOf(validated));
@@ -881,6 +981,7 @@ const INSTANCE_CONFIG_SECTION_APPLIERS = {
 			await instanceConfigRepository.setRegistrationConfig({
 				mode: registration.mode,
 				admin_registration_urls_enabled: registration.admin_registration_urls_enabled,
+				pending_approval_message: registration.pending_approval_message,
 				allowed_email_domains: registration.allowed_email_domains,
 			});
 		},
@@ -1086,6 +1187,7 @@ export function InstanceConfigAdminController(app: HonoApp) {
 		async (ctx) => {
 			const data = ctx.req.valid('json');
 			assertSelfHostedBillingSections(data);
+			assertPublicStatsAvailable(data);
 			await assertBillingCompatibleWithPremiumMode(data);
 			const integrationsPatch = toIntegrationsPatch(data.integrations, await readSavedSmtpConfig());
 			await assertConsistentInstanceConfig(data, integrationsPatch);
@@ -1148,6 +1250,49 @@ export function InstanceConfigAdminController(app: HonoApp) {
 				metadata: {kind, cleared: prepared.newCdnUrl === null},
 			});
 			return ctx.json(await buildInstanceConfigResponse());
+		},
+	);
+	app.post(
+		'/admin/instance/tag-style',
+		RateLimitMiddleware(RateLimitConfigs.ADMIN_USER_MODIFY),
+		requireAdminACL(AdminACLs.INSTANCE_CONFIG_UPDATE),
+		Validator('json', TagStyleChangeRequest),
+		OpenAPI({
+			operationId: 'change_admin_instance_tag_style',
+			summary: 'Change the tag style',
+			description:
+				'Previews or starts moving every account to a tag style. Requires the INSTANCE_CONFIG_UPDATE and USER_UPDATE_USERNAME permissions.',
+			responseSchema: TagStyleChangeResponse,
+			statusCode: 200,
+			security: 'adminApiKey',
+			tags: 'Admin',
+		}),
+		async (ctx) => {
+			requireGrantedAdminACLs(ctx.get('adminUserAcls'), [AdminACLs.USER_UPDATE_USERNAME]);
+			const data = ctx.req.valid('json');
+			const jobId = await startTagStyleChange(
+				{
+					repository: instanceConfigRepository,
+					worker: getWorkerService(),
+					getJob: async (id) => (await ctx.get('adminService').jobAdminService.getJob(id))?.job ?? null,
+					recordAudit: async ({from, migrationId, jobId}) => {
+						await recordAdminWrite(ctx, {
+							targetType: 'instance_config',
+							targetId: 0n,
+							action: data.dry_run ? 'preview_tag_style_change' : 'change_tag_style',
+							metadata: {from, to: data.tag_style, migration_id: migrationId, job_id: jobId},
+						});
+					},
+				},
+				{
+					to: data.tag_style,
+					dryRun: data.dry_run,
+					previewJobId: data.preview_job_id,
+					adminUserId: ctx.get('adminUserId'),
+					auditLogReason: ctx.get('auditLogReason'),
+				},
+			);
+			return ctx.json({job_id: jobId.toString()});
 		},
 	);
 	app.post(
@@ -1414,7 +1559,10 @@ async function applyInstancePolicyUpdate(
 		await startSingleCommunityJoin(getKVClient(), getWorkerService(), guildId.toString());
 	}
 	if (policy.premium_mode !== undefined) {
-		await ctx.get('limitConfigService').updatePolicyConfig({premium_mode: policy.premium_mode});
+		const limitConfigService = ctx.get('limitConfigService');
+		const previous = limitConfigService.getConfigSnapshot();
+		await limitConfigService.updatePolicyConfig({premium_mode: policy.premium_mode});
+		await queueSoundboardSlotsSweep(getWorkerService(), previous, limitConfigService.getConfigSnapshot());
 	}
 }
 
@@ -1542,7 +1690,8 @@ async function updatePendingRegistrationUser(
 	});
 }
 
-async function deleteRejectedRegistration(ctx: Context<HonoEnv>, user: User): Promise<string> {
+async function deleteRejectedRegistration(ctx: Context<HonoEnv>, user: User): Promise<string | null> {
+	if (isUnderLegalHold(user)) return null;
 	const scheduled = await scheduleSystemDeletion(
 		{users: ctx.get('userRepository'), gateway: ctx.get('gatewayService'), deletionQueue: getKVAccountDeletionQueue()},
 		user,

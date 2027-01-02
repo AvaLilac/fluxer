@@ -3,7 +3,7 @@
 import previewStyles from '@app/features/app/components/shared/MessagePreview.module.css';
 import {SkeletonCircle} from '@app/features/app/components/skeleton/SkeletonCircle';
 import {SkeletonLine} from '@app/features/app/components/skeleton/SkeletonLine';
-import {PickerSearchInput} from '@app/features/channel/components/shared/PickerSearchInput';
+import {PickerSearchAddonButton, PickerSearchInput} from '@app/features/channel/components/shared/PickerSearchInput';
 import * as BookmarkCommands from '@app/features/favorites/commands/BookmarkCommands';
 import {
 	BOOKMARK_MENU_ICONS,
@@ -16,7 +16,7 @@ import {
 	runBookmarkAction,
 } from '@app/features/favorites/components/BookmarkCard';
 import {
-	BOOKMARK_MESSAGES_TO_SAVE_THEM_DESCRIPTOR,
+	BOOKMARK_A_MESSAGE_TO_FIND_IT_DESCRIPTOR,
 	COULD_NOT_LOAD_BOOKMARKS_DESCRIPTOR,
 	END_OF_BOOKMARKS_TEXT_DESCRIPTOR,
 	END_OF_BOOKMARKS_TITLE_DESCRIPTOR,
@@ -38,9 +38,7 @@ import {NearViewportSurfaceContext} from '@app/features/messaging/hooks/useNearV
 import {Button} from '@app/features/ui/button/Button';
 import {Scroller, type ScrollerHandle} from '@app/features/ui/components/Scroller';
 import {Spinner} from '@app/features/ui/components/Spinner';
-import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {MenuBottomSheet, type MenuGroupType} from '@app/features/ui/menu_bottom_sheet/MenuBottomSheet';
-import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
 import {useLingui} from '@lingui/react/macro';
 import {
 	BookmarkSimpleIcon,
@@ -177,7 +175,7 @@ export const BookmarksList = observer(({mobile, page = false, onJump}: Bookmarks
 		setMenuItem(null);
 		if (!item) return;
 		if (action === 'jump') onJump(item);
-		else if (action === 'label') setEditingId(item.id);
+		else if (action === 'label') requestAnimationFrame(() => setEditingId(item.id));
 		else runBookmarkAction(i18n, item, action);
 	};
 	const pending = status === 'loading' || status === 'idle' || (searchActive && searching && items.length === 0);
@@ -194,30 +192,18 @@ export const BookmarksList = observer(({mobile, page = false, onJump}: Bookmarks
 					value={query}
 					onChange={BookmarkCommands.setQuery}
 					placeholder={i18n._(SEARCH_BOOKMARKS_DESCRIPTOR)}
-					data-flx="favorites.bookmarks-list.search"
-				/>
-				<Tooltip text={filterLabel} position="bottom" data-flx="favorites.bookmarks-list.filter-tooltip">
-					<FocusRing offset={-2} data-flx="favorites.bookmarks-list.filter-focus-ring">
-						<button
-							type="button"
-							className={clsx(
-								styles.filterButton,
-								mobile && styles.filterButtonMobile,
-								onlyWithFiles && styles.filterButtonActive,
-							)}
-							aria-label={filterLabel}
-							aria-pressed={onlyWithFiles}
+					trailingAddon={
+						<PickerSearchAddonButton
+							icon={PaperclipIcon}
+							label={filterLabel}
+							active={onlyWithFiles}
+							pressed={onlyWithFiles}
 							onClick={() => BookmarkCommands.setOnlyWithFiles(!onlyWithFiles)}
 							data-flx="favorites.bookmarks-list.filter"
-						>
-							<PaperclipIcon
-								weight="bold"
-								className={styles.filterIcon}
-								data-flx="favorites.bookmarks-list.filter-icon"
-							/>
-						</button>
-					</FocusRing>
-				</Tooltip>
+						/>
+					}
+					data-flx="favorites.bookmarks-list.search"
+				/>
 			</div>
 		</div>
 	);
@@ -255,7 +241,7 @@ export const BookmarksList = observer(({mobile, page = false, onJump}: Bookmarks
 			<StateMessage
 				icon={BookmarkSimpleIcon}
 				title={i18n._(NO_BOOKMARKS_YET_DESCRIPTOR)}
-				description={i18n._(BOOKMARK_MESSAGES_TO_SAVE_THEM_DESCRIPTOR)}
+				description={i18n._(BOOKMARK_A_MESSAGE_TO_FIND_IT_DESCRIPTOR)}
 				data-flx="favorites.bookmarks-list.empty"
 			/>
 		);
@@ -277,6 +263,7 @@ export const BookmarksList = observer(({mobile, page = false, onJump}: Bookmarks
 									<InboxMessageHeader
 										channel={bookmarkChannel(first)}
 										fallbackGuild={bookmarkGuild(first)}
+										recipients={first.origin.recipients}
 										onClick={first.available ? () => onJump(first) : undefined}
 										className={styles.groupHeader}
 										data-flx="favorites.bookmarks-list.group-header"
@@ -286,7 +273,6 @@ export const BookmarksList = observer(({mobile, page = false, onJump}: Bookmarks
 											key={item.id}
 											item={item}
 											mobile={mobile}
-											page={page}
 											onJump={onJump}
 											onOpenMenu={setMenuItem}
 											editingLabel={editingId === item.id}

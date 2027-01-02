@@ -217,6 +217,14 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step prepare_shared_assets
 
+      - name: Upload renderer source maps
+        env:
+          SOURCE_MAP_UPLOAD_URL: ${{ secrets.SOURCE_MAP_UPLOAD_URL }}
+          SOURCE_MAP_UPLOAD_KEY: ${{ secrets.SOURCE_MAP_DESKTOP_UPLOAD_KEY }}
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step upload_shared_asset_sourcemaps
+
       - name: Upload shared renderer artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -321,6 +329,12 @@ jobs:
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step set_workdir_unix
 
+      - name: Prepare hosted runner (macOS)
+        if: matrix.platform == 'macos'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step prepare_macos_runner
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
@@ -350,6 +364,13 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.arch }}-pnpm-store-${{ hashFiles('source/pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.arch }}-pnpm-store-
+
+      - name: Cache voice addon FFmpeg and OpenSSL
+        if: env.BUILD_CHANNEL != 'stable'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: source/target/native-cache
+          key: ${{ matrix.os }}-${{ matrix.arch }}-fluxer-voice-native-${{ hashFiles('source/fluxer_voice/desktop/third-party/build-ffmpeg.sh', 'source/fluxer_voice/desktop/third-party/tarballs.lock', 'source/fluxer_voice/desktop/third-party/check-ffmpeg.c', 'source/fluxer_voice/dave/src/link_lines.rs') }}
 
       - name: Install Python setuptools (Windows ARM64)
         if: matrix.platform == 'windows' && matrix.arch == 'arm64'
@@ -389,6 +410,12 @@ jobs:
         uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8
         with:
           arch: ${{ matrix.arch == 'arm64' && 'amd64_arm64' || 'amd64' }}
+
+      - name: Install MSYS2 build tools (Windows)
+        if: matrix.platform == 'windows' && env.BUILD_CHANNEL != 'stable'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step install_msys2_build_tools_windows
 
       - name: Set up Rust toolchain (Windows)
         if: matrix.platform == 'windows'
@@ -452,6 +479,12 @@ jobs:
         run: >-
           cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
           --step build_app_macos
+
+      - name: Remove signing keychain (macOS)
+        if: always() && matrix.platform == 'macos'
+        run: >-
+          cargo run --locked --quiet --manifest-path ${{ github.workspace }}/_ci/tools/ci/Cargo.toml -- build-desktop
+          --step remove_signing_keychain
 
       - name: Verify macOS artifact (bundle ID + profile + signature)
         if: matrix.platform == 'macos'

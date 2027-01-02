@@ -717,6 +717,14 @@
 	max-inline-size: 100%;
 }
 
+.markup .blockSpoiler > .spoilerContent > ul {
+	margin-inline-start: 1.25rem;
+}
+
+.markup .blockSpoiler > .spoilerContent > ol {
+	margin-inline-start: calc(0.65em + var(--totalCharacters, 1) * 0.6em);
+}
+
 .markup .blockSpoiler:has(> .spoilerContent > .codeContainer:only-child),
 .markup .blockSpoiler:has(> .spoilerContent > .latexCodeBlock:only-child) {
 	padding: 0;
@@ -1158,7 +1166,7 @@
 	font-size: 0.9em;
 }
 
-@media (max-width: 768px) {
+@container app-viewport (max-width: 48rem) {
 	.markup h1 {
 		font-size: 1.25em;
 	}
@@ -1196,7 +1204,7 @@
 	}
 }
 
-@media (max-width: 640px) {
+@container app-viewport (max-width: 40rem) {
 	.markup .tableContainer {
 		display: block;
 		inline-size: fit-content;

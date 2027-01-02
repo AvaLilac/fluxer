@@ -2,10 +2,16 @@
 
 use crate::{
     acl,
-    api::client::{AdminApiClient, ApiResultExt},
+    api::{
+        client::{AdminApiClient, ApiResultExt},
+        types::CustomBadgeType,
+    },
     middleware::{auth::AuthContext, csrf::CsrfToken},
     state::AppState,
-    templates::{self, components::enforcement_fields::can_take_action},
+    templates::{
+        self,
+        components::{enforcement_fields::can_take_action, support::can_offer_support},
+    },
 };
 use axum::{
     Router,
@@ -25,6 +31,11 @@ struct MessagesQuery {
     before: Option<String>,
     after: Option<String>,
     search: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct BulkActionsQuery {
+    badge_q: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -133,6 +144,7 @@ async fn messages_page(
             can_lookup,
             can_delete,
             can_take_action: can_take_action(admin_acls),
+            can_offer_support: can_offer_support(admin_acls),
             lookup_result: lookup_result.as_ref(),
             browse_result: browse_result.as_ref(),
             search_result: search_result.as_ref(),
@@ -195,8 +207,25 @@ async fn bulk_actions_page(
     State(state): State<AppState>,
     auth: axum::Extension<AuthContext>,
     csrf: axum::Extension<CsrfToken>,
+    Query(query): Query<BulkActionsQuery>,
 ) -> Response {
     let config = state.config();
-    let markup = templates::pages::bulk_actions::bulk_actions_page(config, &auth.0, &csrf.0.0);
+    let admin_acls = auth.0.acls();
+    let user_badges = if acl::has_permission(admin_acls, acl::BULK_UPDATE_USER_BADGES)
+        && acl::has_permission(admin_acls, acl::BADGE_LIST)
+    {
+        AdminApiClient::new(state.http_client(), config, &auth.0.session)
+            .load_badge_choices(CustomBadgeType::User, query.badge_q.as_deref())
+            .await
+            .log_error("load user badges for bulk actions")
+    } else {
+        None
+    };
+    let markup = templates::pages::bulk_actions::bulk_actions_page(
+        config,
+        &auth.0,
+        &csrf.0.0,
+        user_badges.as_ref(),
+    );
     Html(markup.into_string()).into_response()
 }

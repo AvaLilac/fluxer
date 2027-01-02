@@ -35,6 +35,9 @@ async fn admin_api_keys_page(
     csrf: axum::Extension<CsrfToken>,
     flash: Option<axum::Extension<FlashData>>,
 ) -> Response {
+    if !auth.api_keys_enabled {
+        return axum::http::StatusCode::NOT_FOUND.into_response();
+    }
     let config = state.config();
     let client = AdminApiClient::new(state.http_client(), config, &auth.0.session);
     let keys = client
@@ -62,6 +65,9 @@ async fn admin_api_keys_post(
     Query(aq): Query<ActionQuery>,
     request: Request,
 ) -> Response {
+    if !auth.api_keys_enabled {
+        return axum::http::StatusCode::NOT_FOUND.into_response();
+    }
     let config = state.config();
     let base = &config.base_path;
     let is_htmx = htmx::is_htmx_request(request.headers());

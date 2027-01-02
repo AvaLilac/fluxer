@@ -44,6 +44,7 @@ pub type Member {
 pub type MemberNote {
   ForceDisconnect(channel: ChannelId, connection: Option(ConnectionId))
   Converted(connection: ConnectionId)
+  Moved(channel: ChannelId, call: Pid)
 }
 
 pub fn notes(owner: Pid) -> Subject(MemberNote) {
@@ -63,6 +64,10 @@ pub fn force_disconnect(
 
 pub fn converted(member: Member, connection: ConnectionId) -> Nil {
   note(member, Converted(connection))
+}
+
+pub fn moved(member: Member, channel: ChannelId, call: Pid) -> Nil {
+  note(member, Moved(channel, call))
 }
 
 fn note(member: Member, found: MemberNote) -> Nil {
@@ -95,13 +100,17 @@ pub type Call {
     detached: Dict(String, Int),
     pending: Dict(ConnectionId, PendingJoin),
     initiator_ready: Bool,
-    ring_timers: Dict(Int, Timer),
+    ring_timers: Dict(Int, RingTimer),
     idle_timer: Option(Timer),
     created_at: Int,
     history: Set(UserId),
     last_event: Option(EventKey),
     room_key: Option(String),
   )
+}
+
+pub type RingTimer {
+  RingTimer(timer: Timer, started_at: Int)
 }
 
 pub opaque type EventKey {

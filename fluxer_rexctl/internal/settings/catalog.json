@@ -189,6 +189,13 @@
     ]
   },
   {
+    "name": "FLUXER_API_ADMIN_KEYS_ENABLED",
+    "default": "true",
+    "readers": [
+      "api"
+    ]
+  },
+  {
     "name": "FLUXER_API_CLIENT_ENDPOINT",
     "readers": [
       "admin",
@@ -1267,6 +1274,21 @@
     ]
   },
   {
+    "name": "FLUXER_DISCOVERY_APPLICATIONS_PAUSED",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
     "name": "FLUXER_DISCOVERY_ENABLED",
     "readers": [
       "admin",
@@ -1621,6 +1643,36 @@
   },
   {
     "name": "FLUXER_EMAIL_REPLY_TO_EMAIL",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
+    "name": "FLUXER_EMAIL_SENDGRID_WEBHOOK_PUBLIC_KEY",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
+    "name": "FLUXER_EMAIL_SMTP_HEADERS",
     "readers": [
       "admin",
       "api",
@@ -2578,7 +2630,8 @@
     "name": "FLUXER_MEDIA_PROXY_ATTACHMENT_URL_SECRETS_BASE64",
     "readers": [
       "api",
-      "media-proxy"
+      "media-proxy",
+      "messages"
     ],
     "secret": true
   },
@@ -2601,6 +2654,22 @@
     "readers": [
       "media-proxy"
     ]
+  },
+  {
+    "name": "FLUXER_MEDIA_PROXY_INTERNAL_KEYS",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ],
+    "secret": true
   },
   {
     "name": "FLUXER_MEDIA_PROXY_MAX_ENCODE_DURATION_MS",
@@ -2826,6 +2895,22 @@
     "secret": true
   },
   {
+    "name": "FLUXER_MEDIA_PROXY_URL_SIGNING_KEYS",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ],
+    "secret": true
+  },
+  {
     "name": "FLUXER_MEDIA_PROXY_WORKER_QUEUE_CAPACITY",
     "readers": [
       "media-proxy"
@@ -2963,6 +3048,13 @@
     "name": "FLUXER_NSFW_SERVICE_ENDPOINT",
     "readers": [
       "media-proxy"
+    ]
+  },
+  {
+    "name": "FLUXER_OPERATOR_SOCKET_ENABLED",
+    "default": "true",
+    "readers": [
+      "api"
     ]
   },
   {
@@ -4367,6 +4459,36 @@
     ]
   },
   {
+    "name": "FLUXER_SSO_SESSION_LIFETIME_DAYS",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
+    "name": "FLUXER_SSO_SESSION_LIFETIME_MODE",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
     "name": "FLUXER_STATIC_CDN_DOMAIN",
     "readers": [
       "admin",
@@ -4922,6 +5044,52 @@
   },
   {
     "name": "FLUXER_VAPID_PUBLIC_KEY",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
+    "name": "FLUXER_VOICE_DIRECT_TURN_SECRET",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ],
+    "secret": true
+  },
+  {
+    "name": "FLUXER_VOICE_DIRECT_TURN_STUN_URLS",
+    "readers": [
+      "admin",
+      "api",
+      "gateway",
+      "gifs",
+      "media-proxy",
+      "messages",
+      "push",
+      "snowflakes",
+      "unfurl",
+      "users"
+    ]
+  },
+  {
+    "name": "FLUXER_VOICE_DIRECT_TURN_URLS",
     "readers": [
       "admin",
       "api",

@@ -5,21 +5,10 @@ import {fetchMany, hasDatabaseQueryExecutor} from '@app/api/database/CassandraQu
 import {Db, type PreparedQuery} from '@app/api/database/CassandraTypes';
 import type {FavoriteItemRow, FavoritesStateRow} from '@app/api/database/types/FavoritesTypes';
 import type {FavoriteMemeRepository} from '@app/api/favorite_meme/FavoriteMemeRepository';
-import {FavoritesSurface, kindFor} from '@app/api/favorites/FavoriteItem';
-import {
-	favoritesIsTruth,
-	favoritesIsWritten,
-	favoritesShadowsLegacy,
-	getFavoritesConfig,
-} from '@app/api/favorites/FavoritesConfig';
-import {
-	diffGifEntries,
-	type FavoritesGifSync,
-	favoriteGifEntries,
-	gifEntryToRowFields,
-	hashGifEntries,
-} from '@app/api/favorites/FavoritesGifSync';
-import {enqueueFavoritesBackfillUser, enqueueFavoritesGifMirror} from '@app/api/favorites/FavoritesJobs';
+import {FavoritesSurface, hasSurface, kindFor} from '@app/api/favorites/FavoriteItem';
+import {FAVORITES_INLINE_BACKFILL_LIMIT} from '@app/api/favorites/FavoritesConfig';
+import {favoriteCopyGraceFloor} from '@app/api/favorites/FavoritesCopyDecay';
+import {enqueueFavoritesBackfillUser, enqueueFavoritesResolve} from '@app/api/favorites/FavoritesJobs';
 import {
 	compareBigInt,
 	filenameFromUrl,
@@ -39,7 +28,8 @@ import {
 import type {NatsGifProvider} from '@app/api/gif/NatsGifProvider';
 import {Logger} from '@app/api/Logger';
 import type {FavoriteMeme} from '@app/api/models/FavoriteMeme';
-import type {User} from '@app/api/models/User';
+import {decodeSyncedPreferences} from '@fluxer/schema/src/domains/user/SyncedPreferencesCodec';
+import type {FavoriteGifEntry} from '@fluxer/schema/src/gen/fluxer/user/preferences/v1/pickers_pb';
 import {snowflakeToDate} from '@fluxer/snowflake/src/Snowflake';
 
 const MEME_WRITE_TIMES_CQL =
@@ -50,13 +40,38 @@ const INDEX_CHUNK = 500;
 const WRITE_CHUNK = 256;
 const CATCH_UP_ROUNDS = 3;
 
+export function favoriteGifEntries(encoded: string | null | undefined): Array<FavoriteGifEntry> {
+	try {
+		return decodeSyncedPreferences(encoded).favoriteGifs?.entries ?? [];
+	} catch {
+		return [];
+	}
+}
+
+function gifEntryToRowFields(entry: FavoriteGifEntry): Partial<FavoriteItemRow> {
+	const media: Record<string, {src: string; proxy_src: string; width: number; height: number}> = {};
+	for (const [key, format] of Object.entries(entry.media)) {
+		media[key] = {src: format.src, proxy_src: format.proxySrc, width: format.width, height: format.height};
+	}
+	return {
+		source_type: 'url',
+		source_url: entry.url,
+		proxy_url: entry.proxyUrl || null,
+		width: entry.width || null,
+		height: entry.height || null,
+		content_type: entry.contentType || null,
+		placeholder: entry.placeholder || null,
+		media_formats: Object.keys(media).length > 0 ? JSON.stringify(media) : null,
+		is_gifv: true,
+		kind: 'gif',
+	};
+}
+
 export interface FavoritesBackfillDeps {
 	service: FavoritesService;
-	gifSync: FavoritesGifSync;
 	legacy: FavoritesLegacyBridge;
 	favoriteMemeRepository: FavoriteMemeRepository;
 	gifService: NatsGifProvider;
-	findUser: (userId: UserID) => Promise<User | null>;
 }
 
 function micros(date: Date): bigint {
@@ -75,6 +90,17 @@ async function settingsWriteTime(userId: UserID): Promise<bigint | null> {
 	if (hasDatabaseQueryExecutor()) return null;
 	const rows = await fetchMany<{written_at: bigint | null}>(SETTINGS_WRITE_TIME_CQL, {user_id: userId});
 	return rows[0]?.written_at != null ? BigInt(rows[0].written_at) : null;
+}
+
+function neverProbed(row: FavoriteItemRow): boolean {
+	return (
+		row.source_type === 'url' &&
+		row.status === 'ready' &&
+		row.kind !== 'link' &&
+		row.content_type === null &&
+		row.size === null &&
+		row.stored_attachment_id === null
+	);
 }
 
 export function memeToFavoritesRow(meme: FavoriteMeme): FavoriteItemRow {
@@ -98,7 +124,7 @@ export function memeToFavoritesRow(meme: FavoriteMeme): FavoriteItemRow {
 		width: meme.width,
 		height: meme.height,
 		duration: meme.duration,
-		is_gifv: meme.isGifv,
+		is_gifv: meme.isGifv || meme.gifProvider !== null,
 		nsfw: meme.nsfw === true,
 		placeholder: meme.placeholder,
 		media_formats: meme.mediaFormats ? JSON.stringify(meme.mediaFormats) : null,
@@ -122,8 +148,7 @@ export class FavoritesBackfillRunner {
 
 	async ensureReady(userId: UserID): Promise<FavoritesStateRow> {
 		const existing = await this.service.repository.getState(userId);
-		if (existing && (isBackfilled(existing) || !favoritesIsWritten())) return existing;
-		if (!favoritesIsWritten()) return this.service.stateStore.read(userId);
+		if (existing && isBackfilled(existing)) return existing;
 		const [memeCount, settings] = await Promise.all([
 			this.deps.favoriteMemeRepository.count(userId),
 			this.service.repository.readSettings(userId),
@@ -132,7 +157,7 @@ export class FavoritesBackfillRunner {
 		if (legacyCount === 0 && existing === null) {
 			return (await this.service.stateStore.createBackfilled(userId)) ?? this.ensureReady(userId);
 		}
-		if (legacyCount <= getFavoritesConfig().inline_backfill_limit) {
+		if (legacyCount <= FAVORITES_INLINE_BACKFILL_LIMIT) {
 			try {
 				return await this.run(userId);
 			} catch (error) {
@@ -145,23 +170,22 @@ export class FavoritesBackfillRunner {
 	}
 
 	async run(userId: UserID): Promise<FavoritesStateRow> {
-		let consumedHash: string | null = null;
-		let consumed: ReturnType<typeof favoriteGifEntries> = [];
 		let consumedMemes: Array<FavoriteMeme> = [];
+		let unprobed: Array<FavoriteItemID> = [];
 		const finished = await this.service.stateStore.withLease(userId, async (lease) => {
 			const state = await this.service.stateStore.read(userId);
 			if (isBackfilled(state)) return state;
-			const [memes, writeTimes, settings, blobWrittenAt, keyIndex] = await Promise.all([
+			const [memes, writeTimes, settings, blobWrittenAt] = await Promise.all([
 				this.deps.favoriteMemeRepository.findByUserId(userId),
 				memeWriteTimes(userId),
 				this.service.repository.readSettings(userId),
 				settingsWriteTime(userId),
-				this.service.repository.listKeys(userId),
 			]);
 			const held = new Map<FavoriteItemID, FavoriteItemRow>();
 			for await (const rows of this.service.repository.walkItems(userId)) {
 				for (const row of rows) held.set(row.item_id, row);
 			}
+			const keyIndex = await this.service.repository.keyIndex(userId, held.values());
 			const findExisting = (keys: Iterable<string>): FavoriteItemRow | null => {
 				for (const key of keys) {
 					const itemId = keyIndex.get(key);
@@ -171,8 +195,7 @@ export class FavoritesBackfillRunner {
 				return null;
 			};
 			consumedMemes = memes;
-			consumed = favoriteGifEntries(settings?.synced_preferences);
-			consumedHash = hashGifEntries(consumed);
+			const consumed = favoriteGifEntries(settings?.synced_preferences);
 			const blobMicros = blobWrittenAt ?? micros(new Date());
 			const byKey = new Map<string, FavoriteItemRow>();
 			const writeAt = new Map<FavoriteItemID, bigint>();
@@ -223,6 +246,7 @@ export class FavoritesBackfillRunner {
 					...emptyItemRow(userId, itemId, snowflakeToDate(BigInt(itemId))),
 					...gifEntryToRowFields(entry),
 					surfaces: FavoritesSurface.GIFS,
+					status: slug || entry.contentType ? 'ready' : 'resolving',
 					source_type: slug ? 'provider' : 'url',
 					provider: slug ? this.deps.gifService.meta.name : null,
 					provider_slug: slug,
@@ -234,15 +258,10 @@ export class FavoritesBackfillRunner {
 				writeAt.set(row.item_id, blobMicros);
 				for (const key of keys) byKey.set(key, row);
 			}
-			const reconcile = state.backfill_version !== null && favoritesShadowsLegacy();
 			const queries: Array<PreparedQuery> = [];
-			const gone: Array<FavoriteItemRow> = [];
 			for (const row of held.values()) {
-				const surfaces = wanted.get(row.item_id) ?? 0;
-				const next = reconcile ? surfaces : row.surfaces | surfaces;
-				if (reconcile && next === 0) {
-					gone.push(row);
-				} else if (next !== row.surfaces) {
+				const next = row.surfaces | (wanted.get(row.item_id) ?? 0);
+				if (next !== row.surfaces) {
 					queries.push(this.service.repository.patchItemQuery(userId, row.item_id, {surfaces: Db.set(next)}));
 				}
 			}
@@ -267,20 +286,19 @@ export class FavoritesBackfillRunner {
 				await lease.assertHeld();
 				await this.service.repository.writeMany(queries.slice(i, i + WRITE_CHUNK));
 			}
-			for (const row of gone) {
-				await lease.assertHeld();
-				await this.service.repository.deleteItem(row);
-			}
-			this.service.unindex(gone);
+			await this.service.trackCopies(fresh, favoriteCopyGraceFloor());
 			for (let i = 0; i < fresh.length; i += INDEX_CHUNK) {
 				await this.service.indexMany(fresh.slice(i, i + INDEX_CHUNK)).catch((error) => {
 					Logger.warn({error, userId: userId.toString()}, 'Favorites backfill could not index, marking for a reindex');
 				});
 			}
+			unprobed = [...fresh, ...held.values()]
+				.filter((row) => row.status === 'resolving' || neverProbed(row))
+				.map((row) => row.item_id);
 			const added = fresh.filter((row) => !held.has(row.item_id)).length;
 			const version = await this.service.newVersion();
 			return lease.finish((current) => {
-				const count = (current.item_count ?? 0n) + BigInt(added - gone.length);
+				const count = (current.item_count ?? 0n) + BigInt(added);
 				const itemCount = count < 0n ? 0n : count;
 				return {
 					backfill_version: Db.set(currentBackfillVersion()),
@@ -288,47 +306,31 @@ export class FavoritesBackfillRunner {
 					item_count: Db.set(itemCount),
 					mode: Db.set(nextMode(itemCount, current.mode)),
 					collection_version: Db.set(version),
-					gif_mirror_hash: Db.set(consumedHash),
 				};
 			});
 		});
+		for (const itemId of unprobed) enqueueFavoritesResolve(userId, itemId);
 		await this.catchUpMemeChanges(userId, consumedMemes);
-		await this.catchUpGifChanges(userId, consumed, consumedHash);
-		if (favoritesIsTruth()) enqueueFavoritesGifMirror(userId);
 		await this.service.dispatchState(userId, finished, true);
 		return finished;
 	}
 
 	private async catchUpMemeChanges(userId: UserID, consumed: ReadonlyArray<FavoriteMeme>): Promise<void> {
-		if (!favoritesShadowsLegacy()) return;
-		let known = new Set(consumed.map((meme) => meme.id));
+		let known = new Map(consumed.map((meme) => [meme.id, meme]));
 		for (let round = 0; round < CATCH_UP_ROUNDS; round++) {
 			const memes = await this.deps.favoriteMemeRepository.findByUserId(userId);
-			const current = new Set(memes.map((meme) => meme.id));
+			const current = new Map(memes.map((meme) => [meme.id, meme]));
 			const added = memes.filter((meme) => !known.has(meme.id));
-			const removed = [...known].filter((memeId) => !current.has(memeId));
+			const removed = [...known.values()].filter((meme) => !current.has(meme.id));
 			if (added.length === 0 && removed.length === 0) return;
 			for (const meme of added) await this.deps.legacy.mirrorCreated(meme);
-			for (const memeId of removed) await this.deps.legacy.mirrorDeleted(userId, createMemeID(BigInt(memeId)));
+			for (const meme of removed) {
+				const row = await this.service.repository.getItem(userId, createFavoriteItemID(BigInt(meme.id)));
+				if (!row || !hasSurface(row, FavoritesSurface.MEMES) || row.stored_attachment_id !== meme.attachmentId)
+					continue;
+				await this.deps.legacy.mirrorDeleted(userId, createMemeID(BigInt(meme.id)));
+			}
 			known = current;
-		}
-	}
-
-	private async catchUpGifChanges(
-		userId: UserID,
-		consumed: ReturnType<typeof favoriteGifEntries>,
-		consumedHash: string | null,
-	): Promise<void> {
-		if (consumedHash === null) return;
-		for (let round = 0; round < CATCH_UP_ROUNDS; round++) {
-			const settings = await this.service.repository.readSettings(userId);
-			const current = favoriteGifEntries(settings?.synced_preferences);
-			if (hashGifEntries(current) === consumedHash) return;
-			const user = await this.deps.findUser(userId);
-			if (!user) return;
-			await this.deps.gifSync.applyDiff(user, diffGifEntries(consumed, current, true));
-			consumed = current;
-			consumedHash = hashGifEntries(current);
 		}
 	}
 }

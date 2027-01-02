@@ -25,6 +25,7 @@ import {
 import {applyUploadRelayDecision, resolveUploadRelayDecision} from '@app/api/channel/services/UploadRelay';
 import {SYSTEM_USER_ID} from '@app/api/constants/Core';
 import type {ThreadViewer} from '@app/api/experiment/ChannelThreadsGate';
+import {keepOwnFavoritesBeforeDelete, noteFavoriteSourcesGone} from '@app/api/favorites/FavoritesJobs';
 import type {IPurgeQueue} from '@app/api/infrastructure/CachePurgeQueue';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
@@ -516,9 +517,11 @@ export class AttachmentUploadService {
 		}
 		if (!isCrosspostCopy(updatedMessage)) {
 			const cdnKey = makeAttachmentCdnKey(message.channelId, attachment.id, attachment.filename);
+			await keepOwnFavoritesBeforeDelete(userId, [cdnKey]);
 			await this.storageService.deleteObject(Config.s3.buckets.cdn, cdnKey);
 			const cdnUrl = makeAttachmentCdnUrl(message.channelId, attachment.id, attachment.filename);
 			await this.purgeQueue.addUrls([cdnUrl]);
+			await noteFavoriteSourcesGone([cdnKey]);
 		}
 		await dispatchMessageUpdateBroadcast({gatewayService: this.gatewayService, channel, message: updatedMessage});
 		await this.messageService.crosspostPropagation.propagateEdit(updatedMessage);

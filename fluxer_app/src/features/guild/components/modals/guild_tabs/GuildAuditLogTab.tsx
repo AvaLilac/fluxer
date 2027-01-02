@@ -42,6 +42,7 @@ import {MockAvatar} from '@app/features/ui/components/MockAvatar';
 import {Spinner} from '@app/features/ui/components/Spinner';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import Users from '@app/features/user/state/Users';
+import {isSoundboardGuildActive} from '@app/features/voice/state/SoundboardSwitch';
 import {AuditLogActionType} from '@fluxer/constants/src/AuditLogActionType';
 import {ChannelTypes} from '@fluxer/constants/src/ChannelConstants';
 import type {GuildAuditLogEntryResponse} from '@fluxer/schema/src/domains/guild/GuildAuditLogSchemas';
@@ -66,6 +67,7 @@ import {
 	TrashIcon,
 	UserGearIcon,
 	WarningCircleIcon,
+	WaveformIcon,
 } from '@phosphor-icons/react';
 import clsx from 'clsx';
 import {observer} from 'mobx-react-lite';
@@ -189,6 +191,7 @@ const targetIconMap: Record<AuditLogTargetType, IconComponent> = {
 	[AUDIT_LOG_TARGET_TYPES.WEBHOOK]: PlugIcon,
 	[AUDIT_LOG_TARGET_TYPES.EMOJI]: SmileyIcon,
 	[AUDIT_LOG_TARGET_TYPES.STICKER]: StampIcon,
+	[AUDIT_LOG_TARGET_TYPES.SOUNDBOARD_SOUND]: WaveformIcon,
 	[AUDIT_LOG_TARGET_TYPES.MESSAGE]: PencilSimpleIcon,
 };
 const changeToneIconMap: Record<AuditLogTone, IconComponent> = {
@@ -258,15 +261,19 @@ const GuildAuditLogTab: React.FC<{guildId: string}> = observer(({guildId}) => {
 		[members, i18n.locale],
 	);
 	const threadsActive = ThreadGuilds.isActive(guildId);
+	const soundboardActive = isSoundboardGuildActive(guildId);
 	const actionOptions = useMemo<Array<ComboboxOption<string>>>(
 		() => [
 			{value: '', label: i18n._(ALL_ACTIONS_DESCRIPTOR)},
-			...getTranslatedAuditLogActions(i18n, {includeThreads: threadsActive}).map((action) => ({
+			...getTranslatedAuditLogActions(i18n, {
+				includeThreads: threadsActive,
+				includeSoundboard: soundboardActive,
+			}).map((action) => ({
 				value: action.value.toString(),
 				label: action.label,
 			})),
 		],
-		[i18n.locale, threadsActive],
+		[i18n.locale, threadsActive, soundboardActive],
 	);
 	useEffect(() => {
 		if (!threadsActive && THREAD_AUDIT_LOG_ACTIONS.some((action) => action.value.toString() === selectedAction)) {

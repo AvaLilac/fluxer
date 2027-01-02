@@ -8,9 +8,6 @@ import {handleChannelRecipientAdd} from '@app/features/channel/events/ChannelRec
 import {handleChannelRecipientRemove} from '@app/features/channel/events/ChannelRecipientRemove';
 import {handleChannelUpdate} from '@app/features/channel/events/ChannelUpdate';
 import {handleChannelUpdateBulk} from '@app/features/channel/events/ChannelUpdateBulk';
-import {handleFavoriteMemeCreate} from '@app/features/expressions/events/FavoriteMemeCreate';
-import {handleFavoriteMemeDelete} from '@app/features/expressions/events/FavoriteMemeDelete';
-import {handleFavoriteMemeUpdate} from '@app/features/expressions/events/FavoriteMemeUpdate';
 import {handleWebhooksUpdate} from '@app/features/expressions/events/WebhooksUpdate';
 import * as BookmarkCommands from '@app/features/favorites/commands/BookmarkCommands';
 import * as FavoriteItemCommands from '@app/features/favorites/commands/FavoriteItemCommands';
@@ -56,8 +53,6 @@ import {handleMessageReactionRemoveAll} from '@app/features/messaging/events/Mes
 import {handleMessageReactionRemoveEmoji} from '@app/features/messaging/events/MessageReactionRemoveEmoji';
 import {handleMessageUpdate} from '@app/features/messaging/events/MessageUpdate';
 import {handleRecentMentionDelete} from '@app/features/messaging/events/RecentMentionDelete';
-import {handleSavedMessageCreate} from '@app/features/messaging/events/SavedMessageCreate';
-import {handleSavedMessageDelete} from '@app/features/messaging/events/SavedMessageDelete';
 import {handleTypingStart} from '@app/features/messaging/events/TypingStart';
 import {handleOperatorPassUpdate} from '@app/features/premium/events/OperatorPassUpdate';
 import {handlePresenceUpdate} from '@app/features/presence/events/PresenceUpdate';
@@ -85,6 +80,12 @@ import {handleCallDelete} from '@app/features/voice/events/CallDelete';
 import {handleCallUpdate} from '@app/features/voice/events/CallUpdate';
 import {handleEntranceSoundPlay} from '@app/features/voice/events/EntranceSoundPlay';
 import {
+	handleGuildSoundboardSoundDelete,
+	handleGuildSoundboardSoundsUpdate,
+	handleGuildSoundboardSoundUpsert,
+	handleSoundboardSounds,
+} from '@app/features/voice/events/SoundboardEvents';
+import {
 	handleStageAudienceListUpdate,
 	handleStageCountsUpdate,
 	handleStageInstanceCreate,
@@ -93,6 +94,12 @@ import {
 	handleStageVoiceStatesSync,
 	handleVoiceJoinQueued,
 } from '@app/features/voice/events/StageEvents';
+import {handleStreamCreate} from '@app/features/voice/events/StreamCreate';
+import {handleStreamDelete} from '@app/features/voice/events/StreamDelete';
+import {handleStreamServerUpdate} from '@app/features/voice/events/StreamServerUpdate';
+import {handleStreamUpdate} from '@app/features/voice/events/StreamUpdate';
+import {handleVoiceApiAvailable} from '@app/features/voice/events/VoiceApiAvailable';
+import {handleVoiceChannelEffectSend} from '@app/features/voice/events/VoiceChannelEffectSend';
 import {handleVoiceServerUpdate} from '@app/features/voice/events/VoiceServerUpdate';
 import {handleVoiceSignal} from '@app/features/voice/events/VoiceSignal';
 import {handleVoiceStateUpdate} from '@app/features/voice/events/VoiceStateUpdate';
@@ -183,15 +190,18 @@ export function createHandlerRegistry(): GatewayHandlerRegistry {
 	registry.set('MESSAGE_REACTION_REMOVE_EMOJI', handleMessageReactionRemoveEmoji as GatewayEventHandler);
 	registry.set('TYPING_START', handleTypingStart as GatewayEventHandler);
 	registry.set('RECENT_MENTION_DELETE', handleRecentMentionDelete as GatewayEventHandler);
-	registry.set('SAVED_MESSAGE_CREATE', handleSavedMessageCreate as GatewayEventHandler);
-	registry.set('SAVED_MESSAGE_DELETE', handleSavedMessageDelete as GatewayEventHandler);
 	registry.set('PRESENCE_UPDATE', handlePresenceUpdate as GatewayEventHandler);
 	registry.set('VOICE_STATE_UPDATE', handleVoiceStateUpdate as GatewayEventHandler);
 	registry.set('VOICE_SERVER_UPDATE', handleVoiceServerUpdate as GatewayEventHandler);
+	registry.set('VOICE_API_AVAILABLE', handleVoiceApiAvailable as GatewayEventHandler);
 	registry.set('VOICE_SIGNAL', handleVoiceSignal as GatewayEventHandler);
 	registry.set('CALL_CREATE', handleCallCreate as GatewayEventHandler);
 	registry.set('CALL_UPDATE', handleCallUpdate as GatewayEventHandler);
 	registry.set('CALL_DELETE', handleCallDelete as GatewayEventHandler);
+	registry.set('STREAM_CREATE', handleStreamCreate as GatewayEventHandler);
+	registry.set('STREAM_SERVER_UPDATE', handleStreamServerUpdate as GatewayEventHandler);
+	registry.set('STREAM_UPDATE', handleStreamUpdate as GatewayEventHandler);
+	registry.set('STREAM_DELETE', handleStreamDelete as GatewayEventHandler);
 	registry.set('STAGE_INSTANCE_CREATE', handleStageInstanceCreate as GatewayEventHandler);
 	registry.set('STAGE_INSTANCE_UPDATE', handleStageInstanceUpdate as GatewayEventHandler);
 	registry.set('STAGE_INSTANCE_DELETE', handleStageInstanceDelete as GatewayEventHandler);
@@ -200,15 +210,18 @@ export function createHandlerRegistry(): GatewayHandlerRegistry {
 	registry.set('STAGE_VOICE_STATES_SYNC', handleStageVoiceStatesSync as GatewayEventHandler);
 	registry.set('VOICE_JOIN_QUEUED', handleVoiceJoinQueued as GatewayEventHandler);
 	registry.set('ENTRANCE_SOUND_PLAY', handleEntranceSoundPlay as GatewayEventHandler);
+	registry.set('VOICE_CHANNEL_EFFECT_SEND', handleVoiceChannelEffectSend as GatewayEventHandler);
+	registry.set('GUILD_SOUNDBOARD_SOUND_CREATE', handleGuildSoundboardSoundUpsert as GatewayEventHandler);
+	registry.set('GUILD_SOUNDBOARD_SOUND_UPDATE', handleGuildSoundboardSoundUpsert as GatewayEventHandler);
+	registry.set('GUILD_SOUNDBOARD_SOUND_DELETE', handleGuildSoundboardSoundDelete as GatewayEventHandler);
+	registry.set('GUILD_SOUNDBOARD_SOUNDS_UPDATE', handleGuildSoundboardSoundsUpdate as GatewayEventHandler);
+	registry.set('SOUNDBOARD_SOUNDS', handleSoundboardSounds as GatewayEventHandler);
 	registry.set('INVITE_CREATE', handleInviteCreate as GatewayEventHandler);
 	registry.set('INVITE_DELETE', handleInviteDelete as GatewayEventHandler);
 	registry.set('RELATIONSHIP_ADD', handleRelationshipAdd as GatewayEventHandler);
 	registry.set('RELATIONSHIP_UPDATE', handleRelationshipUpdate as GatewayEventHandler);
 	registry.set('RELATIONSHIP_REMOVE', handleRelationshipRemove as GatewayEventHandler);
 	registry.set('WEBHOOKS_UPDATE', handleWebhooksUpdate as GatewayEventHandler);
-	registry.set('FAVORITE_MEME_CREATE', handleFavoriteMemeCreate as GatewayEventHandler);
-	registry.set('FAVORITE_MEME_UPDATE', handleFavoriteMemeUpdate as GatewayEventHandler);
-	registry.set('FAVORITE_MEME_DELETE', handleFavoriteMemeDelete as GatewayEventHandler);
 	registry.set('FAVORITE_ITEM_CREATE', BookmarkCommands.handleItemCreate as GatewayEventHandler);
 	registry.set('FAVORITE_ITEM_UPDATE', BookmarkCommands.handleItemUpdate as GatewayEventHandler);
 	registry.set('FAVORITE_ITEMS_UPDATE', FavoriteItemCommands.handleItemsUpdate as GatewayEventHandler);

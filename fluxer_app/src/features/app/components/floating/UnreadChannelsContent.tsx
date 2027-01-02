@@ -14,6 +14,7 @@ import {ChannelNotificationSettingsDropdown} from '@app/features/channel/compone
 import type {Channel} from '@app/features/channel/models/Channel';
 import Channels from '@app/features/channel/state/Channels';
 import * as ChannelUtils from '@app/features/channel/utils/ChannelUtils';
+import {locationTabLinkProps} from '@app/features/desktop_tabs/utils/OpenInLocationTab';
 import GuildMatureContentAgree from '@app/features/guild/state/GuildMatureContentAgree';
 import Guilds from '@app/features/guild/state/Guilds';
 import {
@@ -33,7 +34,7 @@ import {ChannelMessages} from '@app/features/messaging/state/ChannelMessages';
 import MessageReferences from '@app/features/messaging/state/MessageReferences';
 import SavedMessageState from '@app/features/messaging/state/SavedMessageState';
 import {createChannelStream, getCollapsedGroupVersion} from '@app/features/messaging/utils/MessageGroupingUtils';
-import {goToMessage} from '@app/features/messaging/utils/MessageNavigator';
+import {goToMessage, messageRoute} from '@app/features/messaging/utils/MessageNavigator';
 import UnreadChannels from '@app/features/notification/state/UnreadChannels';
 import {AccountScopedWork} from '@app/features/platform/state/AccountScopedWork';
 import {http} from '@app/features/platform/transport/RestTransport';
@@ -54,7 +55,6 @@ import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {BellIcon, BellSlashIcon, CaretDownIcon, CheckIcon, SparkleIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
-import {AnimatePresence, motion} from 'framer-motion';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -478,13 +478,14 @@ const UnreadChannelCard = observer(function UnreadChannelCard({
 					type="button"
 					className={clsx(previewStyles.actionButton, styles.jumpButton)}
 					onClick={() => handleJumpToMessage(message.id)}
+					{...locationTabLinkProps(messageRoute(channel.id, message.id))}
 					data-flx="app.floating.unread-channels-content.render-message-actions.jump-button.jump-to-message"
 				>
 					{i18n._(JUMP_DESCRIPTOR)}
 				</button>
 			</FocusRing>
 		),
-		[handleJumpToMessage, i18n.locale],
+		[channel.id, handleJumpToMessage, i18n.locale],
 	);
 	const getMessageHeadingActivate = useCallback(
 		(message: Message) => () => handleJumpToMessage(message.id),
@@ -636,66 +637,53 @@ const UnreadChannelCard = observer(function UnreadChannelCard({
 					}
 					data-flx="app.floating.unread-channels-content.unread-channel-card.inbox-message-header.header-click"
 				/>
-				<AnimatePresence
-					initial={false}
-					data-flx="app.floating.unread-channels-content.unread-channel-card.animate-presence"
-				>
-					{!isCollapsed && (
-						<motion.div
-							key="preview"
-							className={styles.collapseContainer}
-							initial={{height: 0, opacity: 0}}
-							animate={{height: 'auto', opacity: 1}}
-							exit={{height: 0, opacity: 0}}
-							transition={{
-								duration: Accessibility.useReducedMotion ? 0 : 0.22,
-								ease: [0.4, 0, 0.2, 1],
-							}}
-							data-flx="app.floating.unread-channels-content.unread-channel-card.collapse-container"
+				{!isCollapsed && (
+					<div
+						className={styles.collapseContainer}
+						data-flx="app.floating.unread-channels-content.unread-channel-card.collapse-container"
+					>
+						<div
+							className={previewStyles.previewCard}
+							data-flx="app.floating.unread-channels-content.unread-channel-card.div"
 						>
-							<div
-								className={previewStyles.previewCard}
-								data-flx="app.floating.unread-channels-content.unread-channel-card.div"
-							>
-								{previewData == null ? (
-									<div
-										className={styles.cardPlaceholder}
-										data-flx="app.floating.unread-channels-content.unread-channel-card.card-placeholder"
+							{previewData == null ? (
+								<div
+									className={styles.cardPlaceholder}
+									data-flx="app.floating.unread-channels-content.unread-channel-card.card-placeholder"
+								>
+									<Spinner data-flx="app.floating.unread-channels-content.unread-channel-card.spinner" />
+								</div>
+							) : (
+								<div
+									className={styles.messageStream}
+									data-flx="app.floating.unread-channels-content.unread-channel-card.message-stream"
+								>
+									{streamMarkup}
+								</div>
+							)}
+							{hasMoreUnreadThanShown && (
+								<div
+									className={styles.previewFooter}
+									data-flx="app.floating.unread-channels-content.unread-channel-card.preview-footer"
+								>
+									<FocusRing
+										offset={-2}
+										data-flx="app.floating.unread-channels-content.unread-channel-card.focus-ring--5"
 									>
-										<Spinner data-flx="app.floating.unread-channels-content.unread-channel-card.spinner" />
-									</div>
-								) : (
-									<div
-										className={styles.messageStream}
-										data-flx="app.floating.unread-channels-content.unread-channel-card.message-stream"
-									>
-										{streamMarkup}
-									</div>
-								)}
-								{hasMoreUnreadThanShown && (
-									<div
-										className={styles.previewFooter}
-										data-flx="app.floating.unread-channels-content.unread-channel-card.preview-footer"
-									>
-										<FocusRing
-											offset={-2}
-											data-flx="app.floating.unread-channels-content.unread-channel-card.focus-ring--5"
+										<button
+											type="button"
+											className={styles.viewAllButton}
+											onClick={handleHeaderClick}
+											data-flx="app.floating.unread-channels-content.unread-channel-card.view-all-button.header-click"
 										>
-											<button
-												type="button"
-												className={styles.viewAllButton}
-												onClick={handleHeaderClick}
-												data-flx="app.floating.unread-channels-content.unread-channel-card.view-all-button.header-click"
-											>
-												{i18n._(VIEW_ALL_UNREAD_DESCRIPTOR)}
-											</button>
-										</FocusRing>
-									</div>
-								)}
-							</div>
-						</motion.div>
-					)}
-				</AnimatePresence>
+											{i18n._(VIEW_ALL_UNREAD_DESCRIPTOR)}
+										</button>
+									</FocusRing>
+								</div>
+							)}
+						</div>
+					</div>
+				)}
 			</section>
 		</FocusRing>
 	);

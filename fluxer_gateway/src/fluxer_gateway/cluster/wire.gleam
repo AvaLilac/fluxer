@@ -6,6 +6,7 @@ import fluxer_gateway/cluster/links
 import fluxer_gateway/config/build_info
 import fluxer_gateway/config/settings
 import fluxer_gateway/core/node.{type Node}
+import fluxer_gateway/core/session.{type ClientOp}
 import fluxer_gateway/telemetry/metrics
 import fluxer_gateway/telemetry/rollout_metrics
 import fluxer_gateway/util/table
@@ -24,12 +25,39 @@ pub type Bridge {
 
 pub const bridges: List(Bridge) = [
   Bridge(
-    from: 6,
-    types: [#("src/fluxer_gateway/voice/call/manager.gleam", "Message")],
+    from: 8,
+    types: [
+      #("src/fluxer_gateway/voice/call/state.gleam", "MemberNote"),
+      #("src/fluxer_gateway/voice/dm/server.gleam", "Message"),
+    ],
   ),
 ]
 
 pub const room_key_epoch = 7
+
+pub const voice_forms_epoch = 8
+
+pub const replace_epoch = 8
+
+pub const leave_nonce_epoch = 8
+
+pub const stage_reissue_epoch = 8
+
+pub const call_hold_epoch = 8
+
+pub const stream_epoch = 8
+
+pub const server_moved_epoch = 8
+
+pub const call_lane_epoch = 8
+
+pub const rejoin_refused_epoch = 8
+
+pub const swept_join_epoch = 8
+
+pub const ring_cancel_epoch = 8
+
+pub const member_moved_epoch = 9
 
 pub type Assessment {
   Pending
@@ -64,6 +92,14 @@ pub fn epoch_of(peer: Node) -> Int {
 
 pub fn speaks(peer: Node, since: Int) -> Bool {
   epoch_of(peer) >= since
+}
+
+pub fn client_op_epoch(op: ClientOp) -> Int {
+  case op {
+    session.StreamRequest(..) -> stream_epoch
+    session.RequestSoundboardSounds(..) -> voice_forms_epoch
+    _ -> 0
+  }
 }
 
 pub fn pid_speaks(pid: Pid, since: Int) -> Bool {

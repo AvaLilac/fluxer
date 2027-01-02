@@ -10,9 +10,10 @@ import {
 	REGISTRATION_REJECTED_TRAIT,
 } from '@app/api/instance/InstanceConfigRepository';
 import {Logger} from '@app/api/Logger';
-import {getKVAccountDeletionQueue} from '@app/api/middleware/ServiceSingletons';
+import {getInstanceConfigRepository, getKVAccountDeletionQueue} from '@app/api/middleware/ServiceSingletons';
 import type {AuthSession} from '@app/api/models/AuthSession';
 import type {User} from '@app/api/models/User';
+import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import {BELOW_MINIMUM_AGE_TRAIT} from '@app/api/user/UserTraits';
 import {lookupGeoip} from '@app/api/utils/IpUtils';
 import {requireConfiguredClientIp} from '@app/api/utils/RequestClientIp';
@@ -124,14 +125,21 @@ function sameSsoSignIn(session: AuthSession): Pick<CreateAuthSessionParams, 'aut
 	return session.authMethod === 'sso' ? {authMethod: 'sso', signedInAt: session.createdAt} : {};
 }
 
+export async function isAuthSessionLive(
+	users: Pick<UserRepository, 'listAuthSessions'>,
+	{userId, sessionIdHash}: Pick<AuthSession, 'userId' | 'sessionIdHash'>,
+): Promise<boolean> {
+	const liveSessions = await users.listAuthSessions(userId);
+	return liveSessions.some((session) => session.sessionIdHash.equals(sessionIdHash));
+}
+
 async function createDerivedAuthSession(
 	ctx: ApiContext,
 	sourceSession: AuthSession,
 	{user, origin}: Pick<CreateAuthSessionParams, 'user' | 'origin'>,
 ): Promise<[token: string, AuthSession]> {
 	const [token, authSession] = await createAuthSession(ctx, {user, origin, ...sameSsoSignIn(sourceSession)});
-	const liveSessions = await ctx.services.users.listAuthSessions(authSession.userId);
-	if (!liveSessions.some((session) => session.sessionIdHash.equals(sourceSession.sessionIdHash))) {
+	if (!(await isAuthSessionLive(ctx.services.users, sourceSession))) {
 		await deleteAndTerminateAuthSessions(ctx, authSession.userId, [authSession]);
 		throw new InvalidTokenError();
 	}
@@ -158,9 +166,14 @@ export async function createAdditionalAuthSessionFromToken(
 	return {token: newToken, userId: user.id.toString()};
 }
 
+export async function hasSsoSessionExpired(session: AuthSession): Promise<boolean> {
+	if (session.authMethod !== 'sso') return false;
+	return session.isExpiredSsoSession(await getInstanceConfigRepository().getSsoSessionLifetime());
+}
+
 export async function getAuthSessionByToken(ctx: ApiContext, token: string): Promise<AuthSession | null> {
 	const session = await ctx.services.users.getAuthSessionByToken(Buffer.from(AuthUtility.getTokenIdHash(ctx, token)));
-	if (!session?.isExpiredSsoSession()) return session;
+	if (!session || !(await hasSsoSessionExpired(session))) return session;
 	void deleteAndTerminateAuthSessions(ctx, session.userId, [session]).catch((error: unknown) => {
 		Logger.warn({error, userId: session.userId}, 'Failed to revoke an expired SSO session');
 	});
@@ -173,7 +186,11 @@ export async function getAuthSessions(
 	currentSessionIdHash?: Uint8Array,
 ): Promise<Array<AuthSessionResponse>> {
 	const {users} = ctx.services;
-	const authSessions = (await users.listAuthSessions(userId)).filter((session) => !session.isExpiredSsoSession());
+	const [sessions, lifetime] = await Promise.all([
+		users.listAuthSessions(userId),
+		getInstanceConfigRepository().getSsoSessionLifetime(),
+	]);
+	const authSessions = sessions.filter((session) => !session.isExpiredSsoSession(lifetime));
 	return await mapAuthSessionsToResponse({authSessions, currentSessionIdHash});
 }
 

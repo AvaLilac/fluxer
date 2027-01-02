@@ -164,11 +164,13 @@ import {
 	FAVORITES_BUCKET_COLUMNS,
 	FAVORITES_FILE_COLUMNS,
 	FAVORITES_KEY_COLUMNS,
+	FAVORITES_SOURCE_COLUMNS,
 	FAVORITES_STATE_COLUMNS,
 	type FavoriteItemRow,
 	type FavoritesBucketRow,
 	type FavoritesFileRow,
 	type FavoritesKeyRow,
+	type FavoritesSourceRow,
 	type FavoritesStateRow,
 } from '@app/api/database/types/FavoritesTypes';
 import {
@@ -191,6 +193,8 @@ import {
 	GUILD_MEMBER_COLUMNS,
 	GUILD_MEMBERSHIP_METADATA_COLUMNS,
 	GUILD_ROLE_COLUMNS,
+	GUILD_SOUNDBOARD_SOUND_BY_SOUND_ID_COLUMNS,
+	GUILD_SOUNDBOARD_SOUND_COLUMNS,
 	GUILD_STICKER_BY_STICKER_ID_COLUMNS,
 	GUILD_STICKER_COLUMNS,
 	type GuildAuditLogRow,
@@ -204,6 +208,8 @@ import {
 	type GuildMembershipMetadataRow,
 	type GuildRoleRow,
 	type GuildRow,
+	type GuildSoundboardSoundBySoundIdRow,
+	type GuildSoundboardSoundRow,
 	type GuildStickerRow,
 } from '@app/api/database/types/GuildTypes';
 import {GUILD_VISIT_COLUMNS, type GuildVisitRow} from '@app/api/database/types/GuildVisitTypes';
@@ -249,7 +255,9 @@ import {
 	type MessageReactionRow,
 	type MessageRow,
 	POLL_EXPIRY_COLUMNS,
+	POLL_VOTE_BY_USER_COLUMNS,
 	type PollExpiryRow,
+	type PollVoteByUserRow,
 	REPLY_BY_REFERENCED_MESSAGE_COLUMNS,
 	type ReplyByReferencedMessageRow,
 } from '@app/api/database/types/MessageTypes';
@@ -344,6 +352,10 @@ import {
 import {
 	FAVORITE_MEME_COLUMNS,
 	type FavoriteMemeRow,
+	LEGACY_SOUND_COLUMNS,
+	LEGACY_SOUND_SELECTION_COLUMNS,
+	type LegacySoundRow,
+	type LegacySoundSelectionRow,
 	NOTE_COLUMNS,
 	type NoteRow,
 	PUSH_SUBSCRIPTION_COLUMNS,
@@ -365,8 +377,6 @@ import {
 	USER_CONTACT_CHANGE_LOG_COLUMNS,
 	USER_DM_HISTORY_COLUMNS,
 	USER_EMAIL_OWNER_COLUMNS,
-	USER_ENTRANCE_SOUND_COLUMNS,
-	USER_ENTRANCE_SOUND_SELECTION_COLUMNS,
 	USER_GUILD_SETTINGS_COLUMNS,
 	USER_HARVEST_COLUMNS,
 	USER_SETTINGS_COLUMNS,
@@ -380,13 +390,31 @@ import {
 	type UserContactChangeLogRow,
 	type UserDmHistoryRow,
 	type UserEmailOwnerRow,
-	type UserEntranceSoundRow,
-	type UserEntranceSoundSelectionRow,
 	type UserGuildSettingsRow,
 	type UserHarvestRow,
 	type UserRow,
 	type UserSettingsRow,
 } from '@app/api/database/types/UserTypes';
+import {
+	VOICE_IDENTITY_KEY_COLUMNS,
+	VOICE_OPS_DRAIN_BY_NODE_COLUMNS,
+	VOICE_OPS_JOB_ACTION_COLUMNS,
+	VOICE_OPS_JOB_COLUMNS,
+	VOICE_OPS_JOB_ROOM_COLUMNS,
+	VOICE_PLACEMENT_RULE_COLUMNS,
+	VOICE_QOS_EVENT_BY_SCOPE_COLUMNS,
+	VOICE_QOS_EVENT_BY_USER_COLUMNS,
+	VOICE_QOS_RULE_COLUMNS,
+	type VoiceIdentityKeyRow,
+	type VoiceOpsDrainByNodeRow,
+	type VoiceOpsJobActionRow,
+	type VoiceOpsJobRoomRow,
+	type VoiceOpsJobRow,
+	type VoicePlacementRuleRow,
+	type VoiceQosEventByScopeRow,
+	type VoiceQosEventByUserRow,
+	type VoiceQosRuleRow,
+} from '@app/api/database/types/VoiceTypes';
 import {ATTACHMENT_DECAY_COLUMNS, type AttachmentDecayRow} from '@app/api/types/AttachmentDecayTypes';
 import {GUILD_VISIT_TTL_SECONDS} from '@fluxer/constants/src/GuildVisitConstants';
 import {seconds} from 'itty-time';
@@ -470,14 +498,14 @@ export const UserSettings = defineTable<UserSettingsRow, 'user_id'>({
 	columns: USER_SETTINGS_COLUMNS,
 	primaryKey: ['user_id'],
 });
-export const UserEntranceSounds = defineTable<UserEntranceSoundRow, 'user_id' | 'sound_id'>({
+export const LegacySounds = defineTable<LegacySoundRow, 'user_id' | 'sound_id'>({
 	name: 'user_entrance_sound',
-	columns: USER_ENTRANCE_SOUND_COLUMNS,
+	columns: LEGACY_SOUND_COLUMNS,
 	primaryKey: ['user_id', 'sound_id'],
 });
-export const UserEntranceSoundSelections = defineTable<UserEntranceSoundSelectionRow, 'user_id' | 'scope_id'>({
+export const LegacySoundSelections = defineTable<LegacySoundSelectionRow, 'user_id' | 'scope_id'>({
 	name: 'user_entrance_sound_selection',
-	columns: USER_ENTRANCE_SOUND_SELECTION_COLUMNS,
+	columns: LEGACY_SOUND_SELECTION_COLUMNS,
 	primaryKey: ['user_id', 'scope_id'],
 });
 export const UserGuildSettings = defineTable<UserGuildSettingsRow, 'user_id' | 'guild_id'>({
@@ -631,6 +659,16 @@ export const GuildStickersByStickerId = defineTable<GuildStickerRow, 'sticker_id
 	name: 'guild_stickers_by_sticker_id',
 	columns: GUILD_STICKER_BY_STICKER_ID_COLUMNS,
 	primaryKey: ['sticker_id'],
+});
+export const GuildSoundboardSounds = defineTable<GuildSoundboardSoundRow, 'guild_id' | 'sound_id'>({
+	name: 'guild_soundboard_sounds',
+	columns: GUILD_SOUNDBOARD_SOUND_COLUMNS,
+	primaryKey: ['guild_id', 'sound_id'],
+});
+export const GuildSoundboardSoundsBySoundId = defineTable<GuildSoundboardSoundBySoundIdRow, 'sound_id'>({
+	name: 'guild_soundboard_sounds_by_sound_id',
+	columns: GUILD_SOUNDBOARD_SOUND_BY_SOUND_ID_COLUMNS,
+	primaryKey: ['sound_id'],
 });
 export const GuildRoles = defineTable<GuildRoleRow, 'guild_id' | 'role_id'>({
 	name: 'guild_roles',
@@ -871,6 +909,12 @@ export const MessagePollState = defineTable<
 	columns: MESSAGE_POLL_STATE_COLUMNS,
 	primaryKey: ['channel_id', 'bucket', 'message_id'],
 	partitionKey: ['channel_id', 'bucket'],
+});
+export const PollVotesByUser = defineTable<PollVoteByUserRow, 'user_id' | 'channel_id' | 'message_id', 'user_id'>({
+	name: 'poll_votes_by_user',
+	columns: POLL_VOTE_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'channel_id', 'message_id'],
+	partitionKey: ['user_id'],
 });
 export const PollExpiries = defineTable<PollExpiryRow, 'minute_bucket' | 'expires_at' | 'message_id', 'minute_bucket'>({
 	name: 'poll_expiries',
@@ -1426,6 +1470,16 @@ export const FavoritesFiles = defineTable<FavoritesFileRow, 'user_id' | 'attachm
 	columns: FAVORITES_FILE_COLUMNS,
 	primaryKey: ['user_id', 'attachment_id'],
 });
+export const FavoritesSources = defineTable<
+	FavoritesSourceRow,
+	'attachment_id' | 'user_id' | 'item_id',
+	'attachment_id'
+>({
+	name: 'favorites_sources',
+	columns: FAVORITES_SOURCE_COLUMNS,
+	primaryKey: ['attachment_id', 'user_id', 'item_id'],
+	partitionKey: ['attachment_id'],
+});
 export const FavoritesState = defineTable<FavoritesStateRow, 'user_id'>({
 	name: 'favorites_state',
 	columns: FAVORITES_STATE_COLUMNS,
@@ -1778,4 +1832,67 @@ export const StageInstances = defineTable<StageInstanceRow, 'guild_id' | 'channe
 	columns: STAGE_INSTANCE_COLUMNS,
 	primaryKey: ['guild_id', 'channel_id'],
 	partitionKey: ['guild_id'],
+});
+export const VoiceIdentityKeys = defineTable<VoiceIdentityKeyRow, 'user_id' | 'slot', 'user_id'>({
+	name: 'voice_identity_keys',
+	columns: VOICE_IDENTITY_KEY_COLUMNS,
+	primaryKey: ['user_id', 'slot'],
+	partitionKey: ['user_id'],
+});
+export const VoiceQosRules = defineTable<VoiceQosRuleRow, 'bucket' | 'rule_id', 'bucket'>({
+	name: 'voice_qos_rules',
+	columns: VOICE_QOS_RULE_COLUMNS,
+	primaryKey: ['bucket', 'rule_id'],
+	partitionKey: ['bucket'],
+});
+export const VoiceOpsJobs = defineTable<VoiceOpsJobRow, 'bucket' | 'job_id', 'bucket'>({
+	name: 'voice_ops_jobs',
+	columns: VOICE_OPS_JOB_COLUMNS,
+	primaryKey: ['bucket', 'job_id'],
+	partitionKey: ['bucket'],
+});
+export const VoiceOpsJobRooms = defineTable<VoiceOpsJobRoomRow, 'job_id' | 'room', 'job_id'>({
+	name: 'voice_ops_job_rooms',
+	columns: VOICE_OPS_JOB_ROOM_COLUMNS,
+	primaryKey: ['job_id', 'room'],
+	partitionKey: ['job_id'],
+});
+export const VoiceOpsJobActions = defineTable<VoiceOpsJobActionRow, 'action_id'>({
+	name: 'voice_ops_job_actions',
+	columns: VOICE_OPS_JOB_ACTION_COLUMNS,
+	primaryKey: ['action_id'],
+});
+export const VoiceOpsDrainsByNode = defineTable<VoiceOpsDrainByNodeRow, 'server_id' | 'job_id', 'server_id'>({
+	name: 'voice_ops_drains_by_node',
+	columns: VOICE_OPS_DRAIN_BY_NODE_COLUMNS,
+	primaryKey: ['server_id', 'job_id'],
+	partitionKey: ['server_id'],
+});
+export const VoicePlacementRules = defineTable<VoicePlacementRuleRow, 'bucket' | 'rule_id', 'bucket'>({
+	name: 'voice_placement_rules',
+	columns: VOICE_PLACEMENT_RULE_COLUMNS,
+	primaryKey: ['bucket', 'rule_id'],
+	partitionKey: ['bucket'],
+});
+export const VoiceQosEventsByUser = defineTable<
+	VoiceQosEventByUserRow,
+	'user_id' | 'day' | 'at' | 'server_id' | 'seq',
+	'user_id' | 'day'
+>({
+	name: 'voice_qos_events_by_user',
+	columns: VOICE_QOS_EVENT_BY_USER_COLUMNS,
+	primaryKey: ['user_id', 'day', 'at', 'server_id', 'seq'],
+	partitionKey: ['user_id', 'day'],
+	defaultTtlSeconds: seconds('30 days'),
+});
+export const VoiceQosEventsByScope = defineTable<
+	VoiceQosEventByScopeRow,
+	'scope_id' | 'day' | 'at' | 'server_id' | 'seq',
+	'scope_id' | 'day'
+>({
+	name: 'voice_qos_events_by_scope',
+	columns: VOICE_QOS_EVENT_BY_SCOPE_COLUMNS,
+	primaryKey: ['scope_id', 'day', 'at', 'server_id', 'seq'],
+	partitionKey: ['scope_id', 'day'],
+	defaultTtlSeconds: seconds('30 days'),
 });

@@ -19,7 +19,7 @@ use url::Url;
 const BLUESKY_COLOR: u32 = 0x1185FE;
 const BLUESKY_ICON: &str = "https://bsky.app/static/apple-touch-icon.png";
 const BLUESKY_API_BASE: &str = "https://api.bsky.app/xrpc";
-const MAX_GALLERY_IMAGES: usize = 10;
+const MAX_GALLERY_IMAGES: usize = 20;
 const SERVICE_ENDPOINT_CACHE_TTL: Duration = Duration::from_secs(60 * 60);
 
 pub struct BlueskyResolver;
@@ -84,20 +84,18 @@ async fn resolve_profile(
         urlencoding::encode(handle)
     );
 
-    let result = http_fetch::fetch_url(
+    let Some(body) = http_fetch::fetch_api_body(
         &ctx.http_client,
         &api_url,
-        &ANY_HOST,
         256 * 1024,
         Duration::from_secs(5),
     )
-    .await?;
-
-    if result.status != 200 {
+    .await?
+    else {
         return Ok(ResolverResult { embeds: vec![] });
-    }
+    };
 
-    let profile: BskyProfile = serde_json::from_slice(&result.bytes)?;
+    let profile: BskyProfile = serde_json::from_slice(&body)?;
 
     let handle_str = profile.handle.as_deref().unwrap_or(handle);
     let title = match profile.display_name.as_deref().filter(|s| !s.is_empty()) {
@@ -207,15 +205,11 @@ struct ImageEntry {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct BskyImageView {
+    #[serde(alias = "thumbnail")]
     thumb: Option<String>,
     fullsize: Option<String>,
     alt: Option<String>,
     aspect_ratio: Option<BskyAspectRatio>,
-}
-
-#[derive(Debug, Deserialize)]
-struct BskyImagesView {
-    images: Option<Vec<BskyImageView>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -303,20 +297,18 @@ async fn resolve_post(
         urlencoding::encode(&at_uri)
     );
 
-    let result = http_fetch::fetch_url(
+    let Some(body) = http_fetch::fetch_api_body(
         &ctx.http_client,
         &api_url,
-        &ANY_HOST,
         512 * 1024,
         Duration::from_secs(5),
     )
-    .await?;
-
-    if result.status != 200 {
+    .await?
+    else {
         return Ok(ResolverResult { embeds: vec![] });
-    }
+    };
 
-    let thread_response: BskyThreadResponse = serde_json::from_slice(&result.bytes)?;
+    let thread_response: BskyThreadResponse = serde_json::from_slice(&body)?;
     let mut thread = match thread_response.thread {
         Some(thread) => thread,
         None => {
@@ -614,25 +606,39 @@ async fn process_embed_images(ctx: &ResolveContext<'_>, embed: &Value) -> Vec<Em
 
 fn collect_image_entries(embed: &Value) -> Vec<ImageEntry> {
     let mut entries = Vec::new();
-    if embed_type(embed) == Some("app.bsky.embed.images#view") {
+    if is_image_media(embed) {
         add_image_entries(embed, &mut entries);
     }
     if embed_type(embed) == Some("app.bsky.embed.recordWithMedia#view")
-        && embed_type(&embed["media"]) == Some("app.bsky.embed.images#view")
+        && is_image_media(&embed["media"])
     {
         add_image_entries(&embed["media"], &mut entries);
     }
     entries
 }
 
+fn is_image_media(embed: &Value) -> bool {
+    matches!(
+        embed_type(embed),
+        Some("app.bsky.embed.images#view") | Some("app.bsky.embed.gallery#view")
+    )
+}
+
 fn add_image_entries(embed: &Value, entries: &mut Vec<ImageEntry>) {
-    let Ok(images_view) = serde_json::from_value::<BskyImagesView>(embed.clone()) else {
-        return;
+    let images = match embed_type(embed) {
+        Some("app.bsky.embed.gallery#view") => embed.get("items"),
+        _ => embed.get("images"),
     };
-    let Some(images) = images_view.images else {
+    let Some(images) = images.and_then(Value::as_array) else {
         return;
     };
     for image in images {
+        if embed_type(image).is_some_and(|item_type| !item_type.ends_with("#viewImage")) {
+            continue;
+        }
+        let Ok(image) = serde_json::from_value::<BskyImageView>(image.clone()) else {
+            continue;
+        };
         let Some(url) = image.fullsize.or(image.thumb) else {
             continue;
         };
@@ -772,6 +778,7 @@ fn extract_embedded_record_media(record: &BskyEmbeddedRecord) -> Option<&Value> 
         matches!(
             embed_type(candidate),
             Some("app.bsky.embed.images#view")
+                | Some("app.bsky.embed.gallery#view")
                 | Some("app.bsky.embed.video#view")
                 | Some("app.bsky.embed.external#view")
         )

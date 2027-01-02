@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"net"
 	"os"
@@ -57,6 +58,7 @@ const (
 	containerProxy       = 8080
 	previousSuffix       = "-previous"
 	volumeSuffix         = "-data"
+	containerOpenFiles   = 524288
 	configDirName        = "config"
 	proxyContainerTCP    = "tcp"
 )
@@ -96,8 +98,6 @@ func VolumeName(inst *instance.Instance) string { return inst.Project() + volume
 func composeVolumeLabels(project, volume string) map[string]string {
 	return map[string]string{"com.docker.compose.project": project, "com.docker.compose.volume": volume}
 }
-
-func ConfigDir(inst *instance.Instance) string { return inst.Path(configDirName) }
 
 func ContainerLabel(kind engine.Kind) string {
 	if kind == "" {
@@ -170,6 +170,9 @@ func ContainerSpec(inst *instance.Instance, set *stack.Set, version string, env 
 		s.Address = strings.TrimSpace(inst.State.Settings[settings.NetworkAddress])
 		s.Aliases = settings.Aliases(inst.State.Settings)
 	}
+	if inst.State.Engine.Kind != string(engine.Podman) {
+		s.OpenFiles = containerOpenFiles
+	}
 	if inst.State.BootService == instance.BootServiceOff {
 		s.Restart = restartNever
 	}
@@ -196,6 +199,9 @@ func specHash(s engine.SingleSpec) string {
 	}
 	if len(s.ExtraHosts) > 0 {
 		fmt.Fprintf(h, "%q\x00", s.ExtraHosts)
+	}
+	if s.OpenFiles > 0 {
+		fmt.Fprintf(h, "nofile %d\x00", s.OpenFiles)
 	}
 	for _, k := range slices.Sorted(maps.Keys(s.Tmpfs)) {
 		fmt.Fprintf(h, "tmpfs %s=%s\x00", k, s.Tmpfs[k])
@@ -429,20 +435,53 @@ func (r *containerRT) spec(set *stack.Set, version string) (engine.SingleSpec, e
 	return ContainerSpec(r.inst, set, version, env), nil
 }
 
-func (r *containerRT) writeHostCopy(envData []byte) error {
-	dir := ConfigDir(r.inst)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
+func (r *containerRT) keepAdded(ctx context.Context, e containerEngine, set *stack.Set) error {
+	host := hostCopy(r.inst)
+	data, err := os.ReadFile(host)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	_, err := writeChanged(dir+"/fluxer.env", envData)
-	return err
+	if err := r.n.KeepAdded(set, host, data, r.u.Warn); err != nil {
+		return err
+	}
+	inside, err := e.ReadSingleFile(ctx, r.name(), containerEnvFile)
+	switch {
+	case errors.Is(err, engine.ErrNoFile):
+		return nil
+	case err != nil:
+		return err
+	}
+	return r.n.KeepAdded(set, "fluxer.env in the container", inside, r.u.Warn)
 }
 
-func writeChanged(path string, data []byte) (bool, error) {
-	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
-		return false, nil
+func hostCopy(inst *instance.Instance) string { return inst.Path(configDirName, EnvFileName) }
+
+func HostCopyLeft(inst *instance.Instance) (string, bool) {
+	path := hostCopy(inst)
+	env, err := envfile.LoadRaw(path)
+	return path, err == nil && native.WrittenByRexctl(env) && !composeNamesConfig(inst)
+}
+
+func composeNamesConfig(inst *instance.Instance) bool {
+	for _, name := range []string{ComposeFileName, overrideFileName} {
+		data, err := os.ReadFile(inst.Path(name))
+		if err == nil && bytes.Contains(data, []byte(configDirName)) {
+			return true
+		}
 	}
-	return true, envfile.WriteFileAtomic(path, data, true)
+	return false
+}
+
+func RemoveHostCopy(inst *instance.Instance) error {
+	path, ok := HostCopyLeft(inst)
+	if !ok {
+		return nil
+	}
+	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	_ = os.Remove(inst.Path(configDirName))
+	return nil
 }
 
 func (r *containerRT) push(ctx context.Context, e containerEngine, set *stack.Set) (bool, error) {
@@ -450,11 +489,8 @@ func (r *containerRT) push(ctx context.Context, e containerEngine, set *stack.Se
 	if err != nil {
 		return false, err
 	}
-	if err := r.writeHostCopy(envData); err != nil {
-		return false, err
-	}
 	files := append([]engine.File{
-		{Name: "fluxer.env", Data: envData, Mode: 0o600},
+		{Name: EnvFileName, Data: envData, Mode: 0o600},
 		{Name: containerSecrets, Data: secretsData, Mode: 0o600},
 	}, hostFiles(r.inst)...)
 	changed := false
@@ -618,6 +654,9 @@ func (r *containerRT) apply(ctx context.Context, mode applyMode) (containerAppli
 		return a, err
 	}
 	r.n.PinEdgeBind()
+	if err := r.keepAdded(ctx, e, set); err != nil {
+		return a, err
+	}
 	if mode != applyCreate {
 		if err := r.dataGone(); err != nil {
 			return a, err
@@ -691,7 +730,13 @@ func (r *containerRT) apply(ctx context.Context, mode applyMode) (containerAppli
 
 func (r *containerRT) save() error {
 	r.inst.State.Stopped = false
-	return saveState(r.inst)
+	if err := saveState(r.inst); err != nil {
+		return err
+	}
+	if err := RemoveHostCopy(r.inst); err != nil {
+		r.u.Warn("rexctl couldn't remove its old copy of fluxer.env, which Fluxer doesn't read.", "Delete "+hostCopy(r.inst)+".")
+	}
+	return nil
 }
 
 func (r *containerRT) Prepare(ctx context.Context) error {

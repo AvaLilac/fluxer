@@ -160,6 +160,32 @@ const USE_EXTERNAL_STICKERS_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
 	comment:
 		'Permission description in the role/permission editor for the Use External Stickers permission. "Other communities" means stickers uploaded in a different Fluxer community.',
 });
+const USE_SOUNDBOARD_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Play sounds from the soundboard in voice channels.',
+	comment: 'Permission description in the role/permission editor for the Use Soundboard permission at community scope.',
+});
+const USE_EXTERNAL_SOUNDS_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Play soundboard sounds from other communities in voice channels.',
+	comment:
+		'Permission description in the role/permission editor for the Use External Sounds permission. "Other communities" means soundboard sounds uploaded in a different Fluxer community.',
+});
+const USE_SOUNDBOARD_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Play sounds from the soundboard in this voice channel.',
+	comment: 'Permission description in the channel-scoped permissions editor for the Use Soundboard permission.',
+});
+const USE_EXTERNAL_SOUNDS_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
+	message: 'Play soundboard sounds from other communities in this voice channel.',
+	comment:
+		'Permission description in the channel-scoped permissions editor for the Use External Sounds permission. "Other communities" means soundboard sounds uploaded in a different Fluxer community.',
+});
+const USE_SOUNDBOARD_DESCRIPTOR = msg({
+	message: 'Use soundboard',
+	comment: 'Permission name: allows playing soundboard sounds in voice channels.',
+});
+const USE_EXTERNAL_SOUNDS_DESCRIPTOR = msg({
+	message: 'Use external sounds',
+	comment: 'Permission name: allows playing soundboard sounds from other communities.',
+});
 const CONNECT_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
 	message: 'Join voice channels and hear others.',
 	comment: 'Permission description in the role/permission editor for the Connect permission at community scope.',
@@ -452,7 +478,7 @@ const VIEW_CHANNEL_DESCRIPTOR = msg({
 	message: 'View channel',
 	comment: 'Permission name: allows seeing a channel.',
 });
-const VIEW_CHANNEL_MEMBERS_DESCRIPTOR = msg({
+export const VIEW_CHANNEL_MEMBERS_DESCRIPTOR = msg({
 	message: 'View channel members',
 	comment: 'Permission name: allows seeing the member list for a channel.',
 });
@@ -519,15 +545,16 @@ const SEE_VOTES_ON_ANONYMOUS_POLLS_DESCRIPTOR = msg({
 	comment: 'Permission name: allows seeing who voted for each answer on anonymous polls.',
 });
 const SEE_VOTES_ON_ANONYMOUS_POLLS_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
-	message: 'See who voted for each answer on anonymous polls. Members with "Manage messages" can always see this.',
+	message:
+		'See who voted for each answer on anonymous polls, in channels where "Moderators can see anonymous votes" is on.',
 	comment:
-		'Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Manage messages" is a permission name. Reuse its translation.',
+		'Permission description in the role/permission editor for the See votes on anonymous polls permission at community scope. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.',
 });
 const SEE_VOTES_ON_ANONYMOUS_POLLS_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR = msg({
 	message:
-		'See who voted for each answer on anonymous polls in this channel. Members with "Manage messages" can always see this.',
+		'See who voted for each answer on anonymous polls in this channel, if "Moderators can see anonymous votes" is on.',
 	comment:
-		'Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Manage messages" is a permission name. Reuse its translation.',
+		'Permission description in the channel-scoped permissions editor for the See votes on anonymous polls permission. The quoted name "Moderators can see anonymous votes" is a channel setting. Reuse its translation.',
 });
 const MODERATE_STAGE_DESCRIPTOR = msg({
 	message: 'Moderate stage',
@@ -659,6 +686,8 @@ const PERMISSION_TITLE_DESCRIPTORS = new Map<bigint, MessageDescriptor>([
 	[Permissions.CONNECT, CONNECT_TO_VOICE_DESCRIPTOR],
 	[Permissions.SPEAK, SPEAK_DESCRIPTOR],
 	[Permissions.STREAM, STREAM_VIDEO_DESCRIPTOR],
+	[Permissions.USE_SOUNDBOARD, USE_SOUNDBOARD_DESCRIPTOR],
+	[Permissions.USE_EXTERNAL_SOUNDS, USE_EXTERNAL_SOUNDS_DESCRIPTOR],
 	[Permissions.USE_VAD, USE_VOICE_ACTIVITY_DESCRIPTOR],
 	[Permissions.PRIORITY_SPEAKER, PRIORITY_SPEAKER_DESCRIPTOR],
 	[Permissions.MUTE_MEMBERS, MUTE_MEMBERS_DESCRIPTOR],
@@ -706,6 +735,8 @@ const PERMISSION_DESCRIPTION_DESCRIPTORS = new Map<bigint, MessageDescriptor>([
 	[Permissions.CONNECT, CONNECT_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.SPEAK, SPEAK_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.STREAM, STREAM_VIDEO_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
+	[Permissions.USE_SOUNDBOARD, USE_SOUNDBOARD_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
+	[Permissions.USE_EXTERNAL_SOUNDS, USE_EXTERNAL_SOUNDS_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.USE_VAD, USE_VOICE_ACTIVITY_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.PRIORITY_SPEAKER, PRIORITY_SPEAKER_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.MUTE_MEMBERS, MUTE_MEMBERS_GUILD_PERMISSION_DESCRIPTION_DESCRIPTOR],
@@ -750,6 +781,8 @@ const CHANNEL_PERMISSION_DESCRIPTION_OVERRIDES = new Map<bigint, MessageDescript
 	],
 	[Permissions.SPEAK, SPEAK_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.STREAM, STREAM_VIDEO_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
+	[Permissions.USE_SOUNDBOARD, USE_SOUNDBOARD_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
+	[Permissions.USE_EXTERNAL_SOUNDS, USE_EXTERNAL_SOUNDS_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.USE_VAD, USE_VOICE_ACTIVITY_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.PRIORITY_SPEAKER, PRIORITY_SPEAKER_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],
 	[Permissions.MUTE_MEMBERS, MUTE_MEMBERS_CHANNEL_PERMISSION_DESCRIPTION_DESCRIPTOR],

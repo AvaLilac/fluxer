@@ -2,7 +2,6 @@
 
 import RuntimeConfig from '@app/features/app/state/RuntimeConfig';
 import {Limits} from '@app/features/app/utils/UserLimits';
-import FavoritesRollout from '@app/features/favorites/state/FavoritesRollout';
 import {formatNumber} from '@app/features/i18n/utils/IntlCache';
 import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import styles from '@app/features/premium/components/plutonium_page/PlutoniumPage.module.css';
@@ -14,16 +13,15 @@ import {
 	ADDS_TITLE_DESCRIPTOR,
 	FREE_COLUMN_DESCRIPTOR,
 	PERK_ANIMATED_PROFILE_DESCRIPTOR,
-	PERK_BOOKMARKS_DESCRIPTOR,
 	PERK_CAMERA_DESCRIPTOR,
 	PERK_COMMUNITIES_DESCRIPTOR,
 	PERK_CUSTOM_TAG_DESCRIPTOR,
 	PERK_ENTRANCE_SOUND_DESCRIPTOR,
 	PERK_GLOBAL_EXPRESSIONS_DESCRIPTOR,
+	PERK_GLOBAL_SOUNDS_DESCRIPTOR,
 	PERK_MESSAGE_CHARACTERS_DESCRIPTOR,
 	PERK_PER_COMMUNITY_PROFILES_DESCRIPTOR,
 	PERK_PROFILE_BADGE_DESCRIPTOR,
-	PERK_SAVED_MEDIA_DESCRIPTOR,
 	PERK_SCREEN_SHARE_DESCRIPTOR,
 	PERK_UPLOAD_SIZE_DESCRIPTOR,
 	PERK_VIDEO_BACKGROUNDS_DESCRIPTOR,
@@ -35,6 +33,7 @@ import {
 	showcasePerkIds,
 } from '@app/features/premium/components/plutonium_page/PlutoniumPageShowcase';
 import {getPremiumProductName, shouldShowFluxerPremiumIcon} from '@app/features/premium/utils/PremiumUtils';
+import {soundboardPerkListed} from '@app/features/premium/utils/SoundboardPerks';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {
 	BASE_VIDEO_QUALITY_CAPS,
@@ -57,12 +56,11 @@ type PerkId =
 	| 'max_attachment_file_size'
 	| 'max_message_length'
 	| 'max_guilds'
-	| 'max_bookmarks'
-	| 'max_favorite_memes'
 	| 'custom_video_backgrounds'
 	| 'screen_share'
 	| 'camera'
 	| 'global_expressions'
+	| 'global_sounds'
 	| 'animated_profile'
 	| 'per_guild_profiles'
 	| 'custom_discriminator'
@@ -80,12 +78,11 @@ const PERK_DEFINITIONS: ReadonlyArray<{id: PerkId; icon: PlutoniumPageIconName; 
 	{id: 'max_attachment_file_size', icon: 'paperclip', label: PERK_UPLOAD_SIZE_DESCRIPTOR},
 	{id: 'max_message_length', icon: 'chatCenteredText', label: PERK_MESSAGE_CHARACTERS_DESCRIPTOR},
 	{id: 'max_guilds', icon: 'usersThree', label: PERK_COMMUNITIES_DESCRIPTOR},
-	{id: 'max_bookmarks', icon: 'bookmark', label: PERK_BOOKMARKS_DESCRIPTOR},
-	{id: 'max_favorite_memes', icon: 'images', label: PERK_SAVED_MEDIA_DESCRIPTOR},
 	{id: 'custom_video_backgrounds', icon: 'image', label: PERK_VIDEO_BACKGROUNDS_DESCRIPTOR},
 	{id: 'screen_share', icon: 'monitor', label: PERK_SCREEN_SHARE_DESCRIPTOR},
 	{id: 'camera', icon: 'videoCamera', label: PERK_CAMERA_DESCRIPTOR},
 	{id: 'global_expressions', icon: 'globe', label: PERK_GLOBAL_EXPRESSIONS_DESCRIPTOR},
+	{id: 'global_sounds', icon: 'waveform', label: PERK_GLOBAL_SOUNDS_DESCRIPTOR},
 	{id: 'animated_profile', icon: 'gif', label: PERK_ANIMATED_PROFILE_DESCRIPTOR},
 	{id: 'per_guild_profiles', icon: 'userCircle', label: PERK_PER_COMMUNITY_PROFILES_DESCRIPTOR},
 	{id: 'custom_discriminator', icon: 'hash', label: PERK_CUSTOM_TAG_DESCRIPTOR},
@@ -93,7 +90,7 @@ const PERK_DEFINITIONS: ReadonlyArray<{id: PerkId; icon: PlutoniumPageIconName; 
 	{id: 'entrance_sounds', icon: 'speakerHigh', label: PERK_ENTRANCE_SOUND_DESCRIPTOR},
 ];
 
-const FAVORITES_REPLACED_PERKS: ReadonlySet<PerkId> = new Set(['max_bookmarks', 'max_favorite_memes']);
+const TIER_PERK_IDS: Partial<Record<PerkId, string>> = {global_sounds: 'global_expressions'};
 
 function findPerk(id: string): LimitTierPerk | undefined {
 	return LIMIT_TIER_PERKS.find((perk) => perk.id === id);
@@ -150,7 +147,7 @@ function resolveValues(i18n: I18n, id: PerkId): PerkRow['values'] | 'same' {
 					};
 		return values.free === values.premium ? 'same' : values;
 	}
-	const perk = findPerk(id);
+	const perk = findPerk(TIER_PERK_IDS[id] ?? id);
 	if (!perk) return 'same';
 	if (isBooleanTierPerk(perk)) {
 		const free = perk.limitKey
@@ -168,7 +165,7 @@ function buildRows(i18n: I18n): Array<PerkRow> {
 	const rows: Array<PerkRow> = [];
 	for (const definition of PERK_DEFINITIONS) {
 		if (definition.id === 'custom_discriminator' && RuntimeConfig.usesUniqueUsernames) continue;
-		if (FAVORITES_REPLACED_PERKS.has(definition.id) && FavoritesRollout.enabled) continue;
+		if (!soundboardPerkListed(definition.id)) continue;
 		const values = resolveValues(i18n, definition.id);
 		if (values === 'same') continue;
 		rows.push({...definition, values});

@@ -13,10 +13,11 @@ import {
 	useEmojiURL,
 } from '@app/features/messaging/utils/ReactionUtils';
 import {Avatar} from '@app/features/ui/components/Avatar';
-import {Scroller} from '@app/features/ui/components/Scroller';
+import {Scroller, type ScrollerHandle} from '@app/features/ui/components/Scroller';
 import {Spinner} from '@app/features/ui/components/Spinner';
 import FocusRing from '@app/features/ui/focus_ring/FocusRing';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
+import {appZoomPx} from '@app/features/ui/utils/AppZoomUtils';
 import type {User} from '@app/features/user/models/User';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
 import type {MessageReaction} from '@fluxer/schema/src/domains/message/MessageResponseSchemas';
@@ -25,7 +26,9 @@ import {useLingui} from '@lingui/react/macro';
 import {XIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
-import {type MouseEvent, type ReactNode, type UIEvent, useCallback} from 'react';
+import {type MouseEvent, type ReactNode, type UIEvent, useCallback, useLayoutEffect, useRef} from 'react';
+
+const SELECTED_FILTER_REVEAL_PADDING = 8;
 
 const MESSAGE_DESCRIPTOR = msg({
 	message: '{emojiName}, {reactionCountText}',
@@ -145,10 +148,35 @@ export const CountFilterList = observer(
 		onItemLongPress,
 		onItemContextMenu,
 	}: CountFilterListProps) => {
-		if (items.length === 0) {
+		const isHorizontal = variant === 'sheet';
+		const hasItems = items.length > 0;
+		const scrollerRef = useRef<ScrollerHandle>(null);
+		const hasRevealedRef = useRef(false);
+		useLayoutEffect(() => {
+			const viewport = scrollerRef.current?.getViewportElement();
+			const node = viewport?.querySelector<HTMLElement>('[aria-pressed="true"]');
+			if (!viewport || !node) {
+				return;
+			}
+			const animate = hasRevealedRef.current;
+			hasRevealedRef.current = true;
+			const viewportRect = viewport.getBoundingClientRect();
+			const nodeRect = node.getBoundingClientRect();
+			const isFullyVisible = isHorizontal
+				? nodeRect.left >= viewportRect.left && nodeRect.right <= viewportRect.right
+				: nodeRect.top >= viewportRect.top && nodeRect.bottom <= viewportRect.bottom;
+			if (isFullyVisible) {
+				return;
+			}
+			scrollerRef.current?.revealElement({
+				node,
+				padding: appZoomPx(SELECTED_FILTER_REVEAL_PADDING, node.ownerDocument),
+				animate,
+			});
+		}, [hasItems, isHorizontal, selectedKey]);
+		if (!hasItems) {
 			return null;
 		}
-		const isHorizontal = variant === 'sheet';
 		const listClassName = clsx(
 			styles.filtersList,
 			isHorizontal ? styles.filtersListHorizontal : styles.filtersListVertical,
@@ -161,6 +189,7 @@ export const CountFilterList = observer(
 		);
 		return (
 			<Scroller
+				ref={scrollerRef}
 				key="message-reactions-filter-scroller"
 				orientation={isHorizontal ? 'horizontal' : 'vertical'}
 				className={styles.filtersScroller}
