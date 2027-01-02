@@ -201,19 +201,21 @@ cleanupLinuxChromiumSpellcheckDictionaries(userDataConfig.base);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const AVIA_PLUGINS: string[] = [
-	'ModalAPI.js',
-	'NotificationAPI.js',
-	'UpdateChecker.js',
-	'HideUpdaterIcon.js',
-	'RefreshTitlebarButton.js',
+	'WebSocketAPI.js'
 	'menu.js',
-	'FluxerBadges.js',
+	'ModalAPI.js',
+	'ToastAPI.js',
+	'NotificationAPI.js',
 	'CategoryAPI.js',
 	'ToolbarAPI.js',
 	'ActionMenuAPI.js',
+	'HideUpdaterIcon.js',
+	'RefreshTitlebarButton.js',
+	'FluxerBadges.js',
 	'FontLoader.js',
 	'localplugins.js',
 	'AviaPluginRepo.js',
+	'UpdateChecker.js',
 ];
 
 async function loadAviaInject(window: Electron.BrowserWindow): Promise<void> {
